@@ -11,7 +11,7 @@ import {
 } from "react";
 import clsx from "clsx";
 import Link from "next/link";
-import { Category } from "@/types";
+import { Category } from "@clusterflick/catalogue/types";
 import { useCinemaData } from "@/state/cinema-data-context";
 import {
   filterManager,
@@ -26,7 +26,7 @@ import {
   FilterChip,
   FilterSearchEntry,
   FilterState,
-} from "@/lib/filters";
+} from "@clusterflick/catalogue/filters";
 import {
   useFilterConfig,
   QuickFilter,
@@ -34,8 +34,8 @@ import {
 } from "@/state/filter-config-context";
 import { useGeolocationContext } from "@/state/geolocation-context";
 import { useVenueGroups } from "@/hooks/use-venue-groups";
-import { getNearbyVenueIds } from "@/utils/geo-distance";
-import { getVenueIdsWithShowings } from "@/utils/get-venues-with-showings";
+import { getNearbyVenueIds } from "@clusterflick/catalogue/utils/geo-distance";
+import { getVenueIdsWithShowings } from "@clusterflick/catalogue/utils/get-venues-with-showings";
 import { trackEvent } from "@/utils/track-event";
 import Button from "@/components/button";
 import SearchInput from "@/components/search-input";
@@ -49,6 +49,7 @@ import ProgrammeFilterSection from "./programme-filter-section";
 import RatingFilterSection from "./rating-filter-section";
 import DateFilterSection from "./date-filter-section";
 import AccessibilityFilterSection from "./accessibility-filter-section";
+import OccasionsFilterSection from "./occasions-filter-section";
 import FormatFilterSection from "./format-filter-section";
 import GenreFilterSection from "./genre-filter-section";
 import RefineRow from "./refine-row";
@@ -102,6 +103,9 @@ export default function FilterOverlay({
     toggleAccessibility,
     selectAllAccessibility,
     clearAllAccessibility,
+    toggleOccasion,
+    selectAllOccasions,
+    clearAllOccasions,
     toggleFormat,
     selectAllFormat,
     clearAllFormat,
@@ -289,7 +293,7 @@ export default function FilterOverlay({
     if (nearby.length === 0 || !point) {
       if (point) {
         setNearbyNotice(
-          "No venues with showings found near you — your filters are unchanged.",
+          "No venues with screenings found near you — your filters are unchanged.",
         );
       }
       return;
@@ -418,7 +422,10 @@ export default function FilterOverlay({
 
   const handleShareFilters = useCallback(async () => {
     trackEvent("filter-share");
-    const url = buildFilterUrl(filterState);
+    const url = buildFilterUrl(
+      filterState,
+      `${window.location.origin}${window.location.pathname}`,
+    );
     try {
       await navigator.clipboard.writeText(url);
       setShare({ status: "copied", url });
@@ -647,6 +654,15 @@ export default function FilterOverlay({
         clearAllAccessibility={clearAllAccessibility}
       />
     ),
+    occasions: (
+      <OccasionsFilterSection
+        movies={movies}
+        selected={filterState.occasions}
+        toggleOccasion={toggleOccasion}
+        selectAllOccasions={selectAllOccasions}
+        clearAllOccasions={clearAllOccasions}
+      />
+    ),
     format: (
       <FormatFilterSection
         movies={movies}
@@ -730,13 +746,13 @@ export default function FilterOverlay({
       <div className={styles.showingSwitches}>
         <Switch
           id="hide-finished"
-          label="Hide past showings"
+          label="Hide past screenings"
           checked={filterState.hideFinished}
           onChange={toggleHideFinished}
         />
         <Switch
           id="hide-sold-out"
-          label="Hide sold out showings"
+          label="Hide sold out screenings"
           checked={filterState.hideSoldOut}
           onChange={toggleHideSoldOut}
         />
@@ -764,7 +780,7 @@ export default function FilterOverlay({
       >
         <div className={styles.counts} aria-live="polite" aria-atomic="true">
           {movieCount.toLocaleString("en-GB")} events,{" "}
-          {performanceCount.toLocaleString("en-GB")} showings
+          {performanceCount.toLocaleString("en-GB")} screenings
         </div>
         <div className={styles.filterControls}>
           <QuickFiltersSection
@@ -879,8 +895,8 @@ export default function FilterOverlay({
             />
             <SearchInput
               id="filter-performance-notes-search"
-              placeholder="Search performance notes..."
-              ariaLabel="Search performance notes"
+              placeholder="Search screening notes..."
+              ariaLabel="Search screening notes"
               value={filterState.performanceNotesSearch}
               onChange={setPerformanceNotesSearchQuery}
             />

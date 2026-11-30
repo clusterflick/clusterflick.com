@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { AccessibilityFeature } from "@/types";
+import type { AccessibilityFeature } from "@clusterflick/catalogue/types";
 import { REPORTS, getReportUrl } from "@/data/reports";
 import {
   ACCESSIBILITY_LABELS,
   ACCESSIBILITY_EMOJIS,
-} from "@/utils/accessibility-labels";
-import { formatDateShort } from "@/utils/format-date";
+} from "@clusterflick/catalogue/utils/accessibility-labels";
+import { getAccessibilityFeatureUrl } from "@/utils/get-accessibility-feature-url";
+import { formatDateShort } from "@clusterflick/catalogue/utils/format-date";
 import StandardPageLayout from "@/components/standard-page-layout";
 import ColumnsLayout from "@/components/columns-layout";
 import ContentSection from "@/components/content-section";
@@ -131,7 +132,7 @@ export default function BoroughPageContent({
       <LinkedList
         items={accessibilityStats.map(({ feature, filmCount }) => ({
           key: feature,
-          href: `/accessibility/#${feature}`,
+          href: getAccessibilityFeatureUrl(feature),
           label: `${ACCESSIBILITY_EMOJIS[feature]} ${ACCESSIBILITY_LABELS[feature]}`,
           detail: `${filmCount} ${filmCount === 1 ? "film" : "films"}`,
         }))}
@@ -158,7 +159,7 @@ export default function BoroughPageContent({
           ) : (
             <p>
               <strong>{venues.length.toLocaleString("en-GB")}</strong>{" "}
-              {venues.length === 1 ? "venue" : "venues"} &middot; No showings
+              {venues.length === 1 ? "venue" : "venues"} &middot; No screenings
               currently listed
             </p>
           )}

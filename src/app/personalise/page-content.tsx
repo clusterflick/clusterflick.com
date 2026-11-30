@@ -1,27 +1,28 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getShowingThisWeek } from "@/lib/user-profile/showing-this-week";
 import clsx from "clsx";
 import StandardPageLayout from "@/components/standard-page-layout";
 import VenueCard from "@/components/venue-card";
 import ContentSection from "@/components/content-section";
 import EmptyState from "@/components/empty-state";
-import ExpandableSection from "@/components/expandable-section";
+import PosterStack, { type PosterStackItem } from "@/components/poster-stack";
 import PosterTile, {
   PosterTileList,
   RemovedPosterTile,
-  type PosterTileNote,
 } from "@/components/poster-tile";
+import HeadlineCard, {
+  RemovedHeadlineCard,
+  type HeadlineCardTone,
+} from "@/components/headline-card";
+import CardDeck from "@/components/card-deck";
+import {
+  formatWatchlistAtVenue,
+  getWatchlistAtVenues,
+} from "@/utils/get-watchlist-at-venues";
 import LoadingIndicator from "@/components/loading-indicator";
 import VenueMapDialog, {
   type VenueMapDialogVenue,
@@ -34,22 +35,51 @@ import {
   ChevronDownIcon,
   CloseIcon,
   EyeIcon,
+  ChartIcon,
   MapPinIcon,
   StarIcon,
 } from "@/components/icons";
 import { REQUIRES_RECENT_LOGIN, useUserContext } from "@/state/user-context";
 import { useCinemaData } from "@/state/cinema-data-context";
-import { useElementWidth } from "@/hooks/use-element-width";
-import { getMovieUrl } from "@/utils/get-movie-url";
-import { getVenueUrl } from "@/utils/get-venue-url";
+import {
+  collectFilmDetails,
+  EMPTY_FILM_DETAILS,
+} from "@/lib/user-lists/film-details";
+import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 // Direct from the module: the filters barrel would bundle the whole engine.
-import { getMoviesFilterUrl } from "@/lib/filters/modules/movies";
+import { getMoviesFilterUrl } from "@clusterflick/catalogue/filters/modules/movies";
 import { OPEN_FILTERS_HASH } from "@/hooks/use-open-filters-hash";
 import { getWatchlistHighlights } from "@/utils/get-watchlist-highlights";
-import { formatRelativeDay, formatShowingTime } from "@/utils/format-date";
+import {
+  formatRelativeDay,
+  formatShowingTime,
+} from "@clusterflick/catalogue/utils/format-date";
 import ListManagement from "./list-management";
-import { FILM_SEARCH_INPUT_ID } from "./film-search";
-import type { MoviePerformance } from "@/types";
+import Divider from "@/components/divider";
+import FilmSearch, { FILM_SEARCH_INPUT_ID } from "./film-search";
+import SeenStats, { type MovieListProgressItem } from "./seen-stats";
+import ComingSoon from "./coming-soon";
+import { AssistantAccessSummary, useAssistantAccess } from "./assistant-access";
+import {
+  LetterboxdSyncSummary,
+  useLetterboxdSync,
+  type LetterboxdSyncState,
+} from "./letterboxd-sync";
+import { ImdbSyncSummary, useImdbSync, type ImdbSyncState } from "./imdb-sync";
+import {
+  EmailAlertsSummary,
+  useEmailAlerts,
+  type EmailAlertsState,
+} from "./email-alerts";
+import SignInForm, { describeError, getErrorCode } from "./sign-in-form";
+import {
+  ProfileWithdrawnNotice,
+  PublicProfileSummary,
+  usePublicProfile,
+  type PublicProfileState,
+} from "./public-profile";
+import type { MoviePerformance } from "@clusterflick/catalogue/types";
 import {
   UserListId,
   type FavouriteVenueEntry,
@@ -196,6 +226,11 @@ function ControlName({
  * left it has only its snapshot, so this folds that the same way the build's
  * `simplifySorting` does. Each group is drawn wholly from one or the other.
  */
+/** "Siobhán's", "James's": a name as the owner of something. */
+function possessive(name: string) {
+  return `${name}'s`;
+}
+
 function getSortTitle(title: string) {
   return title
     .toLowerCase()
@@ -213,117 +248,32 @@ function formatShowing(time: number) {
   return `${formatRelativeDay(time, Date.now())}, ${formatShowingTime(time)}`;
 }
 
-/** PosterTileList's track minimum and gap. */
-const TILE_MIN_WIDTH = 140;
-const TILE_GAP = 16;
+const STORE_NOTE = (
+  <>
+    Your email address, so we can send you sign-in links; the films and venues
+    you add to your lists, with details of those films (such as genres,
+    directors and runtime) for your Seen stats; any features we&apos;ve switched
+    on for your account; your public profile if you set one up (its handle,
+    name, links, favourite films and which sections it shows); your email alerts
+    if you switch them on (what they&apos;re for, when each was checked and what
+    was sent); and the AI assistants you connect, with what each can see.
+    Nothing else. We never sell your data. We never share your data beyond the
+    services the site runs on. You can delete your account, and everything in
+    it, from this page at any time.
+  </>
+);
 
-/** How many tiles PosterTileList fits across a list this wide. */
-function getColumnCount(width: number) {
-  return Math.max(
-    1,
-    Math.floor((width + TILE_GAP) / (TILE_MIN_WIDTH + TILE_GAP)),
-  );
-}
-
-/**
- * The width PosterTileList's `auto-fill, minmax(140px, 1fr)` gives each tile
- * across a full-width list — the width the tiles in Showing now come out at.
- */
-function getFullWidthTileWidth(width: number) {
-  const columns = getColumnCount(width);
-  return (width - (columns - 1) * TILE_GAP) / columns;
-}
-
-/** How many rows of Seen show before "Show all". */
-const SEEN_ROWS = 3;
-
-/**
- * Tiles cut to their first few rows, with a button for the rest. The cut
- * follows the column count, so it is always whole rows whatever the width.
- */
-function TruncatedTileList({
-  tiles,
-  rows,
-}: {
-  tiles: ReactNode[];
-  rows: number;
-}) {
-  const [laneRef, laneWidth] = useElementWidth<HTMLDivElement>();
-  const [showAll, setShowAll] = useState(false);
-  // Before the lane is measured, six across: the 960px column's count.
-  const columns = laneWidth ? getColumnCount(laneWidth) : 6;
-  const limit = columns * rows;
-  const hasMore = tiles.length > limit;
-
-  return (
-    <>
-      <div ref={laneRef} className={styles.lane}>
-        <PosterTileList>
-          {hasMore && !showAll ? tiles.slice(0, limit) : tiles}
-        </PosterTileList>
-      </div>
-      {hasMore && (
-        <div className={styles.showAll}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setShowAll(!showAll)}
-          >
-            {showAll ? "Show fewer" : `Show all ${tiles.length}`}
-          </Button>
-        </div>
-      )}
-    </>
-  );
-}
-
-/** The parameters Firebase appends to the return URL of a sign-in link. */
-function isSignInLink(url: URL) {
-  return (
-    url.searchParams.get("mode") === "signIn" && url.searchParams.has("oobCode")
-  );
-}
-
-const STORE_NOTE =
-  "Your email address, so we can send you sign-in links, and the films and venues you add to your lists. Nothing else, and we never share it. You can delete your account, and everything in it, from this page at any time.";
-
-function getErrorCode(error: unknown): string | undefined {
-  return typeof error === "object" && error && "code" in error
-    ? String(error.code)
-    : undefined;
-}
-
-function describeError(error: unknown): string {
-  switch (getErrorCode(error)) {
-    case "auth/invalid-email":
-    case "auth/missing-email":
-      return "That doesn't look like an email address.";
-    case "auth/invalid-action-code":
-    case "auth/expired-action-code":
-      return "That link has expired or has already been used. Send yourself a new one.";
-    case "auth/quota-exceeded":
-    case "auth/too-many-requests":
-      return "We can't send any more links right now. Please try again later.";
-    case "auth/network-request-failed":
-      return "We couldn't reach the server. Check your connection and try again.";
-    default:
-      return "Something went wrong. Please try again.";
-  }
-}
-
-type LinkState =
-  | { step: "idle" }
-  | { step: "sending" }
-  | { step: "sent"; email: string }
-  | { step: "completing" }
-  | { step: "needs-email" }
-  | { step: "error"; message: string };
+/** On a line of its own under the note, where it's found at a glance. */
+const STORE_NOTE_LINK = <Link href="/privacy">How we handle your data</Link>;
 
 export default function PersonalisePageContent({
   venueImagePaths = {},
+  movieLists = [],
 }: {
   /** Venue id → logo, from the build (`getVenueImagePaths`). */
   venueImagePaths?: Record<string, string>;
+  /** The film lists, for progress through them in the Seen stats. */
+  movieLists?: MovieListProgressItem[];
 }) {
   const { status } = useUserContext();
 
@@ -335,7 +285,7 @@ export default function PersonalisePageContent({
       subtitle="Keep track of the films you want to see, where you like to see them, and the ones you've already seen."
       afterContent={
         status === "signed-in" ? (
-          <SignedIn venueImagePaths={venueImagePaths} />
+          <SignedIn venueImagePaths={venueImagePaths} movieLists={movieLists} />
         ) : undefined
       }
     >
@@ -372,11 +322,17 @@ function SignedOut() {
         </li>
         <li className={styles.feature}>
           <EyeIcon size={28} className={styles.featureIcon} />
-          <h2 className={styles.featureTitle}>
-            Remember what you&apos;ve seen
-          </h2>
+          <h2 className={styles.featureTitle}>Log what you&apos;ve seen</h2>
           <p className={styles.featureText}>
             Mark films as seen, and they come off your watchlist.
+          </p>
+        </li>
+        <li className={styles.feature}>
+          <ChartIcon size={28} className={styles.featureIcon} />
+          <h2 className={styles.featureTitle}>See your film stats</h2>
+          <p className={styles.featureText}>
+            Your hours watched, top directors and genres, and progress through
+            film lists.
           </p>
         </li>
       </ul>
@@ -386,136 +342,12 @@ function SignedOut() {
   );
 }
 
-function SignInForm() {
-  const { sendSignInLink, completeSignIn, getPendingEmail } = useUserContext();
-  // Prefilled while an address is still held from a link sent within the
-  // hour, so a failed or expired link is one click from a fresh one.
-  const [email, setEmail] = useState(() => getPendingEmail() ?? "");
-  // Only ever mounted client-side, once the status is known, so reading the
-  // URL here can't mismatch the server render.
-  const [state, setState] = useState<LinkState>(() =>
-    isSignInLink(new URL(window.location.href))
-      ? { step: "completing" }
-      : { step: "idle" },
-  );
-  const attempted = useRef(false);
-
-  // A sign-in link lands back here. Redeem it once — a second attempt (Strict
-  // Mode's double effect) would find the code already spent.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (attempted.current || !isSignInLink(url)) return;
-    attempted.current = true;
-    completeSignIn().then(
-      (result) => {
-        if (result === "needs-email") {
-          setState({ step: "needs-email" });
-        } else {
-          window.history.replaceState(null, "", url.pathname);
-        }
-      },
-      (error) => {
-        window.history.replaceState(null, "", url.pathname);
-        setState({ step: "error", message: describeError(error) });
-      },
-    );
-  }, [completeSignIn]);
-
-  const onSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    const address = email.trim();
-    if (state.step === "needs-email") {
-      setState({ step: "completing" });
-      try {
-        await completeSignIn(address);
-        window.history.replaceState(null, "", window.location.pathname);
-      } catch (error) {
-        setState({ step: "error", message: describeError(error) });
-      }
-      return;
-    }
-    setState({ step: "sending" });
-    try {
-      await sendSignInLink(address);
-      setState({ step: "sent", email: address });
-    } catch (error) {
-      setState({ step: "error", message: describeError(error) });
-    }
-  };
-
-  if (state.step === "completing") {
-    return <LoadingIndicator message="Signing you in…" />;
-  }
-
-  if (state.step === "sent") {
-    return (
-      <EmptyState
-        icon={{
-          src: "/images/icons/neon-ticket.svg",
-          width: 120,
-          height: 120,
-        }}
-        title="Check your inbox"
-        message={
-          <>
-            We&apos;ve sent a sign-in link to <strong>{state.email}</strong>.
-          </>
-        }
-        hint="It can take a minute to arrive — have a look in your spam folder if it doesn't."
-        actions={
-          <Button
-            variant="secondary"
-            onClick={() => setState({ step: "idle" })}
-          >
-            Use a different email
-          </Button>
-        }
-      />
-    );
-  }
-
-  const confirming = state.step === "needs-email";
-
-  return (
-    <form className={styles.signIn} onSubmit={onSubmit}>
-      <p id="personalise-email-intro" className={styles.signInIntro}>
-        {confirming
-          ? "This link was opened in a different browser from the one it was sent from. Enter your email to finish signing in."
-          : "Enter your email to sign in, or to create an account if you're new."}
-      </p>
-      <div className={styles.row}>
-        <input
-          className={styles.input}
-          type="email"
-          autoComplete="email"
-          required
-          aria-label="Email address"
-          aria-describedby="personalise-email-intro"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@example.com"
-        />
-        <Button type="submit" disabled={state.step === "sending"}>
-          {confirming
-            ? "Sign in"
-            : state.step === "sending"
-              ? "Sending…"
-              : "Email me a link"}
-        </Button>
-      </div>
-      {state.step === "error" && (
-        <p className={styles.error} role="alert">
-          {state.message}
-        </p>
-      )}
-    </form>
-  );
-}
-
 function SignedIn({
   venueImagePaths,
+  movieLists,
 }: {
   venueImagePaths: Record<string, string>;
+  movieLists: MovieListProgressItem[];
 }) {
   const { lists, favouriteVenues } = useUserContext();
   // Off by default, and for each visit: editing is occasional, and buttons
@@ -524,36 +356,57 @@ function SignedIn({
   // One panel at a time: both open below the toolbar, and two stacked would
   // push the lists a screen down.
   const [panel, setPanel] = useState<AccountPanel | null>(null);
-  const accountBarRef = useRef<HTMLDivElement>(null);
-  const [filmSearchRequest, setFilmSearchRequest] = useState(0);
+  const filmSearchRef = useRef<HTMLElement>(null);
+  const publicProfile = usePublicProfile();
+  const assistantAccess = useAssistantAccess();
+  const emailAlerts = useEmailAlerts();
+  const letterboxdSync = useLetterboxdSync();
+  const imdbSync = useImdbSync();
 
-  // The empty watchlist's "Manage lists" opens the list tools and takes the
-  // reader to the film search in them. After the render that mounts it.
-  useEffect(() => {
-    if (!filmSearchRequest) return;
-    accountBarRef.current?.scrollIntoView({
+  // The empty watchlist's "search for a film" takes the reader to the search
+  // above it.
+  const openFilmSearch = () => {
+    filmSearchRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
     document
       .getElementById(FILM_SEARCH_INPUT_ID)
       ?.focus({ preventScroll: true });
-  }, [filmSearchRequest]);
-
-  const openFilmSearch = () => {
-    setPanel("lists");
-    setFilmSearchRequest((count) => count + 1);
   };
 
   return (
     <div className={styles.wide}>
       <AccountBar
-        ref={accountBarRef}
         panel={panel}
         onPanelChange={setPanel}
         showEditing={showEditing}
         onShowEditingChange={setShowEditing}
+        publicProfile={publicProfile?.granted ? publicProfile : null}
+        emailAlerts={emailAlerts?.granted ? emailAlerts : null}
+        letterboxdSync={letterboxdSync?.granted ? letterboxdSync : null}
+        imdbSync={imdbSync?.granted ? imdbSync : null}
+        assistantAccess={assistantAccess}
       />
+      <ComingSoon />
+      {publicProfile &&
+        !publicProfile.granted &&
+        publicProfile.profile?.public && (
+          <ProfileWithdrawnNotice
+            profile={publicProfile.profile}
+            onSaved={publicProfile.onSaved}
+          />
+        )}
+      {/* At the top: they're what a reader with a long Seen list comes back
+          for, and the lists below are long. */}
+      {lists && (
+        <>
+          <SeenStats seen={lists[UserListId.Seen]} movieLists={movieLists} />
+          <Divider />
+        </>
+      )}
+      {/* The head of the lists, the tool that fills them. */}
+      <FilmSearch ref={filmSearchRef} />
       {lists ? (
         <>
           <UserListSection
@@ -582,20 +435,40 @@ function SignedIn({
   );
 }
 
-type AccountPanel = "lists" | "account";
+type AccountPanel =
+  | "lists"
+  | "profile"
+  | "alerts"
+  | "letterboxd"
+  | "imdb"
+  | "assistant"
+  | "account";
 
 function AccountBar({
-  ref,
   panel,
   onPanelChange,
   showEditing,
   onShowEditingChange,
+  publicProfile,
+  emailAlerts,
+  letterboxdSync,
+  imdbSync,
+  assistantAccess,
 }: {
-  ref: RefObject<HTMLDivElement | null>;
   panel: AccountPanel | null;
   onPanelChange: (panel: AccountPanel | null) => void;
   showEditing: boolean;
   onShowEditingChange: (show: boolean) => void;
+  /** Only for a reader with the capability: everyone else sees no panel. */
+  publicProfile: PublicProfileState | null;
+  /** Only for a reader with `emailAlerts`: everyone else sees no panel. */
+  emailAlerts: EmailAlertsState | null;
+  /** Only for a reader with `letterboxdSync`: everyone else sees no panel. */
+  letterboxdSync: LetterboxdSyncState | null;
+  /** Only for a reader with `imdbSync`: everyone else sees no panel. */
+  imdbSync: ImdbSyncState | null;
+  /** Whether the reader has `assistantAccess`: nobody else sees its panel. */
+  assistantAccess: boolean;
 }) {
   const { email, signOut } = useUserContext();
 
@@ -619,10 +492,15 @@ function AccountBar({
   );
 
   return (
-    <div ref={ref} className={styles.card}>
+    <div className={styles.card}>
       <div className={styles.toolbar}>
         <div className={styles.toolbarGroup}>
           {panelToggle("lists", "Manage lists")}
+          {publicProfile && panelToggle("profile", "Public profile")}
+          {emailAlerts && panelToggle("alerts", "Email alerts")}
+          {letterboxdSync && panelToggle("letterboxd", "Letterboxd sync")}
+          {imdbSync && panelToggle("imdb", "IMDb sync")}
+          {assistantAccess && panelToggle("assistant", "AI assistant")}
           {panelToggle("account", "Manage account")}
         </div>
         <div className={clsx(styles.toolbarGroup, styles.toolbarAccount)}>
@@ -642,6 +520,51 @@ function AccountBar({
           />
         )}
       </div>
+      {publicProfile && (
+        <div id="personalise-profile" hidden={panel !== "profile"}>
+          {panel === "profile" && (
+            <PublicProfileSummary profile={publicProfile.profile} />
+          )}
+        </div>
+      )}
+      {emailAlerts && (
+        <div id="personalise-alerts" hidden={panel !== "alerts"}>
+          {panel === "alerts" && (
+            <EmailAlertsSummary
+              settings={emailAlerts.settings}
+              saved={emailAlerts.saved}
+              ledger={emailAlerts.ledger}
+            />
+          )}
+        </div>
+      )}
+      {letterboxdSync && (
+        <div id="personalise-letterboxd" hidden={panel !== "letterboxd"}>
+          {panel === "letterboxd" && (
+            <LetterboxdSyncSummary
+              link={letterboxdSync.link}
+              ledger={letterboxdSync.ledger}
+              onLinkChange={letterboxdSync.onLinkChange}
+            />
+          )}
+        </div>
+      )}
+      {imdbSync && (
+        <div id="personalise-imdb" hidden={panel !== "imdb"}>
+          {panel === "imdb" && (
+            <ImdbSyncSummary
+              link={imdbSync.link}
+              ledger={imdbSync.ledger}
+              onLinkChange={imdbSync.onLinkChange}
+            />
+          )}
+        </div>
+      )}
+      {assistantAccess && (
+        <div id="personalise-assistant" hidden={panel !== "assistant"}>
+          {panel === "assistant" && <AssistantAccessSummary />}
+        </div>
+      )}
       <div id="personalise-account" hidden={panel !== "account"}>
         {panel === "account" && <AccountManagement />}
       </div>
@@ -673,11 +596,14 @@ function AccountManagement() {
       <section className={styles.managementSection}>
         <h3 className={styles.managementTitle}>What we store</h3>
         <p className={styles.managementText}>{STORE_NOTE}</p>
+        <p className={styles.managementText}>{STORE_NOTE_LINK}</p>
       </section>
       <section className={styles.managementSection}>
         <h3 className={styles.managementTitle}>Delete account</h3>
         <p className={styles.managementText}>
-          Deletes your account and every list in it. This can&apos;t be undone.
+          Deletes your account, every list in it and your public profile, and
+          disconnects any AI assistants you&apos;ve connected. This can&apos;t
+          be undone.
         </p>
         <div className={styles.managementActions}>
           {confirmingDelete ? (
@@ -719,24 +645,36 @@ function AccountManagement() {
  */
 type Removal = { entry: UserListEntry; seen?: UserListEntry | null };
 
-function UserListSection({
+/**
+ * One of a reader's lists. Also a public profile's (`/profile-shell`), read
+ * only: `publicView` keeps the editing away and speaks about the reader
+ * rather than to them.
+ */
+export function UserListSection({
   listId,
   lists,
   showEditing,
   onOpenFilmSearch,
+  publicView = false,
+  ownerName,
 }: {
   listId: UserListId;
   lists: UserLists;
   /** Editing buttons are hidden until asked for, from the account bar. */
   showEditing: boolean;
-  /** Opens the list tools at the film search, from the empty watchlist. */
+  /** Takes the reader to the film search, from the empty watchlist. */
   onOpenFilmSearch?: () => void;
+  /** Someone else's list, on their public profile. */
+  publicView?: boolean;
+  /**
+   * Whose list it is, on their public profile: the watchlist's buttons and
+   * the line on what's showing speak of them by name.
+   */
+  ownerName?: string;
 }) {
   const { addToList, removeFromList, restoreToList } = useUserContext();
   const { movies, metaData, hasAttemptedLoad, isLoading, error } =
     useCinemaData();
-  const [highlightGroupsRef, highlightGroupsWidth] =
-    useElementWidth<HTMLDivElement>();
   // Held while their undo is on offer, so each keeps its place in the grid
   // rather than the films after it closing up under the pointer.
   const [removed, setRemoved] = useState<Record<string, Removal>>({});
@@ -789,10 +727,17 @@ function UserListSection({
     // entry, so the old one is kept for the undo to put back.
     const seen = lists[UserListId.Seen][id] ?? null;
     setRemoved((current) => ({ ...current, [id]: { entry, seen } }));
-    // As its page would add it, while it's still in the dataset.
-    addToList(UserListId.Seen, movies[id] ?? { id, ...entry }).catch(() =>
-      forget(id),
-    );
+    // As its page would add it, while it's still in the dataset. The film is
+    // already listed, so it has its details from when it was added; the
+    // dataset's copy is passed when there is one, and nothing otherwise.
+    const movie = movies[id];
+    addToList(
+      UserListId.Seen,
+      movie ?? { id, ...entry },
+      movie && metaData
+        ? collectFilmDetails([movie], metaData.people)
+        : EMPTY_FILM_DETAILS,
+    ).catch(() => forget(id));
   };
 
   const onUndo = (id: string, { entry, seen }: Removal) => {
@@ -808,7 +753,9 @@ function UserListSection({
   if (entries.length === 0) {
     return (
       <ContentSection title={title}>
-        {listId === UserListId.Watchlist ? (
+        {publicView ? (
+          <p className={styles.publicEmpty}>Nothing here yet.</p>
+        ) : listId === UserListId.Watchlist ? (
           <EmptyList icon="/images/icons/neon-ticket.svg">
             <p className={styles.emptyLine}>
               Press{" "}
@@ -818,15 +765,15 @@ function UserListSection({
               on any film&apos;s page to save it.
             </p>
             <p className={styles.emptyLine}>
-              Or search for one that isn&apos;t showing under{" "}
+              Or{" "}
               <button
                 type="button"
                 className={styles.inlineButton}
                 onClick={onOpenFilmSearch}
               >
-                Manage lists
+                search for a film
               </button>
-              .
+              , showing or not.
             </p>
             <p className={styles.emptyLead}>Looking for somewhere to start?</p>
             <DiscoveryLinks links={FILM_DISCOVERY_LINKS} />
@@ -847,24 +794,50 @@ function UserListSection({
   const describeShowing = (id: string, performance: MoviePerformance) => {
     const venueId = movies[id]?.showings[performance.showingId]?.venueId;
     const venueName = venueId ? metaData?.venues[venueId]?.name : undefined;
-    return { detail: formatShowing(performance.time), venue: venueName };
+    return { eyebrow: formatShowing(performance.time), detail: venueName };
   };
+
+  const removalMessage = (removal: Removal) =>
+    removal.seen === undefined
+      ? `Removed from ${title}`
+      : `Moved to ${LIST_TITLES[UserListId.Seen]}`;
+
+  const editButtons = (id: string, entry: UserListEntry) =>
+    showEditing && (
+      <div className={styles.editButtons}>
+        {listId === UserListId.Watchlist && (
+          <button
+            type="button"
+            className={styles.markSeen}
+            onClick={() => onMarkSeen(id, entry)}
+            aria-label={`Mark ${entry.title} as seen`}
+          >
+            <EyeIcon size={14} />
+            Seen it
+          </button>
+        )}
+        <button
+          type="button"
+          className={styles.remove}
+          onClick={() => onRemove(id, entry)}
+          aria-label={`Remove ${entry.title} from ${title}`}
+        >
+          <CloseIcon size={14} />
+          Remove
+        </button>
+      </div>
+    );
 
   const toTile = (
     { id, entry, removal }: (typeof entries)[number],
     showing: boolean,
-    note?: PosterTileNote,
   ) => {
     if (removal) {
       return (
         <RemovedPosterTile
           key={id}
           title={entry.title}
-          message={
-            removal.seen === undefined
-              ? `Removed from ${title}`
-              : `Moved to ${LIST_TITLES[UserListId.Seen]}`
-          }
+          message={removalMessage(removal)}
           onUndo={() => onUndo(id, removal)}
           onExpire={() => forget(id)}
         />
@@ -884,33 +857,7 @@ function UserListSection({
         // only known at build time, and a dead link is worse than none.
         href={showing ? getMovieUrl({ id, title: entry.title }) : undefined}
         details={entry.year ? [entry.year] : undefined}
-        note={note}
-        action={
-          showEditing && (
-            <div className={styles.editButtons}>
-              {listId === UserListId.Watchlist && (
-                <button
-                  type="button"
-                  className={styles.markSeen}
-                  onClick={() => onMarkSeen(id, entry)}
-                  aria-label={`Mark ${entry.title} as seen`}
-                >
-                  <EyeIcon size={14} />
-                  Seen it
-                </button>
-              )}
-              <button
-                type="button"
-                className={styles.remove}
-                onClick={() => onRemove(id, entry)}
-                aria-label={`Remove ${entry.title} from ${title}`}
-              >
-                <CloseIcon size={14} />
-                Remove
-              </button>
-            </div>
-          )
-        }
+        action={editButtons(id, entry)}
       />
     );
   };
@@ -928,17 +875,50 @@ function UserListSection({
           href={getMoviesFilterUrl("/catalogue", listedIds)}
           size="sm"
         >
-          Explore watchlist
+          {ownerName
+            ? `Explore ${possessive(ownerName)} watchlist`
+            : "Explore watchlist"}
         </ButtonLink>
         <ButtonLink
           href={getMoviesFilterUrl("/planner", listedIds)}
           variant="secondary"
           size="sm"
         >
-          Plan watchlist
+          {ownerName
+            ? `Plan from ${possessive(ownerName)} watchlist`
+            : "Plan watchlist"}
         </ButtonLink>
       </div>
     ) : undefined;
+
+  // On someone's profile, what a visitor can go and see with them: the
+  // watchlist's films with a showing to book this week, and the planner on
+  // just those. A reader's own page has its highlights for this.
+  const showingThisWeek =
+    publicView && ownerName && listId === UserListId.Watchlist
+      ? getShowingThisWeek(movies, listedIds, now)
+      : [];
+  const showingThisWeekLine =
+    showingThisWeek.length > 0 ? (
+      <>
+        {showingThisWeek.length === 1
+          ? `1 film ${ownerName} wants to see is showing this week.`
+          : `${showingThisWeek.length} films ${ownerName} wants to see are showing this week.`}{" "}
+        <Link href={getMoviesFilterUrl("/planner", showingThisWeek)}>
+          {showingThisWeek.length === 1 ? "Plan it" : "Plan them"}
+        </Link>
+      </>
+    ) : undefined;
+
+  // What a closed stack draws for a group: the same films, in the same order,
+  // as the tiles it opens into.
+  const toStackItems = (group: typeof entries): PosterStackItem[] =>
+    group.map(({ id, entry }) => ({
+      id,
+      title: entry.title,
+      posterPath: movies[id]?.posterPath ?? entry.posterPath,
+      includedMovies: movies[id]?.includedMovies,
+    }));
 
   if (!hasAttemptedLoad || isLoading) {
     return (
@@ -953,130 +933,179 @@ function UserListSection({
   if (error) {
     return (
       <ContentSection title={title} titleBadge={count} action={action}>
-        <div className={styles.lane}>
-          <PosterTileList>
-            {entries.map((entry) => toTile(entry, true))}
-          </PosterTileList>
-        </div>
+        <PosterStack
+          items={toStackItems(entries)}
+          label={title}
+          expandWhen={showEditing}
+        >
+          <div className={styles.lane}>
+            <PosterTileList>
+              {entries.map((entry) => toTile(entry, true))}
+            </PosterTileList>
+          </div>
+        </PosterStack>
       </ContentSection>
     );
   }
 
   // Seen is one list, showing or not: what matters is having seen it, and a
   // film that's showing still reads as one by being linked. Long, and rarely
-  // the reason for a visit, so it opens cut to its first few rows.
+  // the reason for a visit, so it opens as a stack. Opened by the editing
+  // buttons, which a stack would hide.
   if (listId === UserListId.Seen) {
     return (
       <ContentSection title={title} titleBadge={count} action={action}>
-        <TruncatedTileList
-          tiles={entries.map((entry) => toTile(entry, !!movies[entry.id]))}
-          rows={SEEN_ROWS}
-        />
+        <PosterStack
+          items={toStackItems(entries)}
+          label={title}
+          expandWhen={showEditing}
+        >
+          <div className={styles.lane}>
+            <PosterTileList>
+              {entries.map((entry) => toTile(entry, !!movies[entry.id]))}
+            </PosterTileList>
+          </div>
+        </PosterStack>
       </ContentSection>
     );
   }
 
-  // Each soonest first: the order to book them in. A film is in one at most —
-  // an ending run is Last chance even with a Q&A on its last night — and
-  // either takes it out of Showing now.
+  type Highlighted = {
+    item: (typeof entries)[number];
+    performance: MoviePerformance;
+    lead: string;
+    tone: HeadlineCardTone;
+  };
+  // One row, soonest first: the order to book them in. A film is in it once
+  // at most — an ending run is a final screening even with a Q&A on its last
+  // night — and either takes it out of Showing now.
   const finalShowing = (id: string) => highlights.get(id)?.finalShowing;
   const occasion = (id: string) => highlights.get(id)?.occasion;
-  const ending = entries
-    .filter(({ id }) => movies[id] && finalShowing(id))
-    .sort((a, b) => finalShowing(a.id)!.time - finalShowing(b.id)!.time);
-  const occasions = entries
-    .filter(({ id }) => movies[id] && occasion(id))
-    .sort(
-      (a, b) =>
-        occasion(a.id)!.performance.time - occasion(b.id)!.performance.time,
-    );
+  const highlighted = entries
+    .flatMap((item): Highlighted[] => {
+      if (!movies[item.id]) return [];
+      const final = finalShowing(item.id);
+      if (final) {
+        return [
+          {
+            item,
+            performance: final,
+            lead: "Final screening",
+            tone: "yellow",
+          },
+        ];
+      }
+      const found = occasion(item.id);
+      return found
+        ? [
+            {
+              item,
+              performance: found.performance,
+              lead: found.label,
+              tone: "pink",
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => a.performance.time - b.performance.time);
   const showing = entries.filter(
     ({ id }) => movies[id] && !finalShowing(id) && !occasion(id),
   );
   const notShowing = entries.filter(({ id }) => !movies[id]);
 
-  const highlightGroups = [
-    {
-      key: "ending",
-      title: "Last chance",
-      tiles: ending.map((entry) =>
-        toTile(entry, true, {
-          label: "Final showing",
-          ...describeShowing(entry.id, finalShowing(entry.id)!),
-          color: "yellow",
-        }),
-      ),
-    },
-    {
-      key: "occasions",
-      title: "More than a screening",
-      tiles: occasions.map((entry) => {
-        const { label, performance } = occasion(entry.id)!;
-        return toTile(entry, true, {
-          label,
-          ...describeShowing(entry.id, performance),
-        });
-      }),
-    },
-  ].filter(({ tiles }) => tiles.length > 0);
-
   return (
-    <ContentSection title={title} titleBadge={count} action={action}>
-      {highlightGroups.length > 0 && (
-        // Side by side while both are short, each on its own row once either
-        // needs the width. See `.highlightGroup`.
-        <div
-          ref={highlightGroupsRef}
-          className={styles.highlightGroups}
-          // A group narrower than the page would size its tiles to its own
-          // width, so each would come out a different size from the others and
-          // from Showing now. They're given the full-width size instead.
-          style={
-            highlightGroupsWidth
-              ? ({
-                  "--tile": `${getFullWidthTileWidth(highlightGroupsWidth)}px`,
-                } as CSSProperties)
-              : undefined
-          }
-        >
-          {highlightGroups.map((group) => (
-            <section
-              key={group.key}
-              className={styles.highlightGroup}
-              style={{ "--tiles": group.tiles.length } as CSSProperties}
-            >
-              <h3 className={styles.groupTitle}>{group.title}</h3>
-              <div className={styles.lane}>
-                <PosterTileList>{group.tiles}</PosterTileList>
-              </div>
-            </section>
-          ))}
-        </div>
+    <ContentSection
+      title={title}
+      titleBadge={count}
+      action={action}
+      intro={showingThisWeekLine}
+    >
+      {highlighted.length > 0 && (
+        // Wide cards in a grid, the first rows in full and the rest a deck:
+        // every card shown can be read whole, and the deck says how many more.
+        // Opened by the editing buttons, which a deck would hide.
+        <section>
+          <h3 className={styles.groupTitle}>Don&apos;t miss</h3>
+          <CardDeck
+            label="Don't miss"
+            noun={["film", "films"]}
+            minColumnWidth={320}
+            minOpen={3}
+            expandWhen={showEditing}
+          >
+            {highlighted.map(({ item, performance, lead, tone }) => {
+              const { id, entry, removal } = item;
+              if (removal) {
+                return (
+                  <RemovedHeadlineCard
+                    key={id}
+                    fluid
+                    title={entry.title}
+                    message={removalMessage(removal)}
+                    onUndo={() => onUndo(id, removal)}
+                    onExpire={() => forget(id)}
+                  />
+                );
+              }
+              return (
+                <HeadlineCard
+                  key={id}
+                  fluid
+                  id={id}
+                  href={getMovieUrl({ id, title: entry.title })}
+                  title={entry.title}
+                  posterPath={movies[id]?.posterPath ?? entry.posterPath}
+                  includedMovies={movies[id]?.includedMovies}
+                  lead={lead}
+                  tone={tone}
+                  headingLevel="h4"
+                  // Every film here is on the list already.
+                  showMarkers={false}
+                  {...describeShowing(id, performance)}
+                  action={editButtons(id, entry)}
+                />
+              );
+            })}
+          </CardDeck>
+        </section>
       )}
+      {/* Each a stack once it is longer than a row: the news is above, and
+          these are the films to come back to. Opened by the editing buttons,
+          which a stack would hide. */}
       {showing.length > 0 && (
         <>
           <h3 className={styles.groupTitle}>Showing now</h3>
-          <div className={styles.lane}>
-            <PosterTileList>
-              {showing.map((entry) => toTile(entry, true))}
-            </PosterTileList>
-          </div>
+          <PosterStack
+            items={toStackItems(showing)}
+            label="Showing now"
+            expandWhen={showEditing}
+          >
+            <div className={styles.lane}>
+              <PosterTileList>
+                {showing.map((entry) => toTile(entry, true))}
+              </PosterTileList>
+            </div>
+          </PosterStack>
         </>
       )}
       {notShowing.length > 0 && (
-        // Folded away, as there's nothing to follow up: they're unlinked, with
-        // nowhere to book. Open from the start when it's all the list holds,
-        // so a watchlist of departed films doesn't look empty.
-        <ExpandableSection
-          title={`${notShowing.length} ${notShowing.length === 1 ? "film" : "films"} not showing`}
-          defaultExpanded={showing.length === 0 && highlightGroups.length === 0}
-        >
-          <div className={styles.lane}>
-            <PosterTileList>
-              {notShowing.map((entry) => toTile(entry, false))}
-            </PosterTileList>
-          </div>
-        </ExpandableSection>
+        // Unlinked, with nowhere to book. Open from the start when it's all
+        // the list holds, so a watchlist of departed films doesn't look empty.
+        <>
+          <h3 className={styles.groupTitle}>Not showing</h3>
+          <PosterStack
+            items={toStackItems(notShowing)}
+            label="Not showing"
+            defaultExpanded={showing.length === 0 && highlighted.length === 0}
+            expandWhen={showEditing}
+          >
+            <div className={styles.lane}>
+              <PosterTileList>
+                {notShowing.map((entry) => toTile(entry, false))}
+              </PosterTileList>
+            </div>
+          </PosterStack>
+        </>
       )}
     </ContentSection>
   );
@@ -1086,17 +1115,35 @@ function UserListSection({
  * "My Venues": the venues behind the filter overlay's My Venues pill, as the
  * venue cards the cinema-group and borough pages use: logo, type and what's on.
  */
-function FavouriteVenuesSection({
+/**
+ * "My Venues". Also a public profile's, read only, as `UserListSection`.
+ */
+export function FavouriteVenuesSection({
   favouriteVenues,
   showEditing,
   venueImagePaths,
+  publicView = false,
 }: {
   favouriteVenues: FavouriteVenues;
   showEditing: boolean;
   venueImagePaths: Record<string, string>;
+  /** Someone else's venues, on their public profile. */
+  publicView?: boolean;
 }) {
-  const { addFavouriteVenue, removeFavouriteVenue } = useUserContext();
+  const { addFavouriteVenue, removeFavouriteVenue, lists } = useUserContext();
   const { movies, metaData } = useCinemaData();
+  // Fixed for the visit, as the watchlist's "now" is.
+  const [now] = useState(() => Date.now());
+  // What from the reader's watchlist each venue has on this week. Their own
+  // page only: on a profile it would show a watchlist the owner may have kept
+  // private.
+  const watchlistAtVenues = publicView
+    ? new Map<string, string[]>()
+    : getWatchlistAtVenues(
+        movies,
+        Object.keys(lists?.[UserListId.Watchlist] ?? {}),
+        now,
+      );
   // Kept in place with an Undo until the reader leaves, rather than on a
   // timer like a film's: a greyed-out card is no trouble to leave behind.
   const [removed, setRemoved] = useState<Record<string, FavouriteVenueEntry>>(
@@ -1171,9 +1218,16 @@ function FavouriteVenuesSection({
     );
   };
 
-  const title = "My Venues";
+  const title = publicView ? "Favourite Venues" : "My Venues";
 
   if (entries.length === 0) {
+    if (publicView) {
+      return (
+        <ContentSection title={title}>
+          <p className={styles.publicEmpty}>Nothing here yet.</p>
+        </ContentSection>
+      );
+    }
     return (
       <ContentSection title={title}>
         <EmptyList icon="/images/icons/neon-projector.svg">
@@ -1205,7 +1259,9 @@ function FavouriteVenuesSection({
               href={`/catalogue?venues=${knownIds.map(encodeURIComponent).join(",")}`}
               size="sm"
             >
-              What&apos;s on at my venues
+              {publicView
+                ? "What's on at these venues"
+                : "What's on at my venues"}
             </ButtonLink>
             <Button
               variant="secondary"
@@ -1221,58 +1277,68 @@ function FavouriteVenuesSection({
       }
     >
       <div className={styles.lane}>
-        <ul className={styles.venueList}>
+        {/* The deck keeps a long list from filling a phone. Opened by the
+            editing buttons, which it would hide. */}
+        <CardDeck
+          label={title}
+          noun={["venue", "venues"]}
+          minColumnWidth={300}
+          minOpen={4}
+          expandWhen={showEditing}
+        >
           {entries.map(({ id, name, entry, isRemoved, isKnown }) => {
             const counts = venueCounts.get(id);
             return (
-              <li key={id}>
-                <VenueCard
-                  // A venue that has left the dataset has no page to link to.
-                  href={
-                    isKnown && !isRemoved ? getVenueUrl({ name }) : undefined
-                  }
-                  name={name}
-                  type={metaData?.venues[id]?.type}
-                  imagePath={venueImagePaths[id] ?? null}
-                  filmCount={isKnown ? (counts?.films ?? 0) : undefined}
-                  performanceCount={
-                    isKnown ? (counts?.performances ?? 0) : undefined
-                  }
-                  detail={isKnown ? undefined : "No longer listed"}
-                  muted={isRemoved}
-                  action={
-                    isRemoved ? (
+              <VenueCard
+                key={id}
+                // A venue that has left the dataset has no page to link to.
+                href={isKnown && !isRemoved ? getVenueUrl({ name }) : undefined}
+                name={name}
+                type={metaData?.venues[id]?.type}
+                imagePath={venueImagePaths[id] ?? null}
+                filmCount={isKnown ? (counts?.films ?? 0) : undefined}
+                performanceCount={
+                  isKnown ? (counts?.performances ?? 0) : undefined
+                }
+                detail={isKnown ? undefined : "No longer listed"}
+                watchlistNote={formatWatchlistAtVenue(
+                  (watchlistAtVenues.get(id) ?? []).map(
+                    (movieId) => movies[movieId].title,
+                  ),
+                )}
+                muted={isRemoved}
+                action={
+                  isRemoved ? (
+                    <button
+                      type="button"
+                      className={clsx(styles.remove, styles.venueRemove)}
+                      onClick={() => onUndo(id, entry.name)}
+                      aria-label={`Undo removing ${name} from My Venues`}
+                    >
+                      Undo
+                    </button>
+                  ) : (
+                    showEditing && (
                       <button
                         type="button"
-                        className={styles.remove}
-                        onClick={() => onUndo(id, entry.name)}
-                        aria-label={`Undo removing ${name} from My Venues`}
+                        className={clsx(styles.remove, styles.venueRemove)}
+                        onClick={() => onRemove(id, entry)}
+                        aria-label={`Remove ${name} from My Venues`}
                       >
-                        Undo
+                        <CloseIcon size={14} />
+                        Remove
                       </button>
-                    ) : (
-                      showEditing && (
-                        <button
-                          type="button"
-                          className={styles.remove}
-                          onClick={() => onRemove(id, entry)}
-                          aria-label={`Remove ${name} from My Venues`}
-                        >
-                          <CloseIcon size={14} />
-                          Remove
-                        </button>
-                      )
                     )
-                  }
-                />
-              </li>
+                  )
+                }
+              />
             );
           })}
-        </ul>
+        </CardDeck>
       </div>
       {isMapOpen && (
         <VenueMapDialog
-          title="My Venues"
+          title={title}
           summary={`${mapVenues.length} ${mapVenues.length === 1 ? "venue" : "venues"}`}
           venues={mapVenues}
           onClose={() => setIsMapOpen(false)}
@@ -1287,6 +1353,7 @@ function WhatWeStore() {
     <aside className={styles.storeNote}>
       <h2 className={styles.storeNoteTitle}>What we store</h2>
       <p>{STORE_NOTE}</p>
+      <p>{STORE_NOTE_LINK}</p>
     </aside>
   );
 }

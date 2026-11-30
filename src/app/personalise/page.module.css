@@ -18,38 +18,70 @@
 
 .features {
   display: grid;
-  gap: 16px;
-  margin: 0 0 32px;
+  gap: 12px;
+  margin: 0 0 24px;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 700px) {
-  .features {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
+/* Stacked, the icon took a line of its own above each title and pushed the
+   sign-in form most of a phone screen down, so until the three sit side by
+   side the icon leads the title's line. */
 .feature {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
   padding: 4px 0;
 }
 
 .featureIcon {
+  width: 22px;
+  height: 22px;
   color: var(--color-neon-pink);
-  margin-bottom: 8px;
 }
 
 /* Explicit, since the global h2 is display-sized. */
 .featureTitle {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 20px;
   color: var(--color-white);
 }
 
 .featureText {
-  margin: 0;
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
   color: var(--color-muted-gray);
   line-height: 1.5;
+}
+
+/* Three across once they fit, and one above another until then: two
+   across left the third on a row of its own. Side by side there's height
+   to spare, and the icon goes back above its title. */
+@media (min-width: 900px) {
+  .features {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .feature {
+    display: block;
+  }
+
+  .featureIcon {
+    width: 28px;
+    height: 28px;
+    margin-bottom: 8px;
+  }
+
+  .featureTitle {
+    margin-bottom: 6px;
+  }
+
+  .featureText {
+    margin-top: 0;
+  }
 }
 
 .signInIntro {
@@ -127,8 +159,8 @@
     grid-template-columns: repeat(auto-fill, var(--film-grid-column));
     column-gap: var(--film-grid-gap);
     justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
+    /* The gutter stays: without it, at 1240px six columns fill the window
+       exactly and the lanes' 8px bleed scrolls the page sideways. */
   }
 
   .wide > * {
@@ -211,10 +243,8 @@
     column-gap: 32px;
   }
 
-  /* Editing takes a row of its own above import and export, which pair up;
-     film search takes one below them. */
-  .managementSection:first-child,
-  .managementWide {
+  /* Editing takes a row of its own above import and export, which pair up. */
+  .managementSection:first-child {
     grid-column: 1 / -1;
   }
 
@@ -226,9 +256,16 @@
     order: 1;
   }
 
-  /* After the review, which belongs next to the import that opened it. */
-  .managementWide {
-    order: 2;
+  /* The assistant panel: connecting on the left, what's connected on the
+     right, from the top. */
+  .assistantManagement .managementSection:first-child {
+    grid-column: auto;
+  }
+
+  /* The profile panel: where it stands on the left, what it shows on the
+     right. Before there's a profile, the one section takes the row. */
+  .profileManagement .managementSection:first-child:not(:only-child) {
+    grid-column: auto;
   }
 
   /* The account panel has two short sections, side by side. */
@@ -276,6 +313,16 @@
 /* The switch stretches to its container; kept beside its label here. */
 .managementSwitch {
   justify-content: flex-start;
+}
+
+/* The editing switch heads a full-width row, so the track leads, left of its
+   label, and the switch is only as wide as the two: stretched, the track sat
+   at the far end of the panel. The section's class outweighs the Switch's own
+   space-between, whichever stylesheet loads last. */
+.managementSection .editingSwitch {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  width: fit-content;
 }
 
 .importReview {
@@ -386,46 +433,6 @@
   flex-shrink: 0;
 }
 
-/* The watchlist's time-sensitive groups share a row while they fit. Each
-   group's basis is the width its own tiles need (--tiles of them at --tile,
-   the width tiles come out at in a full-width list, set from the page). If both
-   fit, they sit side by side (8 films beside 2 still fits a 12-poster width)
-   and split the leftover space equally, so a lone group fills the row and two
-   equal ones go 50/50. A group too long to share wraps onto a row of its own
-   and shrinks to the full width. */
-.highlightGroups {
-  --tile: 140px;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 32px;
-}
-
-/* A column, so the lane can stretch: two groups sharing a row end on the same
-   line even when one has taller notes. The basis has a floor at the width of
-   the longest heading. Without it, a one-film group in a tight row wraps its
-   heading and its lane drops out of line with its neighbour's. */
-.highlightGroup {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 max(calc(var(--tiles) * (var(--tile) + 16px) - 16px), 190px);
-  min-width: 0;
-}
-
-.highlightGroup .lane {
-  flex: 1;
-}
-
-.highlightGroup .groupTitle {
-  white-space: nowrap;
-}
-
-/* Fixed tracks rather than PosterTileList's stretching ones, so tiles are the
-   same size here as in Showing now, whatever share of the row a group gets.
-   The space a group grows into stays empty at the end of its lane. */
-.highlightGroup .lane > ul {
-  grid-template-columns: repeat(auto-fill, var(--tile));
-}
-
 .groupTitle {
   margin: 24px 0 12px;
   font-size: 16px;
@@ -486,6 +493,11 @@
   margin: 0 0 6px;
   color: var(--color-muted-gray);
   line-height: 1.6;
+}
+
+.publicEmpty {
+  margin: 0;
+  color: var(--color-muted-gray);
 }
 
 .emptyLead {
@@ -560,6 +572,10 @@
   margin: 0;
 }
 
+.storeNote p + p {
+  margin-top: 8px;
+}
+
 .storeNoteTitle {
   margin: 0 0 6px;
   font-size: 14px;
@@ -574,25 +590,202 @@
   gap: 8px;
 }
 
-.filmSearch {
-  margin-bottom: 16px;
+/* The film search, a card at the head of the lists it fills: the stats end
+   at the divider above it, and the watchlist follows. Takes .card's look and
+   scroll margin. */
+.filmSearchSection {
+  padding: 24px;
+  margin-bottom: 60px;
 }
 
+.filmSearchTitle {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-light-gray);
+  font-family: var(--font-montserrat), sans-serif;
+}
+
+.filmSearchHint {
+  margin: 0 0 16px;
+  color: var(--color-muted-gray);
+}
+
+/* Larger than the catalogue's pill: it's the page's one way to add a film. */
 .filmSearchInput {
   flex: 1;
 }
 
-/* My Venues: venue cards in columns, each with Remove (or Undo) beneath it. */
-.venueList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px 16px;
+/* One right padding whether the "/" or the clear button is at the end, so
+   the circle sits as far in from the curve as the icon does at the start,
+   and nothing moves as the reader starts typing. Through .row to outrank
+   SearchInput's own padding. */
+.row > .filmSearchInput {
+  padding-right: 12px;
 }
 
-.venueList .remove {
+.filmSearchInput input {
+  padding: 16px 0;
+  font-size: 18px;
+}
+
+/* "/" focuses the search. Only worth saying with a keyboard, and not once
+   the reader is in the box. */
+.slashHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--color-muted-gray);
+  border: 1px solid rgba(var(--color-white-rgb), 0.2);
+  border-radius: 6px;
+}
+
+.filmSearchInput:focus-within .slashHint {
+  display: none;
+}
+
+@media (hover: none) {
+  .slashHint {
+    display: none;
+  }
+}
+
+.filmSearchResults {
+  margin-top: 4px;
+}
+
+.filmSearchMore {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--color-muted-gray);
+}
+
+/* "Showing now" with the step out to TheMovieDB at its right, wrapping
+   beneath it on a phone. */
+.filmSearchHeader {
+  /* The Search all films button's height, so the row keeps it when the
+     button gives way to a line of text. */
+  min-height: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 24px 0 12px;
+}
+
+.filmSearchHeader .groupTitle {
+  margin: 0;
+}
+
+.filmSearchAll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+/* The last tile of the showing results: a poster's footprint in dashes, as a
+   removed film leaves one, holding the step out to every film. The whole card
+   is the button. */
+.searchAllTile {
+  display: flex;
+  min-width: 0;
+}
+
+.searchAllCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 160px;
+  aspect-ratio: 2 / 3;
+  margin: 0 auto;
+  padding: 12px;
+  font: inherit;
+  text-align: center;
+  color: var(--color-muted-gray);
+  background: rgba(var(--color-white-rgb), 0.02);
+  border: 1px dashed rgba(var(--color-white-rgb), 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.searchAllCard:hover:not(:disabled) {
+  color: var(--color-light-gray);
+  background: rgba(var(--color-neon-pink-rgb), 0.06);
+  border-color: rgba(var(--color-neon-pink-rgb), 0.6);
+}
+
+.searchAllCard:focus-visible {
+  outline: 2px solid var(--color-electric-blue);
+  outline-offset: 4px;
+}
+
+.searchAllCard:disabled {
+  cursor: progress;
+}
+
+.searchAllQuestion {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-light-gray);
+}
+
+/* The control's look, as Remove and the list buttons are pills. */
+.searchAllPill {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-neon-pink);
+  background: rgba(var(--color-neon-pink-rgb), 0.1);
+  border: 1px solid rgba(var(--color-neon-pink-rgb), 0.6);
+  border-radius: 100px;
+  transition: all 0.2s ease;
+}
+
+.searchAllCard:hover:not(:disabled) .searchAllPill {
+  color: var(--color-white);
+  background: rgba(var(--color-neon-pink-rgb), 0.25);
+}
+
+.searchAllHint {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Nothing showing matched: the step out is the only thing to do. */
+.filmSearchNone {
+  margin-top: 16px;
+}
+
+.filmSearchAllText {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted-gray);
+}
+
+.filmSearchAllText strong {
+  color: var(--color-light-gray);
+}
+
+/* My Venues: venue cards in columns, each with Remove (or Undo) beneath it. */
+/* A venue card's Remove and Undo sit at their own width, at its right. */
+.venueRemove {
   width: auto;
 }
 
@@ -607,4 +800,200 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Features granted to the reader that are still being built. Pink, the
+   colour of the watchlist panel on /updates: news about the reader's own
+   account. */
+.comingSoon,
+.profileNotice {
+  margin: 0 0 40px;
+  padding: 16px 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-light-gray);
+  background: rgba(var(--color-neon-pink-rgb), 0.08);
+  border: 1px solid rgba(var(--color-neon-pink-rgb), 0.4);
+  border-radius: 12px;
+}
+
+.comingSoonTitle {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.comingSoonList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comingSoonList li + li {
+  margin-top: 6px;
+}
+
+.comingSoonList strong {
+  color: var(--color-white);
+}
+
+/* The coming-soon panel's box, for the one thing a reader whose public
+   profile was withdrawn can still do about it. */
+.profileNoticeText {
+  margin: 0 0 12px;
+}
+
+/* Under the handle field, spaced as the error line is. */
+.renameConfirm {
+  margin-top: 12px;
+}
+
+.assistantAddressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* About as wide as the address itself, rather than the whole column. */
+.assistantAddress {
+  flex: 0 1 320px;
+  min-width: 0;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.assistantSubtitle {
+  margin-top: 24px;
+}
+
+.assistantSteps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.assistantSteps .managementText {
+  margin: 0;
+}
+
+.assistantSteps code {
+  overflow-wrap: anywhere;
+}
+
+/* The films a sync couldn't add (Letterboxd, IMDb), named with their pages. */
+.syncUnmatched {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted-gray);
+}
+
+.assistantList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistantItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.assistantDetails {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.assistantItem .managementText {
+  margin: 0;
+}
+
+/* The assistant's own name leads its entry, brighter than the date after. */
+.assistantName {
+  color: var(--color-light-gray);
+}
+
+/* What a connection or a profile shares: a tick in green for what's on, a
+   cross in pink for what's off, with the off lines dimmed so the two sets
+   read apart at a glance. */
+.onOffList {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.onOffItemOn,
+.onOffItemOff {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.onOffItemOn {
+  color: var(--color-light-gray);
+}
+
+.onOffItemOff {
+  color: var(--color-muted-gray);
+}
+
+.onOffIcon {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.onOffItemOn .onOffIcon {
+  color: var(--color-release-green);
+}
+
+.onOffItemOff .onOffIcon {
+  color: var(--color-neon-pink);
+}
+
+/* Under the address row, spaced as the steps are under the assistant's. */
+.profileActions {
+  margin-top: 12px;
+}
+
+/* The favourites that head the profile, small, in their order. */
+.profileFavourites {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.profileFavourite {
+  width: 64px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* An on/off line's state for a screen reader, which the icon is hidden from. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

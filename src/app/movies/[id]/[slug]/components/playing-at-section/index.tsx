@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Venue } from "@/types";
+import { Venue } from "@clusterflick/catalogue/types";
 import { useGeolocationContext } from "@/state/geolocation-context";
-import { getDistanceInMiles } from "@/utils/geo-distance";
-import { getVenueUrl } from "@/utils/get-venue-url";
+import { getDistanceInMiles } from "@clusterflick/catalogue/utils/geo-distance";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import PillList from "@/components/pill-list";
 import Button from "@/components/button";
 import { MapPinIcon } from "@/components/icons";
@@ -48,7 +48,7 @@ interface VenueEntry {
 }
 
 function formatShowings(count: number): string {
-  return `${count} showing${count === 1 ? "" : "s"}`;
+  return `${count} screening${count === 1 ? "" : "s"}`;
 }
 
 function formatMeta(entry: VenueEntry): string {

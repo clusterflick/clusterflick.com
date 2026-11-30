@@ -3,6 +3,7 @@ import Image from "next/image";
 import clsx from "clsx";
 import NavCard from "@/components/nav-card";
 import Tag from "@/components/tag";
+import { BookmarkIcon } from "@/components/icons";
 import styles from "./venue-card.module.css";
 
 interface VenueCardProps {
@@ -19,6 +20,13 @@ interface VenueCardProps {
   action?: ReactNode;
   /** Greyed out, e.g. while a removal can still be undone. */
   muted?: boolean;
+  /** Drawn at the card's right edge, e.g. a film list's progress ring. */
+  aside?: ReactNode;
+  /**
+   * A line of the reader's own under the counts, marked with the watchlist's
+   * bookmark: what from their watchlist is on there.
+   */
+  watchlistNote?: string;
 }
 
 export default function VenueCard({
@@ -31,13 +39,15 @@ export default function VenueCard({
   detail,
   action,
   muted = false,
+  aside,
+  watchlistNote,
 }: VenueCardProps) {
   const hasCounts = filmCount !== undefined && performanceCount !== undefined;
   const countText = !hasCounts
     ? null
     : filmCount > 0
-      ? `${filmCount.toLocaleString("en-GB")} ${filmCount === 1 ? "film" : "films"} · ${performanceCount.toLocaleString("en-GB")} ${performanceCount === 1 ? "showing" : "showings"}`
-      : "No showings currently listed";
+      ? `${filmCount.toLocaleString("en-GB")} ${filmCount === 1 ? "film" : "films"} · ${performanceCount.toLocaleString("en-GB")} ${performanceCount === 1 ? "screening" : "screenings"}`
+      : "No screenings currently listed";
   const stats = [detail, countText].filter(Boolean).join(" · ");
 
   const card = (
@@ -65,7 +75,14 @@ export default function VenueCard({
           </div>
         )}
         {stats && <span className={styles.stats}>{stats}</span>}
+        {watchlistNote && (
+          <span className={styles.watchlistNote}>
+            <BookmarkIcon size={12} filled aria-hidden="true" />
+            <span className={styles.watchlistText}>{watchlistNote}</span>
+          </span>
+        )}
       </div>
+      {aside && <div className={styles.aside}>{aside}</div>}
     </NavCard>
   );
 

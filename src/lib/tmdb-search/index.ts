@@ -86,13 +86,16 @@ export async function searchTmdb(
 }
 
 /**
- * The most films one match call takes: what the Worker can look up within a
- * Workers Free request's 50 subrequests. The Worker rejects a bigger batch.
+ * The most films one match call takes. The Worker rejects a bigger batch, so
+ * it must be deployed with a limit at least this big before the site is.
  */
-export const MATCH_BATCH_SIZE = 15;
+export const MATCH_BATCH_SIZE = 100;
 
-/** A film as an import names it. */
-export type TmdbMatchQuery = { title: string; year?: number };
+/**
+ * A film as an import names it. With an IMDb id the Worker finds it by that
+ * alone, and reports a miss rather than searching the title as well.
+ */
+export type TmdbMatchQuery = { title: string; year?: number; imdbId?: string };
 
 /**
  * Finds each film on TheMovieDB, strictly — a title that matches, or the only
@@ -111,6 +114,56 @@ export async function matchTmdb(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ films }),
+      signal,
+    },
+    getIdToken,
+  );
+  if (response.status === 429) {
+    throw new TmdbSearchError("rate-limited", "Too many lookups at once.");
+  }
+  if (!response.ok) {
+    throw new TmdbSearchError(
+      "unavailable",
+      "We couldn't reach TheMovieDB. Please try again later.",
+    );
+  }
+  return (await response.json()).results;
+}
+
+/** The most films one details call takes, as for a match. */
+export const DETAILS_BATCH_SIZE = 100;
+
+export type TmdbPerson = { id: string; name: string };
+
+/** A film's genres and credits as the Worker returns them. Ids are TMDB's. */
+export type TmdbFilmDetails = {
+  id: string;
+  genres: string[];
+  directors: TmdbPerson[];
+  /** Billing order, top-billed only. */
+  cast: TmdbPerson[];
+  /** Minutes. */
+  runtime?: number;
+  /** ISO 639-1 code of the original language. */
+  language?: string;
+};
+
+/**
+ * Each film's genres and credits by TMDB id, or null where TMDB has no such
+ * film, in the order asked. Throws `TmdbSearchError`, with `rate-limited` for
+ * a 429, rather than reporting films it couldn't look up as missing.
+ */
+export async function fetchTmdbDetails(
+  ids: string[],
+  getIdToken: GetIdToken,
+  signal?: AbortSignal,
+): Promise<(TmdbFilmDetails | null)[]> {
+  const response = await fetchWithToken(
+    "/api/tmdb/details",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
       signal,
     },
     getIdToken,

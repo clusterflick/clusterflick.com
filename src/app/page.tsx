@@ -12,18 +12,22 @@ import {
   linkifySummary,
   type SummaryLinkTarget,
 } from "@/utils/linkify-summary";
-import { getMovieUrl, SHOW_ALL_HASH } from "@/utils/get-movie-url";
-import { getVenueUrl } from "@/utils/get-venue-url";
+import {
+  getMovieUrl,
+  SHOW_ALL_HASH,
+} from "@clusterflick/catalogue/utils/get-movie-url";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getFormatUrl } from "@/utils/get-format-url";
 import { FORMATS } from "@/data/formats";
 import StatsBand, { type StatsBandItem } from "@/components/stats-band";
 import { getFeaturedScreenings } from "@/utils/get-featured-screenings";
 import { getListingsStats } from "@/utils/get-listings-stats";
-import { FormatSource } from "@/types";
+import { FormatSource } from "@clusterflick/catalogue/types";
 import DiscoverySections from "./discovery-sections";
 import { FeaturedHero, FeaturedPicks } from "./featured-screenings";
 import DiscoveryRowsView from "./discovery-rows-view";
 import WatchlistRow from "./watchlist-row";
+import DirectorsRow from "./directors-row";
 import ListingsFreshness from "./listings-freshness";
 import styles from "./page.module.css";
 import { VENUE_COUNT } from "@/utils/venue-count";
@@ -205,6 +209,7 @@ export default async function Home() {
           </div>
 
           <WatchlistRow />
+          <DirectorsRow />
 
           <DiscoverySections
             fallback={

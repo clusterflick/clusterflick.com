@@ -6,12 +6,15 @@ import type {
   DiffModifiedShowing,
   DiffShowing,
   Movie,
-} from "@/types";
-import { getMovieUrl, SHOW_ALL_HASH } from "./get-movie-url";
-import { getVenueUrl } from "./get-venue-url";
+} from "@clusterflick/catalogue/types";
+import {
+  getMovieUrl,
+  SHOW_ALL_HASH,
+} from "@clusterflick/catalogue/utils/get-movie-url";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getVenueGroupUrl } from "./get-venue-group-url";
 import { VENUE_GROUPS } from "@/data/venue-groups";
-import { timestampToLondonDateString } from "./format-date";
+import { timestampToLondonDateString } from "@clusterflick/catalogue/utils/format-date";
 
 /** The cinema chain a venue belongs to, when the chain has a page here. */
 export type UpdateVenueGroup = {
@@ -126,7 +129,7 @@ export function summariseRelease(release: UpdateRelease): string {
       0,
     );
     parts.push(
-      `${pluralise(showings, "showing")} added to ${pluralise(
+      `${pluralise(showings, "screening")} added to ${pluralise(
         release.moreShowings.length,
         "film",
       )}`,
@@ -625,7 +628,7 @@ export function summariseDay(day: UpdateDay): string {
 
   const parts: string[] = [];
   if (newFilms > 0) parts.push(`${pluralise(newFilms, "film")} added`);
-  if (showings > 0) parts.push(`${pluralise(showings, "showing")} added`);
+  if (showings > 0) parts.push(`${pluralise(showings, "screening")} added`);
   if (newVenues > 0) parts.push(`${pluralise(newVenues, "venue")} added`);
 
   const sentence = parts.join(", ");

@@ -18,7 +18,7 @@ import {
 import { useCinemaData } from "@/state/cinema-data-context";
 import { useFilterConfig } from "@/state/filter-config-context";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { filterManager } from "@/lib/filters";
+import { filterManager } from "@clusterflick/catalogue/filters";
 import Button from "@/components/button";
 import Chip from "@/components/chip";
 import DayStepper from "@/components/day-stepper";
@@ -34,8 +34,8 @@ import {
   formatDateLong,
   getLondonMidnightTimestamp,
   timestampToLondonDateString,
-} from "@/utils/format-date";
-import { getMovieUrl } from "@/utils/get-movie-url";
+} from "@clusterflick/catalogue/utils/format-date";
+import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
 import {
   clampToRange,
   findNearestShowingDay,
@@ -567,7 +567,7 @@ export default function PageContent() {
               detail={
                 listView === "time"
                   ? `${showingCount.toLocaleString("en-GB")} ${
-                      showingCount === 1 ? "showing" : "showings"
+                      showingCount === 1 ? "screening" : "screenings"
                     }`
                   : `${rows.length.toLocaleString("en-GB")} ${
                       rows.length === 1 ? "film" : "films"

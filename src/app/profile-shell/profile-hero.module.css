@@ -1,0 +1,193 @@
+.hero {
+  --poster: clamp(96px, 22vw, 168px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 85px 20px 40px;
+  text-align: center;
+}
+
+/* Until the fan has room beside it (four 168px posters, ~590px, centred,
+   and ~230px of buttons), the owner's buttons get a strip of their own
+   above it, kept for everyone so it's there before they arrive. */
+@media (max-width: 1099px) {
+  .hero {
+    padding-top: 120px;
+  }
+}
+
+/* The favourites' posters, side by side and blurred into a wash of their
+   colours, as the home page's carousel does with its one. Masked out at the
+   bottom rather than faded to a colour, since the page's background is a
+   gradient and any flat colour draws a hard edge. */
+/* In the settings' preview: nothing above it to clear. */
+.hero.inPreview {
+  padding-top: 40px;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+/* With favourites, each poster's layer is a fixed height from the top
+   rather than the hero's: sized to the hero, it rescaled every blurred
+   poster whenever a line arrived. Only the mask, which fades the wash out at
+   the hero's foot, follows the hero. The wash stays inside the hero: let it
+   run on past the foot and it painted over the heading below. */
+.withFan .washLayer {
+  top: -60px;
+  bottom: auto;
+  height: calc(var(--poster) * 1.5 + 420px);
+}
+
+.washLayer {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(64px) saturate(1.5);
+  transform: scale(1.3);
+  opacity: 0.55;
+}
+
+/* Without favourites, the site's usual backdrop. */
+.washDefault {
+  left: 0;
+  width: 100%;
+  background-image: url("/images/light-circles.jpg");
+  filter: blur(4px);
+  transform: none;
+  opacity: 0.35;
+}
+
+/* Darkens the middle, where the text sits. */
+.wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 75%,
+    rgba(var(--color-midnight-navy-rgb), 0.75) 0%,
+    rgba(var(--color-midnight-navy-rgb), 0.35) 70%
+  );
+}
+
+.content {
+  max-width: var(--page-default);
+  margin: 0 auto;
+}
+
+/* The favourites, fanned like a hand of cards: each tilted a little from
+   the middle and overlapping its neighbour, straightening and rising when
+   pointed at. Large, since they are what the profile says first. */
+.fan {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.fanItem {
+  width: var(--poster);
+  margin-inline: calc(var(--poster) * -0.06);
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--lift, 0));
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease;
+}
+
+/* Tilts by position: the outer cards lean out further and sit lower. */
+.fan[data-count="2"] .fanItem:nth-child(1) {
+  --tilt: -4deg;
+}
+.fan[data-count="2"] .fanItem:nth-child(2) {
+  --tilt: 4deg;
+}
+.fan[data-count="3"] .fanItem:nth-child(1) {
+  --tilt: -6deg;
+  --lift: 10px;
+}
+.fan[data-count="3"] .fanItem:nth-child(3) {
+  --tilt: 6deg;
+  --lift: 10px;
+}
+.fan[data-count="4"] .fanItem:nth-child(1) {
+  --tilt: -8deg;
+  --lift: 18px;
+}
+.fan[data-count="4"] .fanItem:nth-child(2) {
+  --tilt: -3deg;
+}
+.fan[data-count="4"] .fanItem:nth-child(3) {
+  --tilt: 3deg;
+}
+.fan[data-count="4"] .fanItem:nth-child(4) {
+  --tilt: 8deg;
+  --lift: 18px;
+}
+
+.fanItem:hover,
+.fanItem:focus-within {
+  z-index: 1;
+  --tilt: 0deg;
+  --lift: -8px;
+}
+
+.fanLink {
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fanItem {
+    transition: none;
+  }
+}
+
+.title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 12px;
+  overflow-wrap: break-word;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 18px;
+  opacity: 0.8;
+}
+
+/* Their taste, in a line: brighter than the counts, as it's the part
+   written about them rather than counted. */
+.taste {
+  margin: 10px auto 0;
+  max-width: var(--measure-blurb);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--color-light-gray);
+}
+
+/* Under the site header (63px), in the top right corner. */
+.actions {
+  position: absolute;
+  top: 79px;
+  right: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 1099px) {
+  .actions {
+    top: 75px;
+    right: 16px;
+    left: 16px;
+  }
+}

@@ -1,10 +1,15 @@
-import { FilterChip, FilterId, FilterState } from "@/lib/filters";
+import {
+  FilterChip,
+  FilterId,
+  FilterState,
+} from "@clusterflick/catalogue/filters";
 
 /** The Refine rows, in display order. */
 export const REFINE_ROWS = [
   { id: "accessibility", title: "Accessibility" },
-  { id: "showings", title: "Showings" },
+  { id: "showings", title: "Screenings" },
   { id: "format", title: "Format" },
+  { id: "occasions", title: "Occasions" },
   { id: "genre", title: "Genre" },
   { id: "ratings", title: "Ratings" },
   { id: "people", title: "Directors & cast" },
@@ -42,6 +47,7 @@ export const FILTER_TARGETS: Record<FilterId, FilterTarget> = {
   [FilterId.Categories]: { kind: "core", elementId: "events-heading" },
   [FilterId.HideSeen]: { kind: "core", elementId: "hide-seen" },
   [FilterId.Accessibility]: row("accessibility"),
+  [FilterId.Occasions]: row("occasions"),
   [FilterId.FormatSource]: row("format"),
   [FilterId.FormatPresentation]: row("format"),
   [FilterId.FormatDimension]: row("format"),

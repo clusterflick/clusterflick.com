@@ -5,7 +5,7 @@ import Button from "@/components/button";
 import Switch from "@/components/switch";
 import { useUserContext } from "@/state/user-context";
 import { useCinemaData } from "@/state/cinema-data-context";
-import { getMovieUrl } from "@/utils/get-movie-url";
+import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
 import {
   toUserListEntry,
   UserListId,
@@ -19,11 +19,17 @@ import {
   parseLetterboxdCsv,
   type LetterboxdRow,
 } from "@/lib/user-lists/letterboxd-csv";
+import { parseImdbCsv, type ImdbCsv } from "@/lib/user-lists/imdb-csv";
 import {
   estimateLookupMinutes,
+  lookUpDetailsOnTmdb,
   lookUpRowsOnTmdb,
 } from "@/lib/user-lists/tmdb-lookup";
-import FilmSearch from "./film-search";
+import {
+  collectFilmDetails,
+  isTmdbId as isTmdbFilmId,
+  type FilmDetailsData,
+} from "@/lib/user-lists/film-details";
 import styles from "./page.module.css";
 
 const LIST_NAMES: Record<UserListId, string> = {
@@ -37,12 +43,22 @@ const LETTERBOXD_FILES: Record<UserListId, string> = {
   [UserListId.Seen]: "watched.csv",
 };
 
+/** Where an imported file came from, as the review names it. */
+type ImportSource = "Letterboxd" | "IMDb";
+
+/** The IMDb page whose export holds each list. */
+const IMDB_EXPORTS: Record<UserListId, string> = {
+  [UserListId.Watchlist]: "your watchlist",
+  [UserListId.Seen]: "your ratings",
+};
+
 /** Titles listed in an import's review before the rest become "and N more". */
 const REVIEW_TITLE_LIMIT = 12;
 
 type ImportReviewState = {
   listId: UserListId;
   fileName: string;
+  source: ImportSource;
   /** Films the file names. */
   total: number;
   /** Films not already on the list, whether showing or not. */
@@ -53,12 +69,21 @@ type ImportReviewState = {
   alreadyListed: number;
   /** Films TheMovieDB has no match for. */
   missing: LetterboxdRow[];
+  /** Rows that aren't films (IMDb lists hold series and episodes too). */
+  skipped: ImdbCsv["skipped"];
+  /** Every film in `entries`' details, saved with them. */
+  details: FilmDetailsData;
 };
 
 type ImportState =
   | { step: "idle" }
   | {
       step: "looking-up";
+      /**
+       * Finding the films that aren't showing, then fetching their genres and
+       * credits — each a pass over TheMovieDB.
+       */
+      phase: "match" | "details";
       listId: UserListId;
       fileName: string;
       /** Films being looked up on TheMovieDB, and how many are done. */
@@ -69,8 +94,8 @@ type ImportState =
   | { step: "done"; listId: UserListId; count: number }
   | { step: "error"; message: string };
 
-function plural(count: number, noun: string) {
-  return `${count.toLocaleString("en-GB")} ${noun}${count === 1 ? "" : "s"}`;
+function plural(count: number, noun: string, nouns = `${noun}s`) {
+  return `${count.toLocaleString("en-GB")} ${count === 1 ? noun : nouns}`;
 }
 
 /**
@@ -118,10 +143,9 @@ function downloadCsv(fileName: string, csv: string) {
 
 /**
  * Whether the lists show their editing buttons (Remove, and Seen it on the
- * watchlist), importing from and exporting to
- * Letterboxd, and adding a film that isn't showing. Tucked under the account
- * bar: all of it is occasional. The search comes last as the one part that
- * grows, so its results push nothing else down.
+ * watchlist), importing from Letterboxd or IMDb, and exporting to Letterboxd.
+ * Tucked under the account bar: all of it is occasional. Adding a film is not, so its search
+ * sits in the open below the bar (`FilmSearch`).
  */
 export default function ListManagement({
   showEditing,
@@ -139,25 +163,26 @@ export default function ListManagement({
           label="Show editing buttons on your lists"
           checked={showEditing}
           onChange={onShowEditingChange}
-          className={styles.managementSwitch}
+          className={styles.editingSwitch}
         />
       </section>
       <ImportSection />
       <ExportSection />
-      <FilmSearch />
     </div>
   );
 }
 
 function ImportSection() {
   const { lists, importToList, getIdToken } = useUserContext();
-  const { movies, hasAttemptedLoad, isLoading, error } = useCinemaData();
+  const { movies, metaData, hasAttemptedLoad, isLoading, error } =
+    useCinemaData();
   const [state, setState] = useState<ImportState>({ step: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
   const targetRef = useRef<UserListId>(UserListId.Watchlist);
   const lookupRef = useRef<AbortController | null>(null);
   // Matching starts with what's showing, so it waits for the data.
-  const ready = !!lists && hasAttemptedLoad && !isLoading && !error;
+  const ready =
+    !!lists && !!metaData && hasAttemptedLoad && !isLoading && !error;
 
   const choose = (listId: UserListId) => {
     targetRef.current = listId;
@@ -168,19 +193,32 @@ function ImportSection() {
     const file = event.target.files?.[0];
     // Cleared, so choosing the same file again still fires a change.
     event.target.value = "";
-    if (!file || !lists) return;
+    if (!file || !lists || !metaData) return;
     const listId = targetRef.current;
     const listed = lists[listId];
 
+    // An IMDb export is told apart by its `Const` column; anything else is
+    // read as Letterboxd's.
     let rows: LetterboxdRow[];
+    let source: ImportSource;
+    let skipped: ImdbCsv["skipped"] = [];
     try {
-      rows = parseLetterboxdCsv(await file.text());
+      const text = await file.text();
+      const imdb = parseImdbCsv(text);
+      if (imdb) {
+        source = "IMDb";
+        rows = imdb.rows;
+        skipped = imdb.skipped;
+      } else {
+        source = "Letterboxd";
+        rows = parseLetterboxdCsv(text);
+      }
     } catch (caught) {
       setState({
         step: "error",
         message:
           caught instanceof LetterboxdCsvError
-            ? `${file.name} doesn't look like a Letterboxd export — it has no Name or Title column.`
+            ? `${file.name} doesn't look like a Letterboxd or IMDb export — it has no Name or Title column.`
             : `We couldn't read ${file.name}.`,
       });
       return;
@@ -216,24 +254,27 @@ function ImportSection() {
     for (const [id, entry] of Object.entries(matched)) add(id, entry);
 
     let missing: LetterboxdRow[] = [];
-    if (toLookUp.length > 0) {
-      const controller = new AbortController();
-      lookupRef.current = controller;
-      setState({
-        step: "looking-up",
-        listId,
-        fileName: file.name,
-        total: toLookUp.length,
-        done: 0,
-      });
-      try {
+    let details: FilmDetailsData;
+    const controller = new AbortController();
+    lookupRef.current = controller;
+    const onProgress = (done: number) =>
+      setState((current) =>
+        current.step === "looking-up" ? { ...current, done } : current,
+      );
+    try {
+      if (toLookUp.length > 0) {
+        setState({
+          step: "looking-up",
+          phase: "match",
+          listId,
+          fileName: file.name,
+          total: toLookUp.length,
+          done: 0,
+        });
         const lookup = await lookUpRowsOnTmdb(toLookUp, {
           getIdToken,
           signal: controller.signal,
-          onProgress: (done) =>
-            setState((current) =>
-              current.step === "looking-up" ? { ...current, done } : current,
-            ),
+          onProgress,
         });
         const now = Date.now();
         for (const { row, film } of lookup.found) {
@@ -245,29 +286,62 @@ function ImportSection() {
           });
         }
         missing = lookup.missing;
-      } catch {
-        if (controller.signal.aborted) return;
-        setState({
-          step: "error",
-          message:
-            "We couldn't reach TheMovieDB to look up the films that aren't showing, so nothing has been added. Please try again later.",
-        });
-        return;
-      } finally {
-        lookupRef.current = null;
       }
+
+      // Every film is added with its details: from the dataset for those
+      // showing, from TheMovieDB for the rest — before the review, so
+      // confirming it saves them together.
+      const ids = Object.keys(entries);
+      const showingIds = ids.filter((id) => movies[id]);
+      const notShowingIds = ids.filter((id) => !movies[id]);
+      details = collectFilmDetails(
+        showingIds.map((id) => movies[id]),
+        metaData.people,
+      );
+      if (notShowingIds.length > 0) {
+        setState({
+          step: "looking-up",
+          phase: "details",
+          listId,
+          fileName: file.name,
+          total: notShowingIds.length,
+          done: 0,
+        });
+        const fromTmdb = await lookUpDetailsOnTmdb(notShowingIds, {
+          getIdToken,
+          signal: controller.signal,
+          onProgress,
+        });
+        details = {
+          films: { ...details.films, ...fromTmdb.films },
+          people: { ...details.people, ...fromTmdb.people },
+        };
+      }
+    } catch {
+      if (controller.signal.aborted) return;
+      setState({
+        step: "error",
+        message:
+          "We couldn't reach TheMovieDB to look up the films that aren't showing, so nothing has been added. Please try again later.",
+      });
+      return;
+    } finally {
+      lookupRef.current = null;
     }
 
     setState({
       step: "review",
       listId,
       fileName: file.name,
+      source,
       total: rows.length,
       entries,
       showing: Object.keys(entries).filter((id) => movies[id]).length,
       alreadyListed:
         alreadyListedIds.size + (unmatched.length - toLookUp.length),
       missing,
+      skipped,
+      details,
     });
   };
 
@@ -280,7 +354,11 @@ function ImportSection() {
     if (state.step !== "review") return;
     setState({ ...state, step: "importing" });
     try {
-      const added = await importToList(state.listId, state.entries);
+      const added = await importToList(
+        state.listId,
+        state.entries,
+        state.details,
+      );
       setState({ step: "done", listId: state.listId, count: added.length });
     } catch {
       setState({
@@ -299,7 +377,9 @@ function ImportSection() {
   return (
     <>
       <section className={styles.managementSection}>
-        <h3 className={styles.managementTitle}>Import from Letterboxd</h3>
+        <h3 className={styles.managementTitle}>
+          Import from Letterboxd or IMDb
+        </h3>
         <p className={styles.managementText}>
           In Letterboxd, export your data from{" "}
           <a
@@ -312,8 +392,16 @@ function ImportSection() {
           and unzip it. Add{" "}
           <code>{LETTERBOXD_FILES[UserListId.Watchlist]}</code> to your
           Watchlist and <code>{LETTERBOXD_FILES[UserListId.Seen]}</code> to
-          Seen. Films that aren&apos;t showing are looked up on TheMovieDB,
-          which takes about a minute for every 200.
+          Seen.
+        </p>
+        <p className={styles.managementText}>
+          In IMDb, export {IMDB_EXPORTS[UserListId.Watchlist]} to add to your
+          Watchlist and {IMDB_EXPORTS[UserListId.Seen]} to add to Seen. TV
+          series and episodes are left out.
+        </p>
+        <p className={styles.managementText}>
+          Films that aren&apos;t showing are looked up on TheMovieDB, which
+          takes about a minute for every 200.
         </p>
         <input
           ref={inputRef}
@@ -377,7 +465,10 @@ function ImportProgress({
   return (
     <div className={styles.importReview}>
       <p className={styles.managementText} role="status">
-        Looking up {plural(state.total, "film")} that{" "}
+        {state.phase === "match"
+          ? "Looking up"
+          : "Fetching genres and credits for"}{" "}
+        {plural(state.total, "film")} that{" "}
         {state.total === 1 ? "isn't" : "aren't"} showing on TheMovieDB:{" "}
         {state.done.toLocaleString("en-GB")} done, about{" "}
         {plural(minutes, "minute")} to go. Keep this page open.
@@ -434,16 +525,20 @@ function ImportReview({
       : count === 1
         ? ", and it's showing now"
         : `, ${state.showing.toLocaleString("en-GB")} of them showing now`;
-  const summary = [
-    `${state.fileName} lists ${plural(state.total, "film")}${already > 0 ? `, ${already.toLocaleString("en-GB")} of them already on your ${listName}` : ""}.`,
-    count > 0
-      ? `${plural(count, "film")} ${count === 1 ? "isn't" : "aren't"} on ${already > 0 ? "it" : `your ${listName}`} yet${showingNote}:`
-      : already === 0
-        ? "We couldn't find any of them."
-        : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // An IMDb list of nothing but series has no films to speak of.
+  const summary =
+    state.total === 0
+      ? `${state.fileName} has no films in it.`
+      : [
+          `${state.fileName} lists ${plural(state.total, "film")}${already > 0 ? `, ${already.toLocaleString("en-GB")} of them already on your ${listName}` : ""}.`,
+          count > 0
+            ? `${plural(count, "film")} ${count === 1 ? "isn't" : "aren't"} on ${already > 0 ? "it" : `your ${listName}`} yet${showingNote}:`
+            : already === 0
+              ? "We couldn't find any of them."
+              : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
 
   return (
     <div className={styles.importReview}>
@@ -462,7 +557,22 @@ function ImportReview({
           </p>
           <p className={styles.managementText}>
             Try searching for {state.missing.length === 1 ? "it" : "them"} under
-            Add a film: the title may differ from Letterboxd&apos;s.
+            Add a film: the title may differ from {state.source}&apos;s.
+          </p>
+        </details>
+      )}
+      {state.skipped.length > 0 && (
+        <details className={styles.importMissing}>
+          <summary>
+            {plural(
+              state.skipped.length,
+              "TV series or episode",
+              "TV series or episodes",
+            )}{" "}
+            left out
+          </summary>
+          <p className={styles.importTitles}>
+            {state.skipped.map(({ title }) => title).join(", ")}
           </p>
         </details>
       )}
@@ -509,10 +619,9 @@ function ExportSection() {
   const onExport = (listId: UserListId) => {
     if (!lists) return;
     // An unmatched film's id is the pipeline's own, not TheMovieDB's. For a
-    // film that has left the dataset there's no telling, so an id is trusted
-    // if it's numeric, as TheMovieDB's are.
+    // film that has left the dataset only the id's shape can tell.
     const isTmdbId = (id: string) =>
-      /^\d+$/.test(id) && !movies[id]?.isUnmatched;
+      isTmdbFilmId(id) && !movies[id]?.isUnmatched;
     const date = new Date().toISOString().slice(0, 10);
     downloadCsv(
       `clusterflick-${listId}-${date}.csv`,
@@ -532,7 +641,8 @@ function ExportSection() {
         >
           Letterboxd imports
         </a>
-        , which can come back in here too.
+        , which can come back in here too. IMDb has no way to import a list, so
+        there is nothing to export to it.
       </p>
       <div className={styles.managementActions}>
         {[UserListId.Watchlist, UserListId.Seen].map((listId) => {

@@ -4,7 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { useIsOnReaderClock, useNow } from "@/hooks/use-now";
-import { formatDatePart, formatTimePart } from "@/utils/format-date";
+import {
+  formatDatePart,
+  formatTimePart,
+} from "@clusterflick/catalogue/utils/format-date";
 import {
   formatHours,
   getHoursSince,
@@ -70,7 +73,7 @@ export default function StatusSection({ stats }: StatusSectionProps) {
       href: ALL_EVENTS_HREF,
     },
     {
-      label: "Showings",
+      label: "Screenings",
       value: stats.showings,
       // Every showing, laid out by day: what this figure counts.
       href: "/planner?base=all",

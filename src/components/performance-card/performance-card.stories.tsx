@@ -4,7 +4,7 @@ import {
   FormatDimension,
   FormatPresentation,
   FormatSource,
-} from "@/types";
+} from "@clusterflick/catalogue/types";
 import PerformanceCard, { PerformanceCardActions } from ".";
 
 /**
@@ -77,6 +77,26 @@ export const WithTagsAndNotes: Story = {
       dimension: FormatDimension.ThreeD,
     },
     notes: "Introduced by the director\nFollowed by a Q&A",
+    children: actions(),
+  },
+};
+
+/**
+ * Occasions are pink tags after the blue ones, saying what each is; who the
+ * venue named is a line beneath them.
+ * A note the tags already say in full ("+ Q&A") is left out; one with more to
+ * it ("UK Premiere of 4K Restoration") stays.
+ */
+export const WithOccasions: Story = {
+  args: {
+    time: IN_TWO_HOURS,
+    venueName: "Ciné Lumière",
+    occasions: {
+      qAndA: { guests: ["Sophie Marceau"] },
+      premiere: { region: "uk" },
+    },
+    notes:
+      "+ Q&A\nUK Premiere of 4K Restoration\nPart of French Film Festival London",
     children: actions(),
   },
 };

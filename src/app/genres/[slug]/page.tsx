@@ -5,10 +5,10 @@ import { getStaticData } from "@/utils/get-static-data";
 import { GENRES, resolveGenre, type GenreDefinition } from "@/data/genres";
 import { getGenreUrl } from "@/utils/get-genre-url";
 import { getGenreMovies } from "@/utils/get-genre-movies";
-import { getVenueUrl } from "@/utils/get-venue-url";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getVenueImagePath } from "@/utils/get-venue-image";
-import { getMovieUrl } from "@/utils/get-movie-url";
-import { AccessibilityFeature } from "@/types";
+import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
+import { AccessibilityFeature } from "@clusterflick/catalogue/types";
 import EventDetailPageContent from "@/components/event-detail-page-content";
 import styles from "./page.module.css";
 

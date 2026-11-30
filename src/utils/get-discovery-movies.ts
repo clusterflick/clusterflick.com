@@ -1,21 +1,30 @@
-import type { Movie, MoviePerformance, CollectionSummary } from "@/types";
-import type { MoviesRecord } from "@/lib/filters/types";
-import { Category } from "@/types";
+import type {
+  Movie,
+  MoviePerformance,
+  CollectionSummary,
+} from "@clusterflick/catalogue/types";
+import type { MoviesRecord } from "@clusterflick/catalogue/filters/types";
+import { Category } from "@clusterflick/catalogue/types";
 import {
   getPrimaryCategory,
   DEFAULT_CATEGORIES as DEFAULT_CATEGORY_LIST,
-} from "@/lib/filters/modules/categories";
+} from "@clusterflick/catalogue/filters/modules/categories";
 import {
   addLondonDays,
   formatDayAndDate,
   getLondonMidnightTimestamp,
   MS_PER_DAY,
-} from "@/utils/format-date";
-import { getRating } from "@/utils/movie-ratings.mjs";
-import { getRatingGroup, meetsRating } from "@/lib/filters/modules/ratings";
-import { FilterId } from "@/lib/filters/types";
+} from "@clusterflick/catalogue/utils/format-date";
+import { getRating } from "@clusterflick/catalogue/utils/movie-ratings.mjs";
+import {
+  getRatingGroup,
+  meetsRating,
+} from "@clusterflick/catalogue/filters/modules/ratings";
+import { FilterId } from "@clusterflick/catalogue/filters/types";
 import { findBestOccasionPerMovie, type Occasion } from "@/lib/occasions";
-import { pruneByShowings } from "@/utils/prune-movies";
+import { OCCASION_ORDER } from "@clusterflick/catalogue/occasions/rules";
+import { pruneByShowings } from "@clusterflick/catalogue/utils/prune-movies";
+import { getMovieAndIncluded } from "@clusterflick/catalogue/utils/get-movie-and-included";
 
 export { getRating };
 
@@ -222,7 +231,7 @@ export function getPopularMovies(
     .map(({ movie, performanceCount, venueCount }) => ({
       movie,
       performanceCount,
-      subtitle: `${formatCount(venueCount, "venue")} · ${formatCount(performanceCount, "showing")}`,
+      subtitle: `${formatCount(venueCount, "venue")} · ${formatCount(performanceCount, "screening")}`,
     }));
 }
 
@@ -368,7 +377,7 @@ export function getNewAdditionsAtVenues(
 }
 
 function formatLastShowing(time: number): string {
-  return `Last showing ${formatDayAndDate(time)}`;
+  return `Last screening ${formatDayAndDate(time)}`;
 }
 
 /**
@@ -449,6 +458,21 @@ function isMarathon(movie: Movie): boolean {
  */
 export function getMarathonsUrl(): string {
   return `/catalogue?categories=${[Category.MultipleMovies, Category.Shorts].join(",")}`;
+}
+
+/**
+ * The link behind More Than a Screening's "See all": every screening with an
+ * occasion, in the catalogue's default week.
+ *
+ * A superset of the row, knowingly, as the Marathons link is. The row is the
+ * occasions judged rare across the city (`findOccasions`): house style at a
+ * venue drops out, and each film appears once at its best night. The filter
+ * is the fact of an occasion, so the grid adds every introduced screening at a
+ * venue that introduces most of them. That is the honest answer to "what else
+ * is more than a screening?" - the rarity is the row's editorial cut.
+ */
+export function getOccasionsUrl(): string {
+  return `/catalogue?occasions=${OCCASION_ORDER.join(",")}`;
 }
 
 /**
@@ -815,7 +839,7 @@ export function getWatchlistRow(
       subtitle =
         final && final.time <= lastChanceDeadline
           ? formatLastShowing(final.time)
-          : `Next showing ${formatDayAndDate(bookable[0].time)}`;
+          : `Next screening ${formatDayAndDate(bookable[0].time)}`;
     }
 
     scored.push({
@@ -839,4 +863,113 @@ export function getWatchlistRow(
       performanceCount,
       subtitle,
     }));
+}
+
+/** Films by a director the reader has seen this many of, or more. */
+export const FAVOURITE_DIRECTOR_MIN_SEEN = 2;
+/** Fewer than this and the row is left out: one or two posters read as broken. */
+export const FAVOURITE_DIRECTORS_ROW_MIN = 3;
+const FAVOURITE_DIRECTORS_LIMIT = 24;
+
+/**
+ * "From Directors You Love": films showing in the next fortnight by a director
+ * the reader has seen `FAVOURITE_DIRECTOR_MIN_SEEN` or more films by. A
+ * fortnight, as the watchlist row above it looks, since the two are planned
+ * around together.
+ *
+ * Favourites (`getFavouriteDirectors`) come from the Seen list's film
+ * details, not the dataset, because most films a reader has seen finished
+ * their run long ago. A film counts for a director if they
+ * directed it or a film it screens (`getMovieAndIncluded`), as the directors
+ * filter reads it.
+ *
+ * Films already seen are left out, and so are those on the watchlist, which
+ * the row above already shows. The categories are the curated rows' defaults,
+ * since these are suggestions rather than films the reader chose. Ordered by
+ * how many of the director's films the reader has seen, then soonest; each
+ * subtitle names the director, the next showing and how many of theirs the
+ * reader has seen.
+ *
+ * Returns the films and the directors they're by, or nothing below
+ * `FAVOURITE_DIRECTORS_ROW_MIN` films.
+ */
+export function getFavouriteDirectorsRow(
+  movies: MoviesRecord,
+  favourites: ReadonlyMap<string, number>,
+  excludeIds: ReadonlySet<string>,
+  directorNames: Record<string, string>,
+  options: { now?: number; limit?: number } = {},
+): { movies: ScoredMovie[]; directorIds: string[] } {
+  const now = options.now ?? Date.now();
+  const rangeEnd = now + WATCHLIST_WINDOW_DAYS * MS_PER_DAY;
+  const empty = { movies: [], directorIds: [] };
+  if (favourites.size === 0) return empty;
+
+  const scored: (ScoredMovie & {
+    director: string;
+    seen: number;
+    sortTime: number;
+  })[] = [];
+  for (const movie of Object.values(movies)) {
+    if (excludeIds.has(movie.id) || !isDiscoverable(movie)) continue;
+    // The favourite the reader has seen most of, when a film has several.
+    const director = getMovieAndIncluded(movie, "directors")
+      .filter((id) => favourites.has(id) && directorNames[id])
+      .sort((a, b) => favourites.get(b)! - favourites.get(a)!)[0];
+    if (!director) continue;
+    const next = movie.performances
+      .filter((p) => p.time >= now && p.time < rangeEnd && !p.status?.soldOut)
+      .reduce<
+        MoviePerformance | undefined
+      >((soonest, p) => (!soonest || p.time < soonest.time ? p : soonest), undefined);
+    if (!next) continue;
+    scored.push({
+      movie,
+      performanceCount: movie.performances.filter(
+        (p) => p.time >= now && p.time < rangeEnd,
+      ).length,
+      // The date and count never split, so a long name pushes them whole
+      // onto a line of their own: "Christopher Nolan · / Sun 22 Nov · 4 seen".
+      subtitle: `${directorNames[director]} · ${[
+        formatDayAndDate(next.time),
+        `${favourites.get(director)} seen`,
+      ]
+        .join(" · ")
+        .replace(/ /g, " ")}`,
+      director,
+      seen: favourites.get(director)!,
+      sortTime: next.time,
+    });
+  }
+
+  if (scored.length < FAVOURITE_DIRECTORS_ROW_MIN) return empty;
+  const row = scored
+    .sort((a, b) => b.seen - a.seen || a.sortTime - b.sortTime)
+    .slice(0, options.limit ?? FAVOURITE_DIRECTORS_LIMIT);
+  return {
+    movies: row.map(({ movie, performanceCount, subtitle }) => ({
+      movie,
+      performanceCount,
+      subtitle,
+    })),
+    directorIds: [...new Set(row.map(({ director }) => director))],
+  };
+}
+
+/**
+ * The directors the reader has seen `FAVOURITE_DIRECTOR_MIN_SEEN` or more
+ * films by, with how many: `seenDirectors` holds each seen film's directors.
+ */
+export function getFavouriteDirectors(
+  seenDirectors: Iterable<string[]>,
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const directors of seenDirectors) {
+    for (const id of new Set(directors)) {
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+  return new Map(
+    [...counts].filter(([, n]) => n >= FAVOURITE_DIRECTOR_MIN_SEEN),
+  );
 }

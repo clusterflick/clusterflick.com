@@ -1,10 +1,15 @@
-import type { Genre, Person } from "@/types";
+import type { Genre, Person } from "@clusterflick/catalogue/types";
 import type { DepartedMovie } from "@/utils/get-departed-data";
-import { formatDuration, formatDateLong } from "@/utils/format-date";
-import { getMovieUrl } from "@/utils/get-movie-url";
+import {
+  formatDuration,
+  formatDateLong,
+} from "@clusterflick/catalogue/utils/format-date";
+import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
 import PageHeader from "@/components/page-header";
 import HeroSection from "@/components/hero-section";
+import clsx from "clsx";
 import OutlineHeading from "@/components/outline-heading";
+import { isLongTitle } from "@/utils/is-long-title";
 import MoviePoster from "@/components/movie-poster";
 import ContentSection from "@/components/content-section";
 import EmptyState from "@/components/empty-state";
@@ -13,6 +18,7 @@ import { PlayIcon } from "@/components/icons";
 import UserListButtons from "@/components/user-list-buttons";
 import GenresList from "./components/genres-list";
 import CastCrewSection from "./components/cast-crew-section";
+import { collectFilmDetails } from "@/lib/user-lists/film-details";
 import styles from "./page.module.css";
 
 type DepartedContentProps = {
@@ -70,11 +76,19 @@ export default function DepartedContent({
             title={movie.title}
             size="large"
           />
-          <UserListButtons movie={movie} />
+          <UserListButtons
+            movie={movie}
+            details={collectFilmDetails([movie], people)}
+          />
         </div>
 
         <div className={styles.mainInfo}>
-          <OutlineHeading className={styles.title}>
+          <OutlineHeading
+            className={clsx(
+              styles.title,
+              isLongTitle(movie.title) && styles.longTitle,
+            )}
+          >
             {movie.title}
           </OutlineHeading>
 
@@ -125,7 +139,7 @@ export default function DepartedContent({
 
       <div className={styles.detailsContainer}>
         <ContentSection
-          title="Showings"
+          title="Screenings"
           icon={{
             src: "/images/icons/neon-ticket.svg",
             width: 58,

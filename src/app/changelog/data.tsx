@@ -71,6 +71,572 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-11-27",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="Super Shorts Film Festival"
+              url="https://www.supershorts.org/"
+            />
+            , three evenings of short films from around the world at BFI Stephen
+            Street, 8–10 December.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-26",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added <Link href="/film-clubs/beyond-kino">Beyond Kino</Link>, a
+            London film club discovering Hungarian cinema, with a moderated
+            discussion after every screening at the Liszt Institute.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-23",
+    changes: [
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "33's The Old Grocery Store",
+                  url: "https://thirtythrees.co.uk",
+                },
+                {
+                  name: "Seven Sisters Market",
+                  url: "https://sevensisters.market",
+                },
+                {
+                  name: "New River Studios",
+                  url: "https://newriverstudios.com",
+                },
+              ]}
+            />
+            : a café and cocktail bar on the Harringay Ladder, Tottenham&apos;s
+            Latin American market opposite Seven Sisters station, and an arts
+            centre in a converted furniture warehouse in Manor House.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-19",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added <Link href="/film-clubs/siren-screen">Siren Screen</Link>, a
+            community film club celebrating myths in motion with fantastical,
+            esoteric and cult cinema at venues across London.
+          </>
+        ),
+      },
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="London Independent Short Film Festival"
+              url="https://www.lisff.org/"
+            />
+            , screening its award-winning independent shorts at The Soho
+            Screening Rooms on 23 November, followed by its awards ceremony.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-18",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="SET Film Festival"
+              url="https://setspace.uk/set-film-festival/"
+            />
+            , a month of weekly nights of contemporary, artist and archival film
+            at SET Social in Peckham, running until 5 December.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-17",
+    changes: [
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue
+              name="St John the Evangelist, Shirley"
+              url="https://www.stjohnsshirley.org.uk"
+            />
+            , a Gilbert Scott parish church in Croydon that runs its own
+            subtitled cinema nights.
+          </>
+        ),
+      },
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="London Film Week"
+              url="https://www.londonfilmweek.com/"
+            />
+            , an international festival of a handful of carefully chosen
+            features, mostly UK premieres, at The Garden Cinema from 16 to 20
+            December.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-16",
+    changes: [
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue
+              name="Ridley Road Social Club"
+              url="https://www.instagram.com/ridleyroadsocialclub"
+            />
+            , a café, vinyl shop and studios above Ridley Road Market in
+            Dalston.
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue
+              name="Pedaller's Corner"
+              url="https://pedallerscorner.co.uk"
+            />
+            , a café and community hub in the corner of a Stoke Newington bike
+            shop.
+          </>
+        ),
+      },
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added the{" "}
+            <Festival
+              name="London Baltic Film Festival"
+              url="https://www.londonbalticff.com/"
+            />
+            , the latest feature films from Estonia, Latvia and Lithuania,
+            mostly UK premieres, at Regent Street Cinema and The Garden Cinema
+            from 13 to 21 November.
+          </>
+        ),
+      },
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/goodfilmhunting">GoodFilmHunting</Link>, a
+            film club started by three friends, screening 90-minute films you
+            might not have caught before around Hackney.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-15",
+    changes: [
+      {
+        tag: "New source",
+        body: ({ Venue }) => (
+          <>
+            Started pulling in screenings from{" "}
+            <Ext href="https://billetto.co.uk">Billetto</Ext>, a ticketing
+            platform that film clubs and community groups use for their nights,
+            like the Black History screenings at{" "}
+            <Venue name="Goldsmiths" url="https://www.gold.ac.uk" />.
+          </>
+        ),
+      },
+      {
+        tag: "New source",
+        body: ({ Venue }) => (
+          <>
+            Started pulling in screenings straight from{" "}
+            <Link href="/film-clubs/rebel-reel">Rebel Reel Cine Club</Link>
+            &rsquo;s own booking page, for its nights at venues like{" "}
+            <Venue name="Rio Cinema" url="https://riocinema.org.uk" /> and{" "}
+            <Venue name="The Mildmay Club" url="https://mildmay.club" />.
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "The Cabbage Patch",
+                  url: "https://www.cabbagepatch.co.uk",
+                },
+                {
+                  name: "St John's Waterloo",
+                  url: "https://stjohnswaterloo.org",
+                },
+                {
+                  name: "Brixton Jamm",
+                  url: "https://brixtonjamm.org",
+                },
+              ]}
+            />
+            : a Twickenham rugby pub whose upstairs events space hosts
+            Twickenham Cinema Club, a restored Grade II* church and arts venue
+            by Waterloo station, and a Brixton party venue whose first screening
+            is an erotic film shown in a dungeon during a social night.
+          </>
+        ),
+      },
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/twickenham-cinema-club">
+              Twickenham Cinema Club
+            </Link>
+            , a volunteer-run community cinema club showing art house,
+            award-winning and missed films once a month.
+          </>
+        ),
+      },
+      {
+        tag: "Under the hood",
+        body: () => (
+          <>
+            Importing your lists from Letterboxd or IMDb is a lot quicker: a
+            2,000-film diary now comes in in under two minutes, rather than
+            about ten.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-14",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            You can now import your lists from IMDb as well as Letterboxd:
+            export your IMDb watchlist to bring in your Watchlist, and your
+            ratings to bring in the films you&rsquo;ve seen. Films are found by
+            their IMDb id rather than by title, and TV series and episodes are
+            left out. Find it under Manage lists on{" "}
+            <Link href="/personalise">Personalise</Link>.
+          </>
+        ),
+      },
+      {
+        tag: "New source",
+        body: ({ Venue }) => (
+          <>
+            Started pulling in screenings from{" "}
+            <Ext href="https://www.cinematik.app">Cinematik</Ext>, which runs
+            film programmes including Escapes, elevenfiftyfive and MASSIVE. Some
+            of its screenings are on a screen it hires at a venue, like{" "}
+            <Venue
+              name="Genesis Cinema"
+              url="https://www.genesiscinema.co.uk"
+            />
+            , and don&rsquo;t show up in the venue&rsquo;s own listings.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-12",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/stow-film-lounge">Stow Film Lounge</Link>, a
+            pop-up cinema screening in halls, breweries and churches around
+            Walthamstow.
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "Haggerston Community Centre",
+                  url: "https://communityhalls.hackney.gov.uk",
+                },
+                {
+                  name: "Calouste Gulbenkian Foundation",
+                  url: "https://gulbenkian.pt",
+                },
+              ]}
+            />
+            : a council-run community centre by Haggerston station, and the
+            Gulbenkian Foundation&apos;s UK home on Hoxton Square.
+          </>
+        ),
+      },
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="The Marginal Film Festival"
+              url="https://www.instagram.com/marginal_film_festival/"
+            />
+            , the London edition of Brazil&apos;s Mostra do Filme Marginal: free
+            evenings of independent Brazilian and Lusophone cinema on land,
+            extraction and resistance, from 1 to 5 December.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-11",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="Armenian Film Festival London"
+              url="https://armenianartsandfilm.com/film/"
+            />
+            , four days of Armenian cinema at the Institute of Contemporary
+            Arts: new films from Armenia and the Diaspora alongside classics,
+            restorations, shorts and masterclasses.
+          </>
+        ),
+      },
+      {
+        tag: "New film club",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/passenger-cinema">Passenger Cinema</Link>, a
+            volunteer-led cinema that travels through film, bringing films from
+            around the world to spaces across London. Next up is a Turkmen
+            evening at{" "}
+            <Venue name="All is Joy Studios" url="https://allisjoysoho.com" />{" "}
+            on 22 November: the 1963 musical drama The Contest, with Turkmen
+            food and live dutar music.
+          </>
+        ),
+      },
+      {
+        tag: "New film club",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/fashion-film-club">Fashion Film Club</Link>,
+            screenings that spotlight the costumes of well-loved films, with an
+            hour to mingle beforehand and dressing up encouraged. Next up is
+            Secretary, followed by a quiz, at{" "}
+            <Venue
+              name="Rhizomatic!"
+              url="https://www.instagram.com/rhizomatic.ldn/"
+            />{" "}
+            on 25 November.
+          </>
+        ),
+      },
+      {
+        tag: "New film club",
+        body: ({ Venue }) => (
+          <>
+            Added <Link href="/film-clubs/cine-brazil">Cine Brazil</Link>, which
+            brings Brazilian cinema to UK audiences. Next up is the UK premiere
+            of Gugu&apos;s World, Brazil&apos;s submission for next year&apos;s
+            Academy Awards, at{" "}
+            <Venue
+              name="The Lexi Cinema"
+              url="https://thelexicinema.co.uk/TheLexiCinema.dll/WhatsOn"
+            />{" "}
+            from 15 November.
+          </>
+        ),
+      },
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            A new <Link href="/privacy">privacy page</Link> sets out what an
+            account holds and why, which services handle it, what the site keeps
+            in your browser, how long it&rsquo;s kept, and how to see, export,
+            correct or delete it.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-09",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            <Link href="/personalise">Personalise</Link> now opens with stats
+            about the films you&rsquo;ve seen, once you&rsquo;ve marked five:
+            how many films and hours, how many directors and languages, and your
+            longest and shortest sits and oldest and newest films. &ldquo;Show
+            more stats&rdquo; ranks the directors and actors you&rsquo;ve
+            watched most, and breaks your films down by genre, decade and
+            language. The search for adding films has moved to the top of the
+            page and finds films that are showing as you type. If the film
+            isn&rsquo;t among them, &ldquo;Not seeing it?&rdquo; searches every
+            film. Long lists now start as a stack of posters that deals out into
+            the full list when you click it.
+          </>
+        ),
+      },
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            If you&rsquo;re <Link href="/personalise">signed in</Link> and have
+            seen two or more films by a director, the home page now has a
+            &ldquo;From Directors You Love&rdquo; row, just under your
+            watchlist. It shows their films with a showing in the next
+            fortnight, and says how many of their films you&rsquo;ve seen. Films
+            you&rsquo;ve already seen, or that are on your watchlist, are left
+            out. &ldquo;Explore their films&rdquo; opens the catalogue on those
+            directors with the films you&rsquo;ve seen hidden.
+          </>
+        ),
+      },
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            The <Link href="/lists">film lists</Link> now track how far through
+            them you are. Each card shows how many of its films you&rsquo;ve
+            seen, and a list&rsquo;s page says how many of the ones you
+            haven&rsquo;t seen are showing, with a link to just those films in
+            the catalogue. Your <Link href="/personalise">Seen stats</Link> list
+            every list you&rsquo;ve made a start on, furthest through first.
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue
+              name="Grosvenor Chapel"
+              url="https://www.grosvenorchapel.org.uk"
+            />
+            , the Georgian chapel in Mayfair that appears in Love Actually and
+            screens it, with other Christmas films, for the Mount Street
+            Neighbourhood Holiday Festival.
+          </>
+        ),
+      },
+      {
+        tag: "Improvement",
+        body: () => (
+          <>
+            We now spot more screenings that are more than a screening.
+            Q&amp;As, intros, live scores and premieres used to be found only in
+            a listing&rsquo;s title and notes. Now they&rsquo;re also read from
+            the venue&rsquo;s description of the screening, so one like the
+            ICA&rsquo;s &ldquo;The Eel&rdquo;, whose page says it will be
+            introduced by Benjamin Crais, now shows up in More Than a Screening
+            on the <Link href="/">home page</Link> and{" "}
+            <Link href="/near-me">Near Me</Link>, and on your watchlist.
+          </>
+        ),
+      },
+      {
+        tag: "Improvement",
+        body: () => (
+          <>
+            The <Link href="/lists/letterboxd-top-500">Letterboxd Top 500</Link>{" "}
+            has been brought up to date with Letterboxd&rsquo;s 9 November
+            update: 15 films have joined it and 15 have dropped off.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-08",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            Each kind of accessible screening now has a page of its own, from{" "}
+            <Link href="/accessibility/audio-description">audio described</Link>{" "}
+            and <Link href="/accessibility/relaxed">relaxed</Link> to{" "}
+            <Link href="/accessibility/dog-friendly">dog friendly</Link>{" "}
+            screenings. Each page has every film showing with that feature and
+            the cinemas running it, and{" "}
+            <Link href="/accessibility">Accessible Cinema</Link> links to them
+            all. Its &ldquo;See all&rdquo; buttons used to open the catalogue on
+            just the next week of films, so they showed far fewer screenings
+            than the page had just counted.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-11-07",
     changes: [
       {

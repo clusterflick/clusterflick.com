@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { getStaticData } from "@/utils/get-static-data";
 import { getFestivalImagePath } from "@/utils/get-festival-image";
-import { getVenueUrl } from "@/utils/get-venue-url";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getFestivalMovies } from "@/utils/get-festival-movies";
 import {
   getFestivalsIndex,
   type FestivalListItem,
 } from "@/utils/get-festivals-index";
-import { getLondonMidnightTimestamp } from "@/utils/format-date";
-import { FESTIVALS } from "@/data/festivals";
+import { getLondonMidnightTimestamp } from "@clusterflick/catalogue/utils/format-date";
+import { FESTIVALS } from "@clusterflick/catalogue/data/festivals";
 import FestivalsPageContent from "./page-content";
 
 export type { FestivalListItem };

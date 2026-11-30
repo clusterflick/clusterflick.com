@@ -29,7 +29,7 @@ export function buildLlmsTxt(): string {
 
   return `# Clusterflick
 
-> Every film showing in London, from ${VENUE_COUNT} cinemas and venues in one search: showtimes, venues, film clubs and festivals, updated several times a day.
+> The most complete guide to film in London: every listing from ${VENUE_COUNT} cinemas and venues in one search, with showtimes, film clubs and festivals, and each screening's format, accessibility and occasion, updated several times a day.
 
 Listings come from each venue's own website, matched to TheMovieDB and to IMDb, Letterboxd and Rotten Tomatoes ratings. For machine use, prefer the datasets below to the pages: they have fixed addresses and a schema, while the pages' markup can change at any time.
 
@@ -50,12 +50,13 @@ ${datasets}
 - [Home](${SITE}/): highlights of what's showing
 - [Catalogue](${pageUrl("/catalogue")}): every film showing, searchable and filterable. Filters are kept in the query string; \`base=all\` widens past the default of films in the next seven days
 - [Venues](${pageUrl("/venues")}): every venue. A venue's page is ${SITE}/venues/<venue-name-slug>/
-- Films: ${SITE}/movies/<movie-id>/<title-slug>/, with every showing, venue and rating
+- Films: ${SITE}/movies/<movie-id>/<title-slug>/, with every screening, venue and rating
 - [Cinemas by borough](${pageUrl("/london-cinemas")}) and [cinema chains](${pageUrl("/cinema-groups")})
 - [Film clubs](${pageUrl("/film-clubs")}) and [festivals](${pageUrl("/festivals")})
 - [Film lists](${pageUrl("/lists")}): award winners and top-film lists, with which members are showing
 - [Genres](${pageUrl("/genres")}) and [formats](${pageUrl("/formats")}) (35mm, 70mm, IMAX and others)
-- [Updates](${pageUrl("/updates")}): films and showings added in each release, also as an [RSS feed](${SITE}/updates/feed.xml)
+- [Accessible screenings](${pageUrl("/accessibility")}): audio described, hard of hearing, relaxed, baby friendly, dog friendly and subtitled screenings, each with a page of its own
+- [Updates](${pageUrl("/updates")}): films and screenings added in each release, also as an [RSS feed](${SITE}/updates/feed.xml)
 
 ## Optional
 

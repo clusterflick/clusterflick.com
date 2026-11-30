@@ -9,15 +9,19 @@ import {
   getDistanceInMiles,
   formatShortDistance,
   NEARBY_MAX_RADIUS_MILES,
-} from "@/utils/geo-distance";
+} from "@clusterflick/catalogue/utils/geo-distance";
 import { LOCAL_MIN_SCREENINGS } from "@/utils/get-local-venues";
 import { computeNearMeRows } from "@/utils/get-discovery-movies";
 import {
   ACCESSIBILITY_LABELS,
   ACCESSIBILITY_EMOJIS,
-} from "@/utils/accessibility-labels";
-import { formatDateShort } from "@/utils/format-date";
-import type { Position, AccessibilityFeature } from "@/types";
+} from "@clusterflick/catalogue/utils/accessibility-labels";
+import { getAccessibilityFeatureUrl } from "@/utils/get-accessibility-feature-url";
+import { formatDateShort } from "@clusterflick/catalogue/utils/format-date";
+import type {
+  Position,
+  AccessibilityFeature,
+} from "@clusterflick/catalogue/types";
 import StandardPageLayout from "@/components/standard-page-layout";
 import ContentSection from "@/components/content-section";
 import ColumnsLayout from "@/components/columns-layout";
@@ -25,7 +29,7 @@ import VenueMap from "@/components/venue-map";
 import LocalVenues from "@/components/local-venues";
 import PosterRow from "@/components/poster-row";
 import OccasionRow from "@/components/occasion-row";
-import { getMovieUrl } from "@/utils/get-movie-url";
+import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
 import { getOccasionRowItems } from "@/utils/get-occasion-row-items";
 import LinkedList from "@/components/linked-list";
 import Button, { ButtonLink } from "@/components/button";
@@ -446,7 +450,7 @@ export default function NearMePageContent({
                         items={nearbyAccessibility.map(
                           ({ feature, venueCount }) => ({
                             key: feature,
-                            href: `/accessibility/#${feature}`,
+                            href: getAccessibilityFeatureUrl(feature),
                             label: `${ACCESSIBILITY_EMOJIS[feature]} ${ACCESSIBILITY_LABELS[feature]}`,
                             detail: `at ${venueCount} nearby ${venueCount === 1 ? "cinema" : "cinemas"}`,
                           }),

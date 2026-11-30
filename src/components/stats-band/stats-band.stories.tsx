@@ -80,7 +80,7 @@ export const Unlinked: Story = {
     label: "Friday, 6 November 2026",
     items: [
       { id: "films", value: 10, label: "New films" },
-      { id: "showings", value: 219, label: "New showings" },
+      { id: "showings", value: 219, label: "New screenings" },
       {
         id: "venues",
         value: 18,
@@ -90,6 +90,24 @@ export const Unlinked: Story = {
       { id: "new-venues", value: 2, label: "New venues", highlight: true },
     ],
   },
+};
+
+/**
+ * `layout="grid"`: two to a row at every width, for a band sharing its row
+ * with something else (the Seen stats beside their records).
+ */
+export const Grid: Story = {
+  args: {
+    items: Default.args.items.slice(0, 4),
+    layout: "grid",
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 480 }}>
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /**

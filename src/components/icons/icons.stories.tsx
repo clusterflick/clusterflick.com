@@ -8,8 +8,11 @@ import {
   BookmarkIcon,
   EyeIcon,
   CrossIcon,
+  WarningIcon,
   EmailIcon,
   LetterboxdIcon,
+  GlobeIcon,
+  ChartIcon,
   InstagramIcon,
   RedditIcon,
   ThreadsIcon,
@@ -33,10 +36,10 @@ import {
  *
  * **UI icons** (navigation, controls):
  * `ArrowLeftIcon`, `ChevronDownIcon`, `CloseIcon`, `PlayIcon`, `MenuIcon`,
- * `CalendarIcon`, `FileCodeIcon`, `TickIcon`, `CrossIcon`, `BookmarkIcon`, `EyeIcon`
+ * `CalendarIcon`, `FileCodeIcon`, `TickIcon`, `CrossIcon`, `WarningIcon`, `BookmarkIcon`, `EyeIcon`, `ChartIcon`
  *
  * **Social icons** (venue/festival profile links):
- * `LetterboxdIcon`, `InstagramIcon`, `XIcon`, `BlueskyIcon`, `ThreadsIcon`,
+ * `LetterboxdIcon`, `GlobeIcon`, `InstagramIcon`, `XIcon`, `BlueskyIcon`, `ThreadsIcon`,
  * `RedditIcon`, `EmailIcon`
  *
  * **Calendar export icons**:
@@ -95,7 +98,9 @@ export const UIIcons: Story = {
         { label: "Bookmark (filled)", icon: <BookmarkIcon size={24} filled /> },
         { label: "Eye", icon: <EyeIcon size={24} /> },
         { label: "Eye (closed)", icon: <EyeIcon size={24} closed /> },
+        { label: "Chart", icon: <ChartIcon size={24} /> },
         { label: "Cross", icon: <CrossIcon size={24} /> },
+        { label: "Warning", icon: <WarningIcon size={24} /> },
       ].map(({ label, icon }) => (
         <div key={label} style={iconStyle}>
           {icon}
@@ -113,6 +118,7 @@ export const SocialIcons: Story = {
     <div style={galleryStyle}>
       {[
         { label: "Letterboxd", icon: <LetterboxdIcon size={32} /> },
+        { label: "Website", icon: <GlobeIcon size={32} /> },
         { label: "Instagram", icon: <InstagramIcon size={32} /> },
         { label: "X", icon: <XIcon size={32} /> },
         { label: "Bluesky", icon: <BlueskyIcon size={32} /> },

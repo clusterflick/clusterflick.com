@@ -1,5 +1,6 @@
 "use client";
 
+import type { UserWriteResult } from "@/lib/firebase/commit-user-write";
 import {
   createContext,
   useContext,
@@ -11,7 +12,7 @@ import {
   ReactNode,
 } from "react";
 import type { User } from "firebase/auth";
-import type { Movie, Venue } from "@/types";
+import type { Movie, Venue } from "@clusterflick/catalogue/types";
 import {
   isFirebaseConfigured,
   loadFirebase,
@@ -22,6 +23,7 @@ import {
   addManyToUserList,
   addToUserList,
   deleteUserLists,
+  fetchFilmDetails,
   fetchUserData,
   removeFavouriteVenue as removeFavouriteVenueFromDoc,
   removeFromUserList,
@@ -33,6 +35,47 @@ import {
   type UserListEntry,
   type UserLists,
 } from "@/lib/user-lists";
+import {
+  pickFilmDetails,
+  type FilmDetailsData,
+} from "@/lib/user-lists/film-details";
+import { disconnectAllAssistants } from "@/lib/assistant-access";
+import {
+  deleteLetterboxdSync,
+  fetchLetterboxdLedger,
+  fetchLetterboxdLink,
+  unlinkLetterboxd as unlinkLetterboxdInDocs,
+  type LetterboxdLedger,
+  type LetterboxdLink,
+} from "@/lib/user-letterboxd";
+import {
+  deleteImdbSync,
+  fetchImdbLedger,
+  fetchImdbLink,
+  unlinkImdb as unlinkImdbInDocs,
+  type ImdbLedger,
+  type ImdbLink,
+} from "@/lib/user-imdb";
+import {
+  deleteAlerts,
+  fetchAlertLedger,
+  fetchAlertSettings,
+  saveAlertSettings as saveAlertSettingsToDocs,
+  type AlertLedger,
+  type AlertSettings,
+} from "@/lib/user-alerts";
+import {
+  deleteCapabilities,
+  fetchCapabilities,
+  type UserCapabilities,
+} from "@/lib/user-capabilities";
+import {
+  deleteProfile,
+  fetchProfile,
+  isHandleTaken,
+  saveProfile as saveProfileToDocs,
+  type UserProfile,
+} from "@/lib/user-profile";
 
 /**
  * - `unavailable` — this build has no Firebase config; personalisation is off.
@@ -52,8 +95,13 @@ export type UserContextType = {
   lists: UserLists | null;
   /** "My Venues". Null exactly when `lists` is. */
   favouriteVenues: FavouriteVenues | null;
-  /** Emails a sign-in link. Signing up and signing in are the same action. */
-  sendSignInLink: (email: string) => Promise<void>;
+  /**
+   * Emails a sign-in link. Signing up and signing in are the same action. The
+   * link opens `returnTo`, a path on this site, which must finish the sign-in
+   * (`completeSignIn`): /personalise/ unless the page asking needs the reader
+   * back where they were, as /connect/ does.
+   */
+  sendSignInLink: (email: string, returnTo?: string) => Promise<void>;
   /**
    * Completes sign-in from a link in the current URL. Resolves `needs-email`
    * when the link was opened somewhere the address wasn't remembered — another
@@ -72,11 +120,21 @@ export type UserContextType = {
    * rejected it.
    */
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
-  /** Deletes the user's lists and then their account. */
+  /**
+   * Disconnects their AI assistants, deletes their lists and profile, and
+   * then their account.
+   */
   deleteAccount: () => Promise<void>;
+  /**
+   * Adds a film with its details, saved together or not at all — see
+   * `FilmDetailsData`. Every way of adding a film supplies them, so none is
+   * listed without. A film already on a list can pass empty details: it has
+   * its details from when it was first added.
+   */
   addToList: (
     listId: UserListId,
     movie: Pick<Movie, "id" | "title" | "year" | "posterPath">,
+    details: FilmDetailsData,
   ) => Promise<void>;
   removeFromList: (listId: UserListId, movieId: Movie["id"]) => Promise<void>;
   /**
@@ -87,6 +145,7 @@ export type UserContextType = {
   importToList: (
     listId: UserListId,
     entries: Record<Movie["id"], UserListEntry>,
+    details: FilmDetailsData,
   ) => Promise<Movie["id"][]>;
   /**
    * Puts a removed entry back exactly as it was — its original `addedAt`, and
@@ -102,6 +161,62 @@ export type UserContextType = {
   ) => Promise<void>;
   addFavouriteVenue: (venue: Pick<Venue, "id" | "name">) => Promise<void>;
   removeFavouriteVenue: (venueId: Venue["id"]) => Promise<void>;
+  /**
+   * The listed films' details — see `FilmDetailsData`. Read on request rather
+   * than held like the lists: only /personalise needs them.
+   */
+  readFilmDetails: () => Promise<FilmDetailsData>;
+  /**
+   * The features granted to this reader — see `CapabilityId`. Read on request
+   * and cached for the session, like the film details: only /personalise
+   * needs them so far.
+   */
+  readCapabilities: () => Promise<UserCapabilities>;
+  /**
+   * The reader's public profile settings, or null before they claim a
+   * handle — see `UserProfile`. Read on request and cached for the session.
+   */
+  readProfile: () => Promise<UserProfile | null>;
+  /**
+   * Saves the profile, claiming its handle (and releasing the old one) in
+   * the same write. Rejects if the handle was claimed by someone else first.
+   */
+  /** Says whether the profile's cached copies were purged; see `commitUserWrite`. */
+  saveProfile: (profile: UserProfile) => Promise<UserWriteResult>;
+  /** Whether someone else holds the (normalised) handle. */
+  isHandleTaken: (handle: string) => Promise<boolean>;
+  /**
+   * The reader's email alert settings, or null before they've saved any —
+   * see `@/lib/user-alerts`. Read afresh each time: the alerts Worker also
+   * writes them, to switch alerts off when the reader unsubscribes.
+   */
+  readAlertSettings: () => Promise<AlertSettings | null>;
+  /** Rejects if the rules refuse it: switching on without the capability. */
+  saveAlertSettings: (settings: AlertSettings) => Promise<void>;
+  /** The alerts Worker's record of the reader's runs, read afresh. */
+  readAlertLedger: () => Promise<AlertLedger>;
+  /**
+   * The Letterboxd member linked, or null, and the sync Worker's record of
+   * its runs — see `@/lib/user-letterboxd`. Read afresh each time: only the
+   * Worker writes them.
+   */
+  readLetterboxdSync: () => Promise<{
+    link: LetterboxdLink | null;
+    ledger: LetterboxdLedger;
+  }>;
+  /** Stops the sync; the films it added stay on the lists. */
+  unlinkLetterboxd: () => Promise<void>;
+  /**
+   * The IMDb user linked, or null, and the sync Worker's record of its runs
+   * — see `@/lib/user-imdb`. Read afresh each time: only the Worker writes
+   * them.
+   */
+  readImdbSync: () => Promise<{
+    link: ImdbLink | null;
+    ledger: ImdbLedger;
+  }>;
+  /** Stops the sync; the films it added stay on the lists. */
+  unlinkImdb: () => Promise<void>;
 };
 
 /**
@@ -158,8 +273,13 @@ function readPendingEmail(): string | null {
   return null;
 }
 
-function getSignInReturnUrl() {
-  return `${window.location.origin}/personalise/`;
+function getSignInReturnUrl(returnTo = "/personalise/") {
+  // A path on this site, never an address from elsewhere: the link signs the
+  // reader in wherever it lands.
+  if (!returnTo.startsWith("/") || returnTo.startsWith("//")) {
+    throw new Error(`Not a path on this site: ${returnTo}`);
+  }
+  return `${window.location.origin}${returnTo}`;
 }
 
 const Context = createContext<UserContextType | undefined>(undefined);
@@ -177,6 +297,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [favouriteVenues, setFavouriteVenues] =
     useState<FavouriteVenues | null>(null);
   const servicesRef = useRef<FirebaseServices | null>(null);
+  /**
+   * The film details, read once a session and shared by the pages that need
+   * them (the Seen stats, the home page's directors row). An add or import
+   * writes new details, so it clears this and the next read fetches them.
+   */
+  const filmDetailsRef = useRef<{
+    uid: string;
+    details: Promise<FilmDetailsData>;
+  } | null>(null);
+  /** The capabilities, read once a session; only granted from outside. */
+  const capabilitiesRef = useRef<{
+    uid: string;
+    capabilities: Promise<UserCapabilities>;
+  } | null>(null);
+  /** The profile, read once a session and replaced by every save. */
+  const profileRef = useRef<{
+    uid: string;
+    profile: Promise<UserProfile | null>;
+  } | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
   /** Load the SDK once and start following the auth state. */
@@ -228,11 +367,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const sendSignInLink = useCallback(
-    async (email: string) => {
+    async (email: string, returnTo?: string) => {
       const { auth } = await getServices();
       const { sendSignInLinkToEmail } = await import("firebase/auth");
       await sendSignInLinkToEmail(auth, email, {
-        url: getSignInReturnUrl(),
+        url: getSignInReturnUrl(returnTo),
         handleCodeInApp: true,
       });
       storageSet(
@@ -274,9 +413,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const { auth, db } = await getServices();
     const current = auth.currentUser;
     if (!current) return;
-    // Data first: once the account is gone, the rules no longer let anyone
+    // Their AI assistants first, for any reader, since a capability can be
+    // revoked with connections left: it takes an ID token, which goes with
+    // the account, and a failure here stops the deletion with nothing gone.
+    await disconnectAllAssistants(await current.getIdToken());
+    // Data next: once the account is gone, the rules no longer let anyone
     // delete its document. If the account deletion then needs a fresh sign-in,
     // the lists are already gone and the caller asks for one.
+    // The profile before the capabilities, though its deletion needs none:
+    // the handle goes with it, freeing it for someone else.
+    await deleteProfile(db, current.uid);
+    profileRef.current = null;
+    // The alert settings and the Worker's ledger of them, both at once.
+    await deleteAlerts(db, current.uid);
+    // The Letterboxd and IMDb links first, so no night's run starts for a
+    // reader whose account is going, and their ledgers with them.
+    await deleteLetterboxdSync(db, current.uid);
+    await deleteImdbSync(db, current.uid);
+    await deleteCapabilities(db, current.uid);
+    capabilitiesRef.current = null;
     await deleteUserLists(db, current.uid);
     setLists(null);
     setFavouriteVenues(null);
@@ -284,7 +439,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }, [getServices]);
 
   const addToList = useCallback<UserContextType["addToList"]>(
-    async (listId, movie) => {
+    async (listId, movie, details) => {
       const { db } = await getServices();
       if (!user) throw new Error("Not signed in");
       const entry = toUserListEntry(movie);
@@ -303,11 +458,20 @@ export function UserProvider({ children }: { children: ReactNode }) {
         return next;
       });
       try {
-        await addToUserList(db, user.uid, listId, movie.id, entry, removeFrom);
+        await addToUserList(
+          db,
+          user.uid,
+          listId,
+          movie.id,
+          entry,
+          details,
+          removeFrom,
+        );
       } catch (error) {
         setLists(previous);
         throw error;
       }
+      filmDetailsRef.current = null;
     },
     [getServices, user, lists],
   );
@@ -334,7 +498,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   );
 
   const importToList = useCallback<UserContextType["importToList"]>(
-    async (listId, entries) => {
+    async (listId, entries, details) => {
       const { db } = await getServices();
       if (!user || !lists) throw new Error("Not signed in");
       // Already listed keeps its entry, and with it when it was added.
@@ -358,11 +522,20 @@ export function UserProvider({ children }: { children: ReactNode }) {
         return next;
       });
       try {
-        await addManyToUserList(db, user.uid, listId, added, removeFrom);
+        // Only the films added: one already listed keeps what it has.
+        await addManyToUserList(
+          db,
+          user.uid,
+          listId,
+          added,
+          pickFilmDetails(details, ids),
+          removeFrom,
+        );
       } catch (error) {
         setLists(previous);
         throw error;
       }
+      filmDetailsRef.current = null;
       return ids;
     },
     [getServices, user, lists],
@@ -437,6 +610,151 @@ export function UserProvider({ children }: { children: ReactNode }) {
     [getServices, user, favouriteVenues],
   );
 
+  const readFilmDetails = useCallback<
+    UserContextType["readFilmDetails"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    const cached = filmDetailsRef.current;
+    if (cached?.uid === user.uid) return cached.details;
+    const details = fetchFilmDetails(db, user.uid);
+    filmDetailsRef.current = { uid: user.uid, details };
+    // A failed read isn't kept, so the next caller tries again.
+    details.catch(() => {
+      if (filmDetailsRef.current?.details === details) {
+        filmDetailsRef.current = null;
+      }
+    });
+    return details;
+  }, [getServices, user]);
+
+  const readCapabilities = useCallback<
+    UserContextType["readCapabilities"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    const cached = capabilitiesRef.current;
+    if (cached?.uid === user.uid) return cached.capabilities;
+    const capabilities = fetchCapabilities(db, user.uid);
+    capabilitiesRef.current = { uid: user.uid, capabilities };
+    // A failed read isn't kept, so the next caller tries again.
+    capabilities.catch(() => {
+      if (capabilitiesRef.current?.capabilities === capabilities) {
+        capabilitiesRef.current = null;
+      }
+    });
+    return capabilities;
+  }, [getServices, user]);
+
+  const readProfile = useCallback<UserContextType["readProfile"]>(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    const cached = profileRef.current;
+    if (cached?.uid === user.uid) return cached.profile;
+    const profile = fetchProfile(db, user.uid);
+    profileRef.current = { uid: user.uid, profile };
+    // A failed read isn't kept, so the next caller tries again.
+    profile.catch(() => {
+      if (profileRef.current?.profile === profile) {
+        profileRef.current = null;
+      }
+    });
+    return profile;
+  }, [getServices, user]);
+
+  const saveProfile = useCallback<UserContextType["saveProfile"]>(
+    async (next) => {
+      const { db } = await getServices();
+      if (!user) throw new Error("Not signed in");
+      const previous = await readProfile();
+      let result: UserWriteResult;
+      try {
+        result = await saveProfileToDocs(db, user.uid, next, previous);
+      } catch (error) {
+        // The cached profile may be what made the batch fail (changed in
+        // another tab), so the next read goes back to Firestore.
+        profileRef.current = null;
+        throw error;
+      }
+      profileRef.current = { uid: user.uid, profile: Promise.resolve(next) };
+      return result;
+    },
+    [getServices, user, readProfile],
+  );
+
+  const checkHandleTaken = useCallback<UserContextType["isHandleTaken"]>(
+    async (handle) => {
+      const { db } = await getServices();
+      if (!user) throw new Error("Not signed in");
+      return isHandleTaken(db, handle, user.uid);
+    },
+    [getServices, user],
+  );
+
+  const readAlertSettings = useCallback<
+    UserContextType["readAlertSettings"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    return fetchAlertSettings(db, user.uid);
+  }, [getServices, user]);
+
+  const saveAlertSettings = useCallback<UserContextType["saveAlertSettings"]>(
+    async (settings) => {
+      const { db } = await getServices();
+      if (!user) throw new Error("Not signed in");
+      if (!user.email) throw new Error("Signed in with no address");
+      await saveAlertSettingsToDocs(db, user.uid, settings, user.email);
+    },
+    [getServices, user],
+  );
+
+  const readAlertLedger = useCallback<
+    UserContextType["readAlertLedger"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    return fetchAlertLedger(db, user.uid);
+  }, [getServices, user]);
+
+  const readLetterboxdSync = useCallback<
+    UserContextType["readLetterboxdSync"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    const [link, ledger] = await Promise.all([
+      fetchLetterboxdLink(db, user.uid),
+      fetchLetterboxdLedger(db, user.uid),
+    ]);
+    return { link, ledger };
+  }, [getServices, user]);
+
+  const unlinkLetterboxd = useCallback<
+    UserContextType["unlinkLetterboxd"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    await unlinkLetterboxdInDocs(db, user.uid);
+  }, [getServices, user]);
+
+  const readImdbSync = useCallback<
+    UserContextType["readImdbSync"]
+  >(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    const [link, ledger] = await Promise.all([
+      fetchImdbLink(db, user.uid),
+      fetchImdbLedger(db, user.uid),
+    ]);
+    return { link, ledger };
+  }, [getServices, user]);
+
+  const unlinkImdb = useCallback<UserContextType["unlinkImdb"]>(async () => {
+    const { db } = await getServices();
+    if (!user) throw new Error("Not signed in");
+    await unlinkImdbInDocs(db, user.uid);
+  }, [getServices, user]);
+
   const contextValue = useMemo<UserContextType>(
     () => ({
       status,
@@ -455,6 +773,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
       restoreToList,
       addFavouriteVenue,
       removeFavouriteVenue,
+      readFilmDetails,
+      readCapabilities,
+      readProfile,
+      saveProfile,
+      isHandleTaken: checkHandleTaken,
+      readAlertSettings,
+      saveAlertSettings,
+      readAlertLedger,
+      readLetterboxdSync,
+      unlinkLetterboxd,
+      readImdbSync,
+      unlinkImdb,
     }),
     [
       status,
@@ -472,6 +802,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
       restoreToList,
       addFavouriteVenue,
       removeFavouriteVenue,
+      readFilmDetails,
+      readCapabilities,
+      readProfile,
+      saveProfile,
+      checkHandleTaken,
+      readAlertSettings,
+      saveAlertSettings,
+      readAlertLedger,
+      readLetterboxdSync,
+      unlinkLetterboxd,
+      readImdbSync,
+      unlinkImdb,
     ],
   );
 
@@ -507,6 +849,24 @@ export function MockUserProvider({
     restoreToList: noop,
     addFavouriteVenue: noop,
     removeFavouriteVenue: noop,
+    readFilmDetails: async () => ({ films: {}, people: {} }),
+    readCapabilities: async () => ({}),
+    readProfile: async () => null,
+    saveProfile: async () => ({ purged: true }),
+    isHandleTaken: async () => false,
+    readAlertSettings: async () => null,
+    saveAlertSettings: noop,
+    readAlertLedger: async () => ({ runs: [] }),
+    readLetterboxdSync: async () => ({
+      link: null,
+      ledger: { runs: [], unmatched: [] },
+    }),
+    unlinkLetterboxd: noop,
+    readImdbSync: async () => ({
+      link: null,
+      ledger: { runs: [], unmatched: [] },
+    }),
+    unlinkImdb: noop,
     ...value,
   };
   return <Context.Provider value={full}>{children}</Context.Provider>;

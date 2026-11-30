@@ -115,6 +115,36 @@ export function TickIcon({ size = 24, ...props }: IconProps) {
   );
 }
 
+// A triangle with an exclamation mark: something to check before relying on
+// it, as where a venue's sources disagree. Drawn in the tick's stroke, so the
+// marks read as one set.
+export function WarningIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M10.3 4.2L2.6 17.5a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 4.2a2 2 0 00-3.4 0z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 9.5v4.5M12 17.25v.01"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 // Geometrically the same mark as CloseIcon, kept separate because it means
 // "no" rather than "dismiss" - the two want to be restyled independently.
 export function CrossIcon({ size = 24, ...props }: IconProps) {
@@ -184,6 +214,28 @@ export function LetterboxdIcon({ size = 32, ...props }: IconProps) {
       <circle cx="125" cy="250" r="125" />
       <circle cx="250" cy="250" r="125" opacity="0.5" />
       <circle cx="375" cy="250" r="125" />
+    </svg>
+  );
+}
+
+/** A globe: a website of the reader's own. */
+export function GlobeIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
     </svg>
   );
 }
@@ -473,6 +525,27 @@ export function StarIcon({
         strokeLinejoin="round"
         fill={filled ? "currentColor" : "none"}
       />
+    </svg>
+  );
+}
+
+/** A bar chart: figures about the reader, as the Seen list's stats. */
+export function ChartIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
     </svg>
   );
 }

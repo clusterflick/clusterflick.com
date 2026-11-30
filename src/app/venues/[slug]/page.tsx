@@ -4,27 +4,33 @@ import { notFound } from "next/navigation";
 import slugify from "@sindresorhus/slugify";
 import { getStaticData } from "@/utils/get-static-data";
 import { getVenueImagePath, getVenueMapPath } from "@/utils/get-venue-image";
-import { getVenueUrl } from "@/utils/get-venue-url";
-import { getDistanceInMiles } from "@/utils/geo-distance";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
+import { getDistanceInMiles } from "@clusterflick/catalogue/utils/geo-distance";
 import { getVenueBorough } from "@/utils/get-borough-venues";
 import { getBoroughUrl } from "@/utils/get-borough-url";
+import { getVenueTitleArea } from "@/utils/get-seo-copy";
 import {
   getVenueGroupUrl,
   getVenueGroupProseName,
 } from "@/utils/get-venue-group-url";
 import { VENUE_GROUPS } from "@/data/venue-groups";
 import { buildVenueSchema } from "@/utils/build-venue-schema";
-import { FESTIVALS } from "@/data/festivals";
+import { FESTIVALS } from "@clusterflick/catalogue/data/festivals";
 import { getFestivalMovies } from "@/utils/get-festival-movies";
 import { getFestivalImagePath } from "@/utils/get-festival-image";
 import { summariseFestival } from "@/utils/get-movie-festivals";
-import { FILM_CLUBS } from "@/data/film-clubs";
+import { FILM_CLUBS } from "@clusterflick/catalogue/data/film-clubs";
 import { getFilmClubMovies } from "@/utils/get-film-club-movies";
 import { getFilmClubImagePath } from "@/utils/get-film-club-image";
 import { summariseFilmClub } from "@/utils/get-movie-film-clubs";
 import { getVenueSchedule } from "@/utils/get-venue-schedule";
 import { getVenueNewAdditions } from "@/utils/get-discovery-movies";
-import { AccessibilityFeature, type Movie, type Venue } from "@/types";
+import { getVenueAccessibility } from "@/utils/get-venue-accessibility";
+import {
+  AccessibilityFeature,
+  type Movie,
+  type Venue,
+} from "@clusterflick/catalogue/types";
 import VenueDetailPageContent from "./page-content";
 
 export const dynamicParams = false;
@@ -82,11 +88,11 @@ function buildVenueDescription(
   const filmWord = movieCount === 1 ? "film" : "films";
 
   if (seoDescription && seoHighlights && movieCount > 0) {
-    return `${venue.name} showings - ${seoDescription}. ${movieCount} ${filmWord} showing, including ${seoHighlights}. Find screenings and book tickets.`;
+    return `${venue.name} screenings - ${seoDescription}. ${movieCount} ${filmWord} showing, including ${seoHighlights}. Find screenings and book tickets.`;
   }
 
   if (seoDescription) {
-    return `${venue.name} showings - ${seoDescription}. Find screenings and book tickets.`;
+    return `${venue.name} screenings - ${seoDescription}. Find screenings and book tickets.`;
   }
 
   const typePart = venue.type !== "Other" ? venue.type : "venue";
@@ -138,8 +144,14 @@ export async function generateMetadata({
     alt: "Clusterflick",
   };
 
+  // The area tells apart venues whose names don't say where they are, and
+  // matches searches for a cinema in a part of London.
+  const area = getVenueTitleArea(venue.name, getVenueBorough(venue)?.name);
+
   return {
-    title: `${venue.name} — What's On & Showtimes`,
+    title: area
+      ? `${venue.name}, ${area} — What's On & Showtimes`
+      : `${venue.name} — What's On & Showtimes`,
     description,
     alternates: {
       canonical: getVenueUrl(venue),
@@ -377,6 +389,7 @@ export default async function VenueDetailPage({
         activeFestivals={activeFestivalsAtVenue}
         filmClubs={filmClubsAtVenue}
         accessibilityStats={venueAccessibilityStats}
+        access={getVenueAccessibility(venue.id)}
       />
     </>
   );

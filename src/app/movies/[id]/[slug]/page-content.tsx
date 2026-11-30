@@ -15,7 +15,7 @@ import {
   Person,
   Venue,
   CollectionSummary,
-} from "@/types";
+} from "@clusterflick/catalogue/types";
 import type { MovieFestival } from "@/utils/get-movie-festivals";
 import type { MovieFilmClub } from "@/utils/get-movie-film-clubs";
 import type { MovieListMembership } from "@/utils/get-movie-list-movies";
@@ -31,15 +31,20 @@ import {
   describeFilters,
   suggestShowingRelaxations,
   type FilterSuggestion,
-} from "@/lib/filters";
-import { getCinemaVenueIds } from "@/utils/get-cinema-venue-ids";
-import { getPlaceVenues } from "@/lib/places";
-import { SHOW_ALL_HASH } from "@/utils/get-movie-url";
-import { formatDuration, formatDateLong } from "@/utils/format-date";
+} from "@clusterflick/catalogue/filters";
+import { getCinemaVenueIds } from "@clusterflick/catalogue/utils/get-cinema-venue-ids";
+import { getPlaceVenues } from "@clusterflick/catalogue/places";
+import { SHOW_ALL_HASH } from "@clusterflick/catalogue/utils/get-movie-url";
+import {
+  formatDuration,
+  formatDateLong,
+} from "@clusterflick/catalogue/utils/format-date";
 import { formatLanguage } from "@/utils/format-language";
 import PageHeader from "@/components/page-header";
 import HeroSection from "@/components/hero-section";
+import clsx from "clsx";
 import OutlineHeading from "@/components/outline-heading";
+import { isLongTitle } from "@/utils/is-long-title";
 import { ButtonAnchor } from "@/components/button";
 import EventPoster, { getPrimaryPosterPath } from "@/components/event-poster";
 import { PlayIcon } from "@/components/icons";
@@ -57,6 +62,7 @@ import PlayingAtSection, {
   type VenuePlayCount,
 } from "./components/playing-at-section";
 import ShowingsSection from "./components/showings-section";
+import { collectFilmDetails } from "@/lib/user-lists/film-details";
 import styles from "./page.module.css";
 
 type PageContentProps = {
@@ -347,7 +353,10 @@ export default function PageContent({
             size="large"
             interactive={false}
           />
-          <UserListButtons movie={movie} />
+          <UserListButtons
+            movie={movie}
+            details={collectFilmDetails([movie], people)}
+          />
           {formats.length > 0 && (
             <div className={styles.formatsDesktop}>
               <FormatsList formats={formats} variant="poster" />
@@ -359,7 +368,12 @@ export default function PageContent({
         </div>
 
         <div className={styles.mainInfo}>
-          <OutlineHeading className={styles.title}>
+          <OutlineHeading
+            className={clsx(
+              styles.title,
+              isLongTitle(movie.title) && styles.longTitle,
+            )}
+          >
             {movie.title}
           </OutlineHeading>
 
@@ -410,11 +424,7 @@ export default function PageContent({
           )}
 
           {includedMovies && includedMovies.length > 0 && (
-            <IncludedFilmsSection
-              includedMovies={includedMovies}
-              allMovies={movies}
-              inline
-            />
+            <IncludedFilmsSection event={movie} allMovies={movies} inline />
           )}
 
           <RatingsGrid

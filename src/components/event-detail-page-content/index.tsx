@@ -1,10 +1,11 @@
 import { type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
-import type { AccessibilityFeature } from "@/types";
+import type { AccessibilityFeature } from "@clusterflick/catalogue/types";
 import {
   ACCESSIBILITY_LABELS,
   ACCESSIBILITY_EMOJIS,
-} from "@/utils/accessibility-labels";
+} from "@clusterflick/catalogue/utils/accessibility-labels";
+import { getAccessibilityFeatureUrl } from "@/utils/get-accessibility-feature-url";
 import StandardPageLayout from "@/components/standard-page-layout";
 import DetailPageHero from "@/components/detail-page-hero";
 import ColumnsLayout from "@/components/columns-layout";
@@ -41,6 +42,11 @@ export interface EventDetailPageContentProps {
   imagePath: string | null;
   movieCount: number;
   performanceCount: number;
+  /**
+   * The dataset's `generatedAt`, to date the hero's count ("Updated 05:20,
+   * Wed 18 Nov"). Given by the hub pages, whose count is the point of the page.
+   */
+  updatedAt?: string;
   backUrl: string;
   backText: string;
   gridMovies: FilmPosterGridMovie[];
@@ -137,6 +143,7 @@ export default function EventDetailPageContent({
   imagePath,
   movieCount,
   performanceCount,
+  updatedAt,
   backUrl,
   backText,
   gridMovies,
@@ -197,7 +204,7 @@ export default function EventDetailPageContent({
         <LinkedList
           items={accessibilityStats.map(({ feature, filmCount }) => ({
             key: feature,
-            href: `/accessibility/#${feature}`,
+            href: getAccessibilityFeatureUrl(feature),
             label: `${ACCESSIBILITY_EMOJIS[feature]} ${ACCESSIBILITY_LABELS[feature]}`,
             detail: `${filmCount} ${filmCount === 1 ? "film" : "films"}`,
           }))}
@@ -260,6 +267,7 @@ export default function EventDetailPageContent({
             url={url}
             movieCount={movieCount}
             performanceCount={performanceCount}
+            updatedAt={updatedAt}
             backgroundImage={heroBackgroundImage}
             backgroundImageAlt={heroBackgroundImageAlt}
           >

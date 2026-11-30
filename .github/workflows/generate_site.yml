@@ -40,6 +40,14 @@ jobs:
           token: ${{ secrets.PAT }}
           repository: "clusterflick/data-matched"
           out-file-path: "matched-data"
+      # Reviewed facts about each venue's building and screens, read by the
+      # venue pages at build time (see src/utils/get-venue-accessibility.ts)
+      - name: Download venue accessibility
+        uses: ./.github/actions/download-release
+        with:
+          token: ${{ secrets.PAT }}
+          repository: "clusterflick/venue-accessibility"
+          out-file-path: "venue-accessibility"
       # A window of releases rather than just the latest, so the updates feed
       # covers more than a single pipeline run
       - run: npm run fetch-diffed-data
@@ -163,6 +171,8 @@ jobs:
           # pages have updated so they recrawl sooner. Only the high-value index
           # pages are submitted, not the full sitemap — IndexNow expects changed
           # URLs, and blasting every movie/venue URL each deploy invites throttling.
+          # Each is the page's canonical, trailing slash included: the bare path
+          # is a 301 to it.
           RESPONSE=$(curl -sS -w '\n%{http_code}' -X POST 'https://api.indexnow.org/indexnow' \
             -H 'Content-Type: application/json; charset=utf-8' \
             -d @- <<JSON
@@ -172,14 +182,14 @@ jobs:
             "keyLocation": "https://clusterflick.com/${INDEXNOW_KEY}.txt",
             "urlList": [
               "https://clusterflick.com/",
-              "https://clusterflick.com/catalogue",
-              "https://clusterflick.com/festivals",
-              "https://clusterflick.com/film-clubs",
-              "https://clusterflick.com/cinema-groups",
-              "https://clusterflick.com/genres",
-              "https://clusterflick.com/formats",
-              "https://clusterflick.com/venues",
-              "https://clusterflick.com/london-cinemas"
+              "https://clusterflick.com/catalogue/",
+              "https://clusterflick.com/festivals/",
+              "https://clusterflick.com/film-clubs/",
+              "https://clusterflick.com/cinema-groups/",
+              "https://clusterflick.com/genres/",
+              "https://clusterflick.com/formats/",
+              "https://clusterflick.com/venues/",
+              "https://clusterflick.com/london-cinemas/"
             ]
           }
           JSON
@@ -244,3 +254,14 @@ jobs:
           token: ${{ secrets.PAT }}
           repository: clusterflick/manage.clusterflick.com
           event-type: release_event
+      # Compares this deploy's /movie-urls.json with the last one data-analysed
+      # saw, and logs every film URL the deploy left behind with what the
+      # movie-redirects Worker now does with it. After verify-hash, so the map
+      # it fetches is this deploy's. It carries nothing: a dispatch that's lost
+      # folds this deploy's changes into the next one's comparison.
+      - name: Repository Dispatch for data-analysed's film 404 log
+        uses: peter-evans/repository-dispatch@v4
+        with:
+          token: ${{ secrets.PAT }}
+          repository: clusterflick/data-analysed
+          event-type: movie_url_changes

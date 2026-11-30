@@ -3,9 +3,10 @@ import {
   Category,
   type Movie,
   type MoviePerformance,
+  type MoviePerformanceOccasions,
   type IncludedMovie,
-} from "@/types";
-import type { MoviesRecord } from "@/lib/filters/types";
+} from "@clusterflick/catalogue/types";
+import type { MoviesRecord } from "@clusterflick/catalogue/filters/types";
 import {
   getPopularMovies,
   getNewAdditions,
@@ -18,6 +19,8 @@ import {
   getRating,
   computeNearMeRows,
   getWatchlistRow,
+  getFavouriteDirectorsRow,
+  getFavouriteDirectors,
   type DiscoveryWindow,
 } from "./get-discovery-movies";
 
@@ -34,6 +37,8 @@ interface ShowingSpec {
   /** Performance times for this showing (defaults to one inside the window). */
   times?: number[];
   soldOut?: boolean;
+  /** What the pipeline found on every performance of the showing. */
+  occasions?: MoviePerformanceOccasions;
 }
 
 interface MovieOpts {
@@ -74,6 +79,7 @@ function makeMovie(
         showingId,
         time,
         ...(spec.soldOut ? { status: { soldOut: true } } : {}),
+        ...(spec.occasions ? { occasions: spec.occasions } : {}),
       });
     }
   });
@@ -139,7 +145,7 @@ describe("getPopularMovies", () => {
     const result = getPopularMovies(asRecord([deep, wide]), WINDOW);
 
     expect(result.map((r) => r.movie.id)).toEqual(["wide", "deep"]);
-    expect(result[0].subtitle).toBe("3 venues · 3 showings");
+    expect(result[0].subtitle).toBe("3 venues · 3 screenings");
   });
 
   it("excludes single-venue runs and respects excludeIds", () => {
@@ -276,7 +282,7 @@ describe("getLastChanceMovies", () => {
     ]);
     const result = getLastChanceMovies(asRecord([ending]), NOW);
     expect(result.map((r) => r.movie.id)).toEqual(["ending"]);
-    expect(result[0].subtitle).toMatch(/^Last showing /);
+    expect(result[0].subtitle).toMatch(/^Last screening /);
   });
 
   it("labels the poster with the day the run ends", () => {
@@ -569,9 +575,18 @@ describe("getOccasionMovies", () => {
 
   it("leads the subtitle with the occasion and the date it falls on", () => {
     const movies = asRecord([
-      makeMovie("a", [{ venueId: "v1", title: "A + Q&A with Mark Gatiss" }], {
-        posterPath: "/a.jpg",
-      }),
+      makeMovie(
+        "a",
+        [
+          {
+            venueId: "v1",
+            occasions: { qAndA: { guests: ["Mark Gatiss"] } },
+          },
+        ],
+        {
+          posterPath: "/a.jpg",
+        },
+      ),
     ]);
 
     const [row] = getOccasionMovies(movies, window);
@@ -583,7 +598,12 @@ describe("getOccasionMovies", () => {
 
   it("carries the occasion, its showing and its venue for a card to lead with", () => {
     const movies = asRecord([
-      makeMovie("a", [{ venueId: "v1", title: "A + Q&A with Mark Gatiss" }]),
+      makeMovie("a", [
+        {
+          venueId: "v1",
+          occasions: { qAndA: { guests: ["Mark Gatiss"] } },
+        },
+      ]),
     ]);
 
     const [row] = getOccasionMovies(movies, window);
@@ -596,10 +616,14 @@ describe("getOccasionMovies", () => {
 
   it("keeps a film with no poster, which MoviePoster draws from the title", () => {
     const movies = asRecord([
-      makeMovie("with-poster", [{ venueId: "v1", title: "One + Q&A" }], {
-        posterPath: "/one.jpg",
-      }),
-      makeMovie("no-poster", [{ venueId: "v2", title: "Two + Q&A" }]),
+      makeMovie(
+        "with-poster",
+        [{ venueId: "v1", occasions: { qAndA: true } }],
+        {
+          posterPath: "/one.jpg",
+        },
+      ),
+      makeMovie("no-poster", [{ venueId: "v2", occasions: { qAndA: true } }]),
     ]);
 
     expect(getOccasionMovies(movies, window)).toHaveLength(2);
@@ -654,8 +678,8 @@ describe("computeNearMeRows", () => {
 
   it("keeps only occasions at the nearby venues", () => {
     const movies = asRecord([
-      makeMovie("qa-here", [{ venueId: "near", title: "A + Q&A" }]),
-      makeMovie("qa-there", [{ venueId: "far", title: "B + Q&A" }]),
+      makeMovie("qa-here", [{ venueId: "near", occasions: { qAndA: true } }]),
+      makeMovie("qa-there", [{ venueId: "far", occasions: { qAndA: true } }]),
     ]);
 
     const { occasions } = computeNearMeRows(movies, NEAR, NOW);
@@ -739,8 +763,100 @@ describe("getWatchlistRow", () => {
     );
     expect(fav.subtitle).toMatch(/^Rio ·\u00A0Wed\u00A015\u00A0Nov$/);
     expect(rest.map((s) => s.subtitle)).toEqual([
-      "Last showing Thu 16 Nov",
-      "Next showing Thu 16 Nov",
+      "Last screening Thu 16 Nov",
+      "Next screening Thu 16 Nov",
     ]);
+  });
+});
+
+describe("getFavouriteDirectorsRow", () => {
+  const NAMES = { kw: "Wong Kar-wai", ak: "Akira Kurosawa", once: "One-Off" };
+  // Seen: three by Kurosawa, two by Wong Kar-wai, one by a one-off.
+  const SEEN = getFavouriteDirectors([
+    ["ak"],
+    ["ak"],
+    ["ak", "kw"],
+    ["kw"],
+    ["once"],
+  ]);
+
+  it("counts directors seen twice or more as favourites", () => {
+    expect(SEEN).toEqual(
+      new Map([
+        ["ak", 3],
+        ["kw", 2],
+      ]),
+    );
+  });
+  const by = (id: string, directors: string[], day = 1, opts = {}) => ({
+    ...makeMovie(id, [{ venueId: "v", times: [NOW + day * DAY] }], opts),
+    directors,
+  });
+
+  it("offers favourites' films in the fortnight, most-seen director first", () => {
+    const movies = asRecord([
+      by("chungking", ["kw"], 1),
+      by("ran", ["ak"], 5),
+      by("ikiru", ["ak"], 3),
+      by("one-off", ["once"], 1),
+      by("later", ["ak"], 20),
+    ]);
+    const row = getFavouriteDirectorsRow(movies, SEEN, new Set(), NAMES, {
+      now: NOW,
+    });
+    expect(row.movies.map((s) => s.movie.id)).toEqual([
+      "ikiru",
+      "ran",
+      "chungking",
+    ]);
+    // Breakable only after the name: the date and count stay together.
+    expect(row.movies[0].subtitle).toMatch(
+      /^Akira Kurosawa · [^ ]+\u00A0·\u00A03\u00A0seen$/,
+    );
+    expect(row.directorIds).toEqual(["ak", "kw"]);
+  });
+
+  it("leaves out films seen or on the watchlist, and other categories", () => {
+    const movies = asRecord([
+      by("a", ["ak"]),
+      by("b", ["ak"]),
+      by("c", ["ak"]),
+      by("seen", ["ak"]),
+      by("listed", ["ak"]),
+      by("talk", ["ak"], 1, { category: Category.Talk }),
+    ]);
+    const row = getFavouriteDirectorsRow(
+      movies,
+      SEEN,
+      new Set(["seen", "listed"]),
+      NAMES,
+      { now: NOW },
+    );
+    expect(row.movies.map((s) => s.movie.id).sort()).toEqual(["a", "b", "c"]);
+  });
+
+  it("is empty below three films", () => {
+    const movies = asRecord([by("a", ["ak"]), by("b", ["kw"])]);
+    expect(
+      getFavouriteDirectorsRow(movies, SEEN, new Set(), NAMES, { now: NOW })
+        .movies,
+    ).toEqual([]);
+  });
+
+  it("is empty with no director seen twice", () => {
+    const movies = asRecord([
+      by("a", ["once"]),
+      by("b", ["once"]),
+      by("c", ["once"]),
+    ]);
+    expect(
+      getFavouriteDirectorsRow(
+        movies,
+        getFavouriteDirectors([["once"]]),
+        new Set(),
+        NAMES,
+        { now: NOW },
+      ).movies,
+    ).toEqual([]);
   });
 });

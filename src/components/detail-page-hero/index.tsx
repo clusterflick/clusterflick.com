@@ -1,10 +1,33 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import HeroSection from "@/components/hero-section";
 import OutlineHeading from "@/components/outline-heading";
-import { formatDateShort, isInPast } from "@/utils/format-date";
+import {
+  formatDateShort,
+  formatDayAndDate,
+  formatShowingTime,
+  isInPast,
+} from "@clusterflick/catalogue/utils/format-date";
 import styles from "./detail-page-hero.module.css";
+
+/**
+ * An address with a break opportunity after each path slash, so a long one
+ * wraps between its parts ("…/cinema/" then "greenwich-picturehouse") rather
+ * than mid-word. The "//" after the scheme stays together.
+ */
+function BreakableUrl({ url }: { url: string }) {
+  return (
+    <>
+      {url.split(/(?<=\/)(?!\/)/).map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 interface DetailPageHeroProps {
   name: string;
@@ -24,6 +47,8 @@ interface DetailPageHeroProps {
    * to next month.
    */
   lastPerformance?: number;
+  /** See `DetailPageStatusCardProps.updatedAt`. */
+  updatedAt?: string;
   /** Optional content rendered between the URL link and the status card, e.g. a tag/social row */
   children?: ReactNode;
   /**
@@ -38,6 +63,14 @@ interface DetailPageStatusCardProps {
   performanceCount: number;
   /** See `DetailPageHeroProps.lastPerformance`. */
   lastPerformance?: number;
+  /**
+   * When the listings behind the count were built (the dataset's
+   * `generatedAt`), shown beneath it as "Updated 05:20, Wed 18 Nov". A count
+   * with no date says nothing about whether it is still true. It is the build
+   * time, so it is right whenever the page is read; a stale build shows its
+   * age rather than hiding it.
+   */
+  updatedAt?: string;
   className?: string;
 }
 
@@ -50,6 +83,7 @@ export function DetailPageStatusCard({
   movieCount,
   performanceCount,
   lastPerformance,
+  updatedAt,
   className,
 }: DetailPageStatusCardProps) {
   const hasEvents = performanceCount > 0;
@@ -69,11 +103,11 @@ export function DetailPageStatusCard({
           <strong>{movieCount.toLocaleString("en-GB")}</strong>{" "}
           {movieCount === 1 ? "film" : "films"} &middot;{" "}
           <strong>{performanceCount.toLocaleString("en-GB")}</strong>{" "}
-          {performanceCount === 1 ? "showing" : "showings"}
+          {performanceCount === 1 ? "screening" : "screenings"}
         </p>
       ) : (
         <>
-          <p>No showings currently listed</p>
+          <p>No screenings currently listed</p>
           {showLastPerformance && (
             <p className={styles.statusDetail}>
               Last screening was{" "}
@@ -83,6 +117,15 @@ export function DetailPageStatusCard({
             </p>
           )}
         </>
+      )}
+      {updatedAt && (
+        <p className={styles.statusDetail}>
+          Updated{" "}
+          <time dateTime={updatedAt}>
+            {formatShowingTime(Date.parse(updatedAt))},{" "}
+            {formatDayAndDate(Date.parse(updatedAt))}
+          </time>
+        </p>
       )}
     </div>
   );
@@ -98,6 +141,7 @@ export default function DetailPageHero({
   backgroundImage = "/images/light-circles.jpg",
   backgroundImageAlt = "Decorative light circles",
   lastPerformance,
+  updatedAt,
   children,
   showStatusCard = true,
 }: DetailPageHeroProps) {
@@ -129,7 +173,7 @@ export default function DetailPageHero({
             rel="noopener noreferrer"
             className={styles.heroLink}
           >
-            {url}
+            <BreakableUrl url={url} />
           </a>
         </div>
       )}
@@ -139,6 +183,7 @@ export default function DetailPageHero({
           movieCount={movieCount}
           performanceCount={performanceCount}
           lastPerformance={lastPerformance}
+          updatedAt={updatedAt}
         />
       )}
     </HeroSection>

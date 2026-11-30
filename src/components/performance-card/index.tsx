@@ -5,10 +5,15 @@ import {
   FormatDimension,
   FormatSourceDefault,
   type MoviePerformance,
-} from "@/types";
-import { getAccessibilityLabel } from "@/utils/accessibility-labels";
+} from "@clusterflick/catalogue/types";
+import { getAccessibilityLabel } from "@clusterflick/catalogue/utils/accessibility-labels";
 import { getFormatLabels } from "@/utils/format-labels";
-import { formatShowingTime } from "@/utils/format-date";
+import { formatShowingTime } from "@clusterflick/catalogue/utils/format-date";
+import {
+  getOccasionDetails,
+  getOccasionTags,
+  isNoteCoveredByOccasions,
+} from "@clusterflick/catalogue/occasions/rules";
 import Tag from "@/components/tag";
 import { ButtonAnchor } from "@/components/button";
 import EventPoster, {
@@ -60,6 +65,7 @@ interface PerformanceCardProps {
   screen?: string;
   accessibility?: MoviePerformance["accessibility"];
   format?: MoviePerformance["format"];
+  occasions?: MoviePerformance["occasions"];
   notes?: string;
   /**
    * Names the film under the time — for lists that mix films (the planner's
@@ -91,6 +97,7 @@ export default function PerformanceCard({
   screen,
   accessibility,
   format,
+  occasions,
   notes,
   film,
   onFilmClick,
@@ -99,6 +106,11 @@ export default function PerformanceCard({
   className,
   children,
 }: PerformanceCardProps) {
+  // A note the occasion tags already say in full ("+ Q&A") is left out.
+  const noteLines = (notes ?? "")
+    .split("\n")
+    .filter((note) => note && !isNoteCoveredByOccasions(note, occasions));
+
   return (
     <div
       className={clsx(
@@ -190,10 +202,23 @@ export default function PerformanceCard({
             {getFormatLabels(format.dimension)}
           </Tag>
         ) : null}
+        {/* Pink, as the home page marks a night that won't come round again;
+            blue is for how the film is shown. */}
+        {getOccasionTags(occasions).map((label) => (
+          <Tag key={label} color="pink" size="sm">
+            {label}
+          </Tag>
+        ))}
       </div>
-      {notes && (
+      {/* Who, beneath the tags that say what: a name made a tag wrap. */}
+      {getOccasionDetails(occasions).map((detail) => (
+        <div key={detail} className={styles.occasionDetail}>
+          {detail}
+        </div>
+      ))}
+      {noteLines.length > 0 && (
         <div className={styles.performanceNotes}>
-          {notes.split("\n").map((note, noteIndex) => (
+          {noteLines.map((note, noteIndex) => (
             <Fragment key={noteIndex}>
               {note}
               <br />
