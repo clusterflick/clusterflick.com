@@ -137,6 +137,16 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New source",
+        body: () => (
+          <>
+            Started pulling in screenings from event listings on sites built
+            with <Ext href="https://www.wix.com/events">Wix Events</Ext>,
+            starting with Super Shorts.
+          </>
+        ),
+      },
     ],
   },
   {
@@ -181,6 +191,24 @@ export const CHANGELOG: ChangelogDay[] = [
             : a café and cocktail bar on the Harringay Ladder, Tottenham&apos;s
             Latin American market opposite Seven Sisters station, and an arts
             centre in a converted furniture warehouse in Manor House.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-21",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            Venue pages now show the building and screen access: getting in,
+            step-free screens and wheelchair spaces, and facilities like
+            accessible toilets, with each fact linked to the page it came from
+            and the day it was checked. This is still in progress, so only some
+            venues have it so far, with more being added as their details are
+            checked.
           </>
         ),
       },
@@ -322,6 +350,17 @@ export const CHANGELOG: ChangelogDay[] = [
             <Link href="/film-clubs/goodfilmhunting">GoodFilmHunting</Link>, a
             film club started by three friends, screening 90-minute films you
             might not have caught before around Hackney.
+          </>
+        ),
+      },
+      {
+        tag: "Improvement",
+        body: () => (
+          <>
+            <Link href="/catalogue">Searching</Link> now finds films by their
+            alternative titles too, and finds a double bill, marathon or
+            all-dayer by the titles of the films it screens, so a film shown
+            only as part of one no longer searches as not showing at all.
           </>
         ),
       },
