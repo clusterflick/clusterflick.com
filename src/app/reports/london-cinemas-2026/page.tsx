@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import StandardPageLayout from "@/components/standard-page-layout";
 import ContentSection from "@/components/content-section";
@@ -14,7 +14,7 @@ import StatsBand from "@/components/stats-band";
 import { ButtonLink } from "@/components/button";
 import { CalendarIcon } from "@/components/icons";
 import { LONDON_CINEMAS_2026 as DATA } from "@/data/reports/london-cinemas-2026";
-import { getVenueUrl } from "@/utils/get-venue-url";
+import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getVenueImagePath } from "@/utils/get-venue-image";
 import { getBoroughMapShapes } from "@/utils/get-borough-map-shapes";
 import { formatReportDate } from "../format-report-date";
@@ -188,8 +188,15 @@ const odysseyFreeFormats = DATA.formats
 const notCinemas = DATA.venuesWithScreenings - DATA.venueTypes.Cinema;
 // "Almost half" is the copy; a share outside it needs new words.
 const shownOnceShare = DATA.filmsShownOnce / DATA.distinctFilms;
-if (shownOnceShare < 0.45 || shownOnceShare >= 0.5) {
-  throw new Error("Films shown once are no longer almost half");
+// The band words the share; a share outside these needs new words.
+const shownOnceWords =
+  shownOnceShare >= 0.48 && shownOnceShare < 0.53
+    ? "half"
+    : shownOnceShare >= 0.43 && shownOnceShare < 0.48
+      ? "almost half"
+      : null;
+if (!shownOnceWords) {
+  throw new Error("Films shown once are no longer about half");
 }
 const mapShapes = getBoroughMapShapes();
 const mapItems = DATA.venuePoints.map((venue) => {
@@ -210,14 +217,35 @@ const [printLeader, printRunnerUp] = DATA.printVenues;
 const [oldest] = DATA.oldestFilms;
 const [sixteen] = DATA.sixteenMillimetre;
 // Named here rather than exported: the films are the copy, not a measure.
-const sixteenSample = "Buster Keaton's The General to The Evil Dead";
+// Every 16mm screening at The Castle is billed "Ciné-Real presents": the
+// collective's prints, shown there.
+const sixteenSample =
+  "Ciné-Real's prints, from Buster Keaton's The General to The Evil Dead";
 const vhsBars = DATA.vhs.filter((v) => v.type === "Pub & Bar");
 const vhsOthers = DATA.vhs.filter((v) => v.type !== "Pub & Bar");
-// The VHS line names the bars by borough, then the one other venue.
-if (vhsBars.length < 2 || vhsOthers.length !== 1) {
+// The VHS line names the bars by borough, then the other venues.
+if (vhsBars.length < 2 || vhsOthers.length < 1) {
   throw new Error("The VHS venues no longer match the report's copy");
 }
 const vhsBarBoroughs = [...new Set(vhsBars.map((v) => v.borough))];
+const vhsOthersAreCinemas = vhsOthers.every((v) => v.type === "Cinema");
+// The card's figure is BFI Southbank's own decades, not the venue with most.
+const mostFilmsDecades = DATA.decadeFingerprints.find(
+  (venue) => venue.id === mostFilms.id,
+);
+if (!mostFilmsDecades) {
+  throw new Error("The widest range venue has no decade fingerprint");
+}
+const mostFilmsDecadeCount = Object.keys(mostFilmsDecades.decades).length;
+
+/** "A, B and C", as nodes, for venue links in a sentence. */
+const joinNodes = (nodes: ReactNode[], keys: string[]) =>
+  nodes.map((node, i) => (
+    <Fragment key={keys[i]}>
+      {i > 0 && (i === nodes.length - 1 ? " and " : ", ")}
+      {node}
+    </Fragment>
+  ));
 
 const capitalise = (text: string) => text[0].toUpperCase() + text.slice(1);
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
@@ -233,6 +261,13 @@ const timesAsMany = (value: number, than: number) => {
 };
 const [mostInternational] = DATA.nonEnglish;
 const [relaxedLeader, relaxedRunnerUp] = DATA.relaxed.leaders;
+
+/**
+ * Who a leader is compared with: the runner-up by name, unless it shares
+ * second place, when naming one of them would mislead.
+ */
+const runnerUpName = (ranked: readonly { name: string; value: number }[]) =>
+  ranked[1].value > (ranked[2]?.value ?? -1) ? ranked[1].name : "anywhere else";
 const [hohLeader, hohRunnerUp] = DATA.hardOfHearing.leaders;
 const [mostLanguages] = DATA.mostLanguages;
 const ilford = DATA.nonEnglish.find((v) => v.name === "Cineworld Ilford")!;
@@ -342,7 +377,7 @@ export default function LondonCinemas2026Report() {
                 id: "films",
                 value: DATA.distinctFilms,
                 label: "Films",
-                detail: "and programmes, almost half shown just once",
+                detail: `and programmes, ${shownOnceWords} shown just once`,
                 href: "#adventurous",
               },
               {
@@ -400,7 +435,7 @@ export default function LondonCinemas2026Report() {
             <ReportHighlight
               title="Widest range"
               stat={fmt(mostFilms.value)}
-              statLabel={`different films, from ${DATA.mostDecades.value} decades of cinema`}
+              statLabel={`different films, from ${mostFilmsDecadeCount} decades of cinema`}
               venue={cardVenue(mostFilms)}
             />
           </div>
@@ -459,14 +494,14 @@ export default function LondonCinemas2026Report() {
             <ReportHighlight
               title="Most film on film"
               stat={fmt(printLeader.value)}
-              statLabel={`print screenings, not counting The Odyssey. ${capitalise(timesAsMany(printLeader.value, printRunnerUp.value))} as many as ${printRunnerUp.name}.`}
+              statLabel={`print screenings, not counting The Odyssey. ${capitalise(timesAsMany(printLeader.value, printRunnerUp.value))} as many as ${runnerUpName(DATA.printVenues)}.`}
               venue={cardVenue(printLeader)}
             />
             <ReportHighlight
               variant="mention"
               title="Most 16mm"
               stat={fmt(sixteen.value)}
-              statLabel={`screenings on 16mm, more than anywhere else in London: classics from ${sixteenSample}`}
+              statLabel={`screenings on 16mm, more than anywhere else in London: ${sixteenSample}`}
               venue={cardVenue(sixteen)}
             />
           </div>
@@ -498,24 +533,29 @@ export default function LondonCinemas2026Report() {
           />
           <p className={styles.body}>
             And VHS isn&apos;t dead. All {vhs.total} VHS screenings were at{" "}
-            {venueLink(vhsOthers[0])} and{" "}
-            {NUMBER_WORDS[vhsBars.length] ?? vhsBars.length} bars:{" "}
+            {NUMBER_WORDS[vhsBars.length] ?? vhsBars.length} bars (
             {vhsBarBoroughs.map((borough, index) => {
               const bars = vhsBars.filter((v) => v.borough === borough);
               return (
                 <Fragment key={borough}>
                   {index > 0 &&
                     (index === vhsBarBoroughs.length - 1 ? ", and " : ", ")}
-                  {bars.map((bar, i) => (
-                    <Fragment key={bar.id}>
-                      {i > 0 && (i === bars.length - 1 ? " and " : ", ")}
-                      {venueLink(bar)}
-                    </Fragment>
-                  ))}{" "}
+                  {joinNodes(
+                    bars.map((bar) => venueLink(bar)),
+                    bars.map((bar) => bar.id),
+                  )}{" "}
                   in {borough}
                 </Fragment>
               );
             })}
+            ) and{" "}
+            {vhsOthersAreCinemas
+              ? `${NUMBER_WORDS[vhsOthers.length] ?? vhsOthers.length} ${vhsOthers.length === 1 ? "cinema" : "cinemas"}: `
+              : "at "}
+            {joinNodes(
+              vhsOthers.map((venue) => venueLink(venue)),
+              vhsOthers.map((venue) => venue.id),
+            )}
             .
           </p>
           <div className={styles.action}>
@@ -588,7 +628,7 @@ export default function LondonCinemas2026Report() {
             <ReportHighlight
               title="Most relaxed screenings"
               stat={fmt(relaxedLeader.value)}
-              statLabel={`relaxed screenings, ${timesAsMany(relaxedLeader.value, relaxedRunnerUp.value)} as many as ${relaxedRunnerUp.name}`}
+              statLabel={`relaxed screenings, ${timesAsMany(relaxedLeader.value, relaxedRunnerUp.value)} as many as ${runnerUpName(DATA.relaxed.leaders)}`}
               venue={cardVenue(relaxedLeader)}
             />
           </div>
@@ -672,9 +712,11 @@ export default function LondonCinemas2026Report() {
               TheMovieDB&apos;s. We started recording it on{" "}
               {formatReportDate(DATA.languageFrom)}, and for earlier screenings
               took it from TheMovieDB details we saved while the film was
-              showing, which covers all but{" "}
-              {(100 - DATA.languageCoverage).toFixed(2)}% of screenings. Silent
-              films count as no language.
+              showing, which covers{" "}
+              {DATA.languageCoverage >= 99.99
+                ? "more than 99.99%"
+                : `all but ${(100 - DATA.languageCoverage).toFixed(2)}%`}{" "}
+              of screenings. Silent films count as no language.
             </li>
             <li>
               <strong>A film&apos;s age</strong> is from its original release
