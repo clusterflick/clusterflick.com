@@ -413,3 +413,72 @@ describe("Super Shorts Film Festival matchers", () => {
     },
   );
 });
+
+describe("London Short Film Festival matchers", () => {
+  const claimedBy = (title: string, venueId: string, notes = ""): string[] =>
+    FESTIVALS.filter(({ matchers }) =>
+      matchers.some((matcher) => {
+        const venues = matcher[FilterId.Venues];
+        if (venues && !venues.includes(venueId)) return false;
+        const titleQuery = matcher[FilterId.ShowingTitleSearch];
+        if (typeof titleQuery === "string") {
+          return matchesSearchQuery(title, normalizeForSearch(titleQuery));
+        }
+        const notesQuery = matcher[FilterId.PerformanceNotesSearch];
+        if (typeof notesQuery === "string") {
+          return matchesSearchQuery(notes, normalizeForSearch(notesQuery));
+        }
+        return false;
+      }),
+    ).map(({ id }) => id);
+
+  it.each([
+    ["LSFF 2027: Opening Night: Dialects of the Body", "curzon.com-soho"],
+    ["LSFF 2027: Awards", "curzon.com-soho"],
+    ["London Short Film Festival: Funny Sh**", "thelexicinema.co.uk"],
+    [
+      "London Short Film Festival: It\u2019s All Make Believe",
+      "thelexicinema.co.uk",
+    ],
+  ])("claims %s at %s and nothing else claims it", (title, venueId) => {
+    expect(claimedBy(title, venueId)).toEqual(["london-short-film-festival"]);
+  });
+
+  it("claims a screening by its note", () => {
+    expect(
+      claimedBy(
+        "Vision On: New UK Animation",
+        "thegardencinema.co.uk",
+        "Part of London Short Film Festival 2027",
+      ),
+    ).toEqual(["london-short-film-festival"]);
+  });
+
+  it("leaves a Kino title at the Garden to Kino", () => {
+    expect(
+      claimedBy(
+        "Kino London Short Film Festival: Opening Night",
+        "thegardencinema.co.uk",
+      ),
+    ).toEqual(["kino-london-short-film-festival"]);
+  });
+
+  it("leaves Kino's note to Kino", () => {
+    expect(
+      claimedBy(
+        "Shorts Programme 1",
+        "thegardencinema.co.uk",
+        "Part of Kino London Short Film Festival 2026",
+      ),
+    ).toEqual(["kino-london-short-film-festival"]);
+  });
+
+  it.each([
+    "London Seasonal Short Film Festival | 2027",
+    "London Independent Short Film Festival Screenings 1",
+  ])("does not claim %s", (title) => {
+    expect(claimedBy(title, "thelexicinema.co.uk")).not.toContain(
+      "london-short-film-festival",
+    );
+  });
+});

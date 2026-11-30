@@ -71,6 +71,25 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-11-30",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added the{" "}
+            <Festival
+              name="London Short Film Festival"
+              url="https://www.shortfilms.org.uk/"
+            />
+            , ten days of independent short films from around the world across
+            London&rsquo;s cinemas and creative spaces, 22–31 January.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-11-27",
     changes: [
       {
