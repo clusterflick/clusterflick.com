@@ -38,6 +38,22 @@ const londonFilmFestivalVenues = [
   "southbankcentre.co.uk",
 ];
 
+// LSFF spreads its January programme across London's independent cinemas, and
+// venues title it differently: Curzon Soho as "LSFF 2027: …", the Lexi as
+// "London Short Film Festival: …". The full name can't be matched across all
+// venues, because search drops spaces and matches substrings, so it would also
+// claim every "Kino London Short Film Festival" listing. It is scoped to the
+// venues LSFF uses and Kino doesn't; the Garden, which hosts both, is left to
+// its "Part of …" notes, which do tell them apart.
+const londonShortFilmFestivalVenues = [
+  "thelexicinema.co.uk",
+  "curzon.com-soho",
+  "ica.art",
+  "bfi.org.uk-southbank",
+  "barbican.org.uk",
+  "riocinema.org.uk",
+];
+
 export const FESTIVALS: Festival[] = [
   {
     id: "bfi-flare",
@@ -1196,6 +1212,30 @@ export const FESTIVALS: Festival[] = [
         // Everyman King's Cross nor the unrelated Super Shorts Hackney nights
         // are claimed.
         [FilterId.ShowingTitleSearch]: "Super Shorts London",
+      },
+    ],
+  },
+  {
+    id: "london-short-film-festival",
+    name: "London Short Film Festival",
+    url: "https://www.shortfilms.org.uk/",
+    aliases: ["lsff"],
+    matchers: [
+      {
+        // Curzon Soho's "LSFF 2027: Opening Night: …" and so on, 22–31
+        // January 2027. Kino never titles its festival "KLSFF", which is the
+        // only other place these letters run together.
+        [FilterId.ShowingTitleSearch]: "LSFF",
+      },
+      {
+        // The Lexi's "London Short Film Festival: Funny Sh**" and others.
+        [FilterId.ShowingTitleSearch]: "London Short Film Festival",
+        [FilterId.Venues]: londonShortFilmFestivalVenues,
+      },
+      {
+        // The Garden's and the BFI's notes. "Part of" keeps it from matching
+        // "Part of Kino London Short Film Festival".
+        [FilterId.PerformanceNotesSearch]: "Part of London Short Film Festival",
       },
     ],
   },
