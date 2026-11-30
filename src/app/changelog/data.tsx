@@ -82,8 +82,8 @@ export const CHANGELOG: ChangelogDay[] = [
               name="London Short Film Festival"
               url="https://www.shortfilms.org.uk/"
             />
-            , ten days of new British and international shorts across
-            London&rsquo;s independent cinemas, 22–31 January.
+            , ten days of independent short films from around the world across
+            London&rsquo;s cinemas and creative spaces, 22–31 January.
           </>
         ),
       },
