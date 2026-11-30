@@ -74,6 +74,37 @@ export const CHANGELOG: ChangelogDay[] = [
     date: "2026-11-30",
     changes: [
       {
+        tag: "New source",
+        body: ({ Venue }) => (
+          <>
+            Started pulling in screenings from{" "}
+            <Ext href="https://www.line-up.tickets">Line-Up</Ext>, the box
+            office <Link href="/film-clubs/taste-film">Taste Film</Link> now
+            sells its dinner-and-film nights through, at venues like{" "}
+            <Venue name="Parlour" url="https://www.parlourkensal.com" /> and{" "}
+            <Venue
+              name="The Moniker"
+              url="https://www.drakeandmorgan.co.uk/the-moniker/"
+            />
+            .
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue
+              name="The Refinery New Street Square"
+              url="https://www.drakeandmorgan.co.uk/the-refinery-new-street-square/"
+            />
+            , a Drake &amp; Morgan bar and restaurant tucked between Fleet
+            Street and Chancery Lane.
+          </>
+        ),
+      },
+      {
         tag: "New festival",
         body: ({ Festival }) => (
           <>
