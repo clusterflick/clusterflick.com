@@ -2,7 +2,7 @@
  * The numbers behind /reports/london-cinemas-2026: a snapshot, not a live
  * count. Produced by export_london.py (see the report's working).
  *
- * Every screening listed from 2026-01-01 to 2026-11-29 was rebuilt from the
+ * Every screening listed from 2026-01-01 to 2026-11-30 was rebuilt from the
  * daily data-combined releases, each release supplying the screenings up to the
  * next one, so nothing is counted twice. Only film screenings count: films,
  * shorts, double bills and TV. A venue that changed id is counted once.
@@ -24,8 +24,8 @@
  */
 export const LONDON_CINEMAS_2026 = {
   from: "2026-01-01",
-  to: "2026-11-29",
-  londonScreenings: 941209,
+  to: "2026-11-30",
+  londonScreenings: 943633,
   venuesWithScreenings: 483,
   mostScreenedFilms: [
     {
@@ -41,7 +41,7 @@ export const LONDON_CINEMAS_2026 = {
     {
       title: "The Odyssey",
       movieId: "1368337",
-      screenings: 29987,
+      screenings: 29989,
     },
   ],
   mostScreeningsOfOneFilm: {
@@ -52,15 +52,15 @@ export const LONDON_CINEMAS_2026 = {
     title: "Spider-Man: Brand New Day",
     screenings: 1371,
   },
-  distinctFilms: 8071,
-  filmsShownOnce: 4056,
+  distinctFilms: 8086,
+  filmsShownOnce: 4065,
   repertory: [
     {
       id: "thenickel.co.uk",
       name: "The Nickel",
       type: "Cinema",
       current: true,
-      value: 86.3,
+      value: 86.4,
     },
     {
       id: "princecharlescinema.com",
@@ -74,7 +74,7 @@ export const LONDON_CINEMAS_2026 = {
       name: "Close-Up Film Centre",
       type: "Cinema",
       current: true,
-      value: 69.3,
+      value: 69.4,
     },
     {
       id: "bfi.org.uk-southbank",
@@ -88,7 +88,7 @@ export const LONDON_CINEMAS_2026 = {
       name: "The Garden Cinema",
       type: "Cinema",
       current: true,
-      value: 21.6,
+      value: 21.5,
     },
     {
       id: "ica.art",
@@ -116,14 +116,14 @@ export const LONDON_CINEMAS_2026 = {
       name: "Prince Charles Cinema",
       type: "Cinema",
       current: true,
-      value: 823,
+      value: 826,
     },
     {
       id: "cineworld.co.uk-the-o2-greenwich",
       name: "Cineworld The O2 Greenwich",
       type: "Cinema",
       current: true,
-      value: 638,
+      value: 639,
     },
   ],
   mostDecades: {
@@ -138,7 +138,7 @@ export const LONDON_CINEMAS_2026 = {
   formats: [
     {
       format: "35mm",
-      total: 883,
+      total: 885,
       odyssey: 247,
     },
     {
@@ -162,7 +162,7 @@ export const LONDON_CINEMAS_2026 = {
       odyssey: 0,
     },
   ],
-  printScreenings: 1638,
+  printScreenings: 1640,
   odysseyPrintScreenings: 929,
   printVenues: [
     {
@@ -170,7 +170,7 @@ export const LONDON_CINEMAS_2026 = {
       name: "Prince Charles Cinema",
       type: "Cinema",
       current: true,
-      value: 318,
+      value: 319,
     },
     {
       id: "picturehouses.com-central",
@@ -184,7 +184,7 @@ export const LONDON_CINEMAS_2026 = {
       name: "BFI Southbank",
       type: "Cinema",
       current: true,
-      value: 97,
+      value: 98,
     },
     {
       id: "odeon.co.uk-leicester-square",
@@ -343,7 +343,7 @@ export const LONDON_CINEMAS_2026 = {
     },
   ],
   languageFrom: "2026-08-21",
-  languageScreenings: 932525,
+  languageScreenings: 934939,
   languageCoverage: 100,
   nonEnglishShare: 12.6,
   languages: 96,
@@ -353,14 +353,14 @@ export const LONDON_CINEMAS_2026 = {
       name: "Ciné Lumière",
       type: "Cultural Centre",
       current: true,
-      value: 81.2,
+      value: 81.3,
     },
     {
       id: "closeupfilmcentre.com",
       name: "Close-Up Film Centre",
       type: "Cinema",
       current: true,
-      value: 77.1,
+      value: 77.2,
     },
     {
       id: "metrocinema.co.uk",
@@ -374,7 +374,7 @@ export const LONDON_CINEMAS_2026 = {
       name: "Cineworld Ilford",
       type: "Cinema",
       current: true,
-      value: 65.4,
+      value: 65.5,
     },
     {
       id: "ica.art",
@@ -392,18 +392,18 @@ export const LONDON_CINEMAS_2026 = {
     },
   ],
   nonEnglishScreenings: {
-    "institut-francais.org.uk": 1553,
-    "closeupfilmcentre.com": 347,
-    "metrocinema.co.uk": 1896,
-    "cineworld.co.uk-ilford": 8929,
+    "institut-francais.org.uk": 1557,
+    "closeupfilmcentre.com": 348,
+    "metrocinema.co.uk": 1901,
+    "cineworld.co.uk-ilford": 8955,
     "ica.art": 1265,
-    "cineworld.co.uk-hounslow": 6924,
+    "cineworld.co.uk-hounslow": 6944,
   },
   languageMix: {
     "institut-francais.org.uk": [
       {
         language: "fr",
-        screenings: 882,
+        screenings: 886,
       },
       {
         language: "es",
@@ -439,15 +439,15 @@ export const LONDON_CINEMAS_2026 = {
     "metrocinema.co.uk": [
       {
         language: "hi",
-        screenings: 1101,
+        screenings: 1104,
       },
       {
         language: "ml",
-        screenings: 240,
+        screenings: 241,
       },
       {
         language: "gu",
-        screenings: 169,
+        screenings: 170,
       },
       {
         language: "ar",
@@ -457,19 +457,19 @@ export const LONDON_CINEMAS_2026 = {
     "cineworld.co.uk-ilford": [
       {
         language: "hi",
-        screenings: 2339,
+        screenings: 2347,
       },
       {
         language: "ta",
-        screenings: 1842,
+        screenings: 1846,
       },
       {
         language: "te",
-        screenings: 1834,
+        screenings: 1840,
       },
       {
         language: "ml",
-        screenings: 1655,
+        screenings: 1662,
       },
     ],
     "ica.art": [
@@ -493,15 +493,15 @@ export const LONDON_CINEMAS_2026 = {
     "cineworld.co.uk-hounslow": [
       {
         language: "hi",
-        screenings: 2442,
+        screenings: 2451,
       },
       {
         language: "te",
-        screenings: 1532,
+        screenings: 1539,
       },
       {
         language: "ta",
-        screenings: 1179,
+        screenings: 1182,
       },
       {
         language: "pa",
@@ -530,10 +530,10 @@ export const LONDON_CINEMAS_2026 = {
     name: "Cineworld Ilford",
     type: "Cinema",
     current: true,
-    value: 8929,
+    value: 8955,
   },
   relaxed: {
-    screenings: 1296,
+    screenings: 1315,
     venues: 85,
     leaders: [
       {
@@ -548,11 +548,18 @@ export const LONDON_CINEMAS_2026 = {
         name: "Curzon Camden",
         type: "Cinema",
         current: true,
-        value: 46,
+        value: 47,
       },
       {
         id: "curzon.com-kingston",
         name: "Curzon Kingston",
+        type: "Cinema",
+        current: true,
+        value: 47,
+      },
+      {
+        id: "curzon.com-aldgate",
+        name: "Curzon Aldgate",
         type: "Cinema",
         current: true,
         value: 46,
@@ -565,13 +572,6 @@ export const LONDON_CINEMAS_2026 = {
         value: 46,
       },
       {
-        id: "curzon.com-aldgate",
-        name: "Curzon Aldgate",
-        type: "Cinema",
-        current: true,
-        value: 45,
-      },
-      {
         id: "curzon.com-hoxton",
         name: "Curzon Hoxton",
         type: "Cinema",
@@ -581,7 +581,7 @@ export const LONDON_CINEMAS_2026 = {
     ],
   },
   hardOfHearing: {
-    screenings: 17189,
+    screenings: 17267,
     venues: 107,
     leaders: [
       {
@@ -589,21 +589,21 @@ export const LONDON_CINEMAS_2026 = {
         name: "BFI Southbank",
         type: "Cinema",
         current: true,
-        value: 1002,
+        value: 1006,
       },
       {
         id: "picturehouses.com-greenwich",
         name: "Greenwich Picturehouse",
         type: "Cinema",
         current: true,
-        value: 931,
+        value: 934,
       },
       {
         id: "picturehouses.com-finsbury-park",
         name: "Finsbury Park Picturehouse",
         type: "Cinema",
         current: true,
-        value: 548,
+        value: 550,
       },
     ],
   },
@@ -636,16 +636,16 @@ export const LONDON_CINEMAS_2026 = {
       name: "The Nickel",
       type: "Cinema",
       current: true,
-      oldShare: 86.3,
+      oldShare: 86.4,
       decades: {
         "1920": 4,
         "1930": 3,
         "1940": 5,
         "1950": 8,
         "1960": 49,
-        "1970": 215,
+        "1970": 216,
         "1980": 172,
-        "1990": 92,
+        "1990": 93,
         "2000": 36,
         "2010": 23,
         "2020": 44,
@@ -663,12 +663,12 @@ export const LONDON_CINEMAS_2026 = {
         "1940": 40,
         "1950": 98,
         "1960": 156,
-        "1970": 352,
-        "1980": 452,
-        "1990": 458,
-        "2000": 412,
+        "1970": 354,
+        "1980": 454,
+        "1990": 460,
+        "2000": 413,
         "2010": 194,
-        "2020": 336,
+        "2020": 337,
       },
     },
     {
@@ -676,10 +676,10 @@ export const LONDON_CINEMAS_2026 = {
       name: "Close-Up Film Centre",
       type: "Cinema",
       current: true,
-      oldShare: 69.3,
+      oldShare: 69.4,
       decades: {
         "1930": 3,
-        "1950": 15,
+        "1950": 16,
         "1960": 58,
         "1970": 99,
         "1980": 43,
@@ -701,13 +701,13 @@ export const LONDON_CINEMAS_2026 = {
         "1930": 51,
         "1940": 53,
         "1950": 180,
-        "1960": 307,
+        "1960": 309,
         "1970": 350,
-        "1980": 245,
+        "1980": 246,
         "1990": 269,
         "2000": 161,
         "2010": 103,
-        "2020": 1735,
+        "2020": 1742,
       },
     },
     {
@@ -715,7 +715,7 @@ export const LONDON_CINEMAS_2026 = {
       name: "The Garden Cinema",
       type: "Cinema",
       current: true,
-      oldShare: 21.6,
+      oldShare: 21.5,
       decades: {
         "1920": 5,
         "1930": 20,
@@ -723,11 +723,11 @@ export const LONDON_CINEMAS_2026 = {
         "1950": 21,
         "1960": 104,
         "1970": 90,
-        "1980": 245,
+        "1980": 246,
         "1990": 122,
-        "2000": 143,
+        "2000": 144,
         "2010": 91,
-        "2020": 2353,
+        "2020": 2361,
       },
     },
     {
@@ -760,7 +760,7 @@ export const LONDON_CINEMAS_2026 = {
         "1990": 61,
         "2000": 195,
         "2010": 253,
-        "2020": 33335,
+        "2020": 33418,
       },
     },
   ],
@@ -3025,7 +3025,7 @@ export const LONDON_CINEMAS_2026 = {
       id: "odeon.co.uk-beckenham",
       name: "ODEON Beckenham",
       type: "Cinema",
-      current: true,
+      current: false,
       lat: 51.4072,
       lon: -0.0312,
     },

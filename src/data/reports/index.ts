@@ -20,7 +20,7 @@ export const REPORTS: Report[] = [
     title: "London's cinemas in 2026: who shows what",
     description:
       "The most adventurous programmes, films on film, the oldest films on screen, films from around the world and accessible screenings.",
-    asOf: "2026-10-31",
+    asOf: "2026-11-30",
   },
   {
     id: "lewisham-2026",
