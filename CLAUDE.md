@@ -1093,18 +1093,26 @@ borough report is linked from that borough's page, via `boroughSlugs` in
 `src/data/reports/index.ts`).
 
 **The numbers are fixed, not computed at build.** The build holds only what is
-showing now, and a report says what was true when it was written. Each report's
-data sits beside the registry (`src/data/reports/<id>.ts`) with a comment saying
-how it was derived, and the scripts that produced it are linked from the report
-(a gist: they're one-off, not a reusable pipeline, so they don't belong in
-`data-analysed`). Year-long figures come from rebuilding every screening out of
-the daily `data-combined` releases, each release supplying the screenings up to
-the next one (the everycinema.london history method), so nothing is counted
-twice. Two traps when doing that: venue ids changed scheme on 28 January 2026,
-so count venues by name and place rather than id; and a new name at the same
-address can be a new operator (ODEON Camden closed, Plaza Camden opened), so a
-rename must be named explicitly. Format data (`format.source`) only exists from
-July 2026.
+showing now, and a report says what was true when it was written. Each
+report's data sits beside the registry (`src/data/reports/<id>.ts`) with a
+comment saying how it was derived, and the scripts that produced it are
+linked from the report (a gist: they're one-off, not a reusable pipeline,
+so they don't belong in `data-analysed`). Year-long figures come from rebuilding
+every screening out of the daily `data-combined` releases, each release
+supplying the screenings up to the next one (the everycinema.london history
+method), so nothing is counted twice. Two traps when doing that: venue ids
+changed scheme on 28 January 2026, so count venues by name and place rather
+than id; and a new name at the same address can be a new operator (ODEON
+Camden closed, Plaza Camden opened), so a rename must be named explicitly.
+Format data (`format.source`) only exists from 1 July 2026: bound format
+measures to that window. A film's `originalLanguage` was only recorded from 21
+August 2026 (before then every film reads as English, since the field is
+omitted for English), but it is a property of the film, so it can be
+backfilled: each daily `clusterflick/data-cache` release holds TheMovieDB's
+details (`moviedb-data.json`, with `original_language`) for the films showing
+that day, keyed by the same TMDB id. Sampling a release every ten days covered
+99.97% of 2026's matched screenings. Release year, film matching and
+accessibility tags cover the whole year.
 
 Exploring the data belongs on everycinema.london; a report is the finished,
 citable claim.
