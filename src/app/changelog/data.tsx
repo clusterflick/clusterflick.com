@@ -71,6 +71,56 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-11-30",
+    changes: [
+      {
+        tag: "New source",
+        body: ({ Venue }) => (
+          <>
+            Started pulling in screenings from{" "}
+            <Ext href="https://www.line-up.tickets">Line-Up</Ext>, the box
+            office <Link href="/film-clubs/taste-film">Taste Film</Link> now
+            sells its dinner-and-film nights through, at venues like{" "}
+            <Venue name="Parlour" url="https://www.parlourkensal.com" /> and{" "}
+            <Venue
+              name="The Moniker"
+              url="https://www.drakeandmorgan.co.uk/the-moniker/"
+            />
+            .
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue
+              name="The Refinery New Street Square"
+              url="https://www.drakeandmorgan.co.uk/the-refinery-new-street-square/"
+            />
+            , a Drake &amp; Morgan bar and restaurant tucked between Fleet
+            Street and Chancery Lane.
+          </>
+        ),
+      },
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added the{" "}
+            <Festival
+              name="London Short Film Festival"
+              url="https://www.shortfilms.org.uk/"
+            />
+            , ten days of independent short films from around the world across
+            London&rsquo;s cinemas and creative spaces, 22–31 January.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-11-27",
     changes: [
       {
@@ -84,6 +134,16 @@ export const CHANGELOG: ChangelogDay[] = [
             />
             , three evenings of short films from around the world at BFI Stephen
             Street, 8–10 December.
+          </>
+        ),
+      },
+      {
+        tag: "New source",
+        body: () => (
+          <>
+            Started pulling in screenings from event listings on sites built
+            with <Ext href="https://www.wix.com/events">Wix Events</Ext>,
+            starting with Super Shorts.
           </>
         ),
       },
@@ -131,6 +191,24 @@ export const CHANGELOG: ChangelogDay[] = [
             : a café and cocktail bar on the Harringay Ladder, Tottenham&apos;s
             Latin American market opposite Seven Sisters station, and an arts
             centre in a converted furniture warehouse in Manor House.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    date: "2026-11-21",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            Venue pages now show the building and screen access: getting in,
+            step-free screens and wheelchair spaces, and facilities like
+            accessible toilets, with each fact linked to the page it came from
+            and the day it was checked. This is still in progress, so only some
+            venues have it so far, with more being added as their details are
+            checked.
           </>
         ),
       },
@@ -272,6 +350,17 @@ export const CHANGELOG: ChangelogDay[] = [
             <Link href="/film-clubs/goodfilmhunting">GoodFilmHunting</Link>, a
             film club started by three friends, screening 90-minute films you
             might not have caught before around Hackney.
+          </>
+        ),
+      },
+      {
+        tag: "Improvement",
+        body: () => (
+          <>
+            <Link href="/catalogue">Searching</Link> now finds films by their
+            alternative titles too, and finds a double bill, marathon or
+            all-dayer by the titles of the films it screens, so a film shown
+            only as part of one no longer searches as not showing at all.
           </>
         ),
       },
