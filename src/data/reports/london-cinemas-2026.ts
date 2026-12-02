@@ -98,6 +98,32 @@ export const LONDON_CINEMAS_2026 = {
       value: 18.5,
     },
   ],
+  olderFilmScreenings: [
+    {
+      id: "princecharlescinema.com",
+      name: "Prince Charles Cinema",
+      type: "Cinema",
+      current: true,
+      value: 1779,
+      days: 332,
+    },
+    {
+      id: "lumiereromford.com",
+      name: "Lumiere Cinema Romford",
+      type: "Cinema",
+      current: true,
+      value: 1680,
+      days: 303,
+    },
+    {
+      id: "bfi.org.uk-southbank",
+      name: "BFI Southbank",
+      type: "Cinema",
+      current: true,
+      value: 1523,
+      days: 317,
+    },
+  ],
   nickel: {
     onceShare: 71,
     films: 471,

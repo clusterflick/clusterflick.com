@@ -198,6 +198,13 @@ const shownOnceWords =
 if (!shownOnceWords) {
   throw new Error("Films shown once are no longer about half");
 }
+// By number rather than share. The copy names the runner-up as a cinema in a
+// Romford shopping centre, so it has to still be Lumiere.
+const [olderFirst, olderSecond, olderThird] = DATA.olderFilmScreenings;
+if (olderSecond.id !== "lumiereromford.com") {
+  throw new Error("Lumiere Romford is no longer second for older films");
+}
+const olderSecondPerDay = Math.floor(olderSecond.value / olderSecond.days);
 const mapShapes = getBoroughMapShapes();
 const mapItems = DATA.venuePoints.map((venue) => {
   const [x, y] = mapShapes.project(venue.lon, venue.lat);
@@ -453,6 +460,16 @@ export default function LondonCinemas2026Report() {
               detail: `${percent(venue.oldShare)} 25+ years old`,
             }))}
           />
+          <p className={styles.body}>
+            Share isn&apos;t the only measure. By number,{" "}
+            {olderFirst.id === "princecharlescinema.com" && "the "}
+            {venueLink(olderFirst)} showed the most screenings of older films:{" "}
+            {fmt(olderFirst.value)} from {monthRange.replace(" 2026", "")}.
+            Second, ahead of {venueLink(olderThird)} ({fmt(olderThird.value)}),
+            was {venueLink(olderSecond)}, a cinema in a Romford shopping centre,
+            with {fmt(olderSecond.value)}: more than{" "}
+            {NUMBER_WORDS[olderSecondPerDay] ?? olderSecondPerDay} a day.
+          </p>
         </ContentSection>
 
         <ContentSection title="Film on film">
@@ -729,6 +746,10 @@ export default function LondonCinemas2026Report() {
                 on GitHub
               </a>
               .
+            </li>
+            <li>
+              <strong>Updated 2 December 2026</strong> to add screenings of
+              older films by number, beside their share.
             </li>
             <li>
               <strong>Using these numbers.</strong> They&apos;re free to use
