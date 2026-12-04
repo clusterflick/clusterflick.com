@@ -737,7 +737,10 @@ export default function LondonCinemas2026Report() {
             </li>
             <li>
               <strong>A film&apos;s age</strong> is from its original release
-              year, so a re-release or restoration counts as the original.
+              year, so a re-release or restoration counts as the original. A
+              marathon or double bill counts as one screening with no single age
+              (a mystery movie day doesn&apos;t even name its films), so it
+              isn&apos;t counted among older films.
             </li>
             <li>
               <strong>The working.</strong> The scripts that produced these
