@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -132,18 +133,35 @@ function createClusterIcon(cluster: L.MarkerCluster) {
   });
 }
 
-function renderVenueMarker(
-  venue: VenueMapVenue,
-  icon: L.DivIcon,
-  popupPadding?: Pick<
-    L.PopupOptions,
-    "autoPanPaddingTopLeft" | "autoPanPaddingBottomRight"
-  >,
-) {
+type PopupPadding = Pick<
+  L.PopupOptions,
+  "autoPanPaddingTopLeft" | "autoPanPaddingBottomRight"
+>;
+
+/**
+ * Memoised, with a position that only changes with the venue's coordinates.
+ * react-leaflet calls `setLatLng` whenever `position` is a new array, and the
+ * cluster group answers every one by taking the marker out of its clusters
+ * and putting it back. The gesture hint re-renders the map on every touch
+ * move, so an inline array meant hundreds of markers re-clustered per frame
+ * of a two-finger pan, and with a popup open it could crash the page.
+ */
+const VenueMarker = memo(function VenueMarker({
+  venue,
+  icon,
+  popupPadding,
+}: {
+  venue: VenueMapVenue;
+  icon: L.DivIcon;
+  popupPadding?: PopupPadding;
+}) {
+  const position = useMemo<[number, number]>(
+    () => [venue.lat, venue.lon],
+    [venue.lat, venue.lon],
+  );
   return (
     <Marker
-      key={venue.id}
-      position={[venue.lat, venue.lon]}
+      position={position}
       icon={icon}
       // Dim venues with nothing currently showing.
       opacity={venue.filmCount > 0 ? 1 : 0.5}
@@ -165,7 +183,7 @@ function renderVenueMarker(
       </Popup>
     </Marker>
   );
-}
+});
 
 /** Bridges the Leaflet map instance up to the parent so controls can drive it. */
 function MapRefBridge({ onMap }: { onMap: (map: L.Map) => void }) {
@@ -289,7 +307,11 @@ export default function LeafletVenueMap({
         showHint("Use two fingers to move the map");
       } else if (event.touches.length > 1) {
         clearTimeout(hideTimer);
-        setGestureHint((hint) => ({ ...hint, visible: false }));
+        // Fires on every move of a two-finger pan, so keep the same state
+        // when the hint is already hidden rather than re-render each frame.
+        setGestureHint((hint) =>
+          hint.visible ? { ...hint, visible: false } : hint,
+        );
       }
     };
 
@@ -306,6 +328,11 @@ export default function LeafletVenueMap({
   }, [map, cooperativeGestures]);
 
   const showRings = !!distanceRingsMiles?.length && !!position;
+  // Stable for the same reason as VenueMarker's: a new array moves the marker.
+  const userPosition = useMemo<[number, number] | null>(
+    () => (position ? [position.lat, position.lon] : null),
+    [position],
+  );
 
   const venuesBounds = useMemo(
     () =>
@@ -424,20 +451,28 @@ export default function LeafletVenueMap({
         >
           {venues
             .filter((venue) => !venue.highlighted)
-            .map((venue) => renderVenueMarker(venue, venueIcon, popupPadding))}
+            .map((venue) => (
+              <VenueMarker
+                key={venue.id}
+                venue={venue}
+                icon={venueIcon}
+                popupPadding={popupPadding}
+              />
+            ))}
         </MarkerClusterGroup>
         {/* Outside the cluster group, so a local never folds into a bubble. */}
         {venues
           .filter((venue) => venue.highlighted)
-          .map((venue) =>
-            renderVenueMarker(venue, highlightedVenueIcon, popupPadding),
-          )}
-        {position && (
-          <Marker
-            position={[position.lat, position.lon]}
-            icon={userIcon}
-            keyboard={false}
-          >
+          .map((venue) => (
+            <VenueMarker
+              key={venue.id}
+              venue={venue}
+              icon={highlightedVenueIcon}
+              popupPadding={popupPadding}
+            />
+          ))}
+        {userPosition && (
+          <Marker position={userPosition} icon={userIcon} keyboard={false}>
             <Popup>
               <span className={styles.popupHeading}>You are here</span>
             </Popup>
