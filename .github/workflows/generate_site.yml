@@ -143,18 +143,24 @@ jobs:
             echo "No pre-deployment hash available, skipping hash check"
             exit 0
           fi
+          # Up to 15 minutes. Pages usually serves a deploy within a minute,
+          # but has taken over 7: on 7 December 2026 the new build went live
+          # two minutes after a 5-minute window gave up, skipping the smoke
+          # tests and downstream dispatches for a deploy that was fine.
+          MAX_ATTEMPTS=90
+          START=$(date +%s)
           echo "Polling for hash change (previous: $OLD_HASH)"
-          for i in $(seq 1 30); do
-            echo "Attempt $i/30..."
+          for i in $(seq 1 $MAX_ATTEMPTS); do
+            echo "Attempt $i/$MAX_ATTEMPTS..."
             LIVE_HASH=$(curl -sf https://clusterflick.com/ | grep -oP '<!DOCTYPE html><!--\K.+?(?=-->)' || echo "")
             if [ -n "$LIVE_HASH" ] && [ "$LIVE_HASH" != "$OLD_HASH" ]; then
-              echo "Hash changed on attempt $i: $OLD_HASH → $LIVE_HASH. Deployment verified."
+              echo "Hash changed on attempt $i after $(( $(date +%s) - START ))s: $OLD_HASH → $LIVE_HASH. Deployment verified."
               exit 0
             fi
             echo "  Found: '${LIVE_HASH:-<none>}' (unchanged)"
             sleep 10
           done
-          echo "Deployment hash check failed after 30 attempts"
+          echo "Deployment hash check failed after $MAX_ATTEMPTS attempts ($(( $(date +%s) - START ))s)"
           exit 1
 
   indexnow:
