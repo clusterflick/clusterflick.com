@@ -222,6 +222,11 @@ const [nickel] = DATA.repertory;
 const [mostFilms] = DATA.mostDifferentFilms;
 const [printLeader, printRunnerUp] = DATA.printVenues;
 const [oldest] = DATA.oldestFilms;
+const oldestOnItsOwn = DATA.oldestOnItsOwn;
+// The cards describe these two films and where they were shown.
+if (oldest.movieId !== "104396" || oldestOnItsOwn.id !== "theatreship.co.uk") {
+  throw new Error("The oldest films no longer match the report's copy");
+}
 const [sixteen] = DATA.sixteenMillimetre;
 // Named here rather than exported: the films are the copy, not a measure.
 // Every 16mm screening at The Castle is billed "Ciné-Real presents": the
@@ -584,14 +589,21 @@ export default function LondonCinemas2026Report() {
 
         <ContentSection
           title="The oldest films on screen"
-          intro="The oldest film screened in London this year was older than the ship it was shown in."
+          intro="The oldest film screened in London this year was made in 1894. The oldest shown on its own was older than the ship it was shown in."
         >
           <div className={styles.highlights}>
             <ReportHighlight
               title="Oldest film screened"
               stat={`${oldest.title} (${oldest.year})`}
-              statLabel="screened aboard a floating arts centre, built inside a 1913 cargo ship at South Quay"
+              statLabel="the earliest known film made with recorded sound, in a day of early sound films"
               venue={cardVenue(oldest)}
+            />
+            <ReportHighlight
+              variant="mention"
+              title="Oldest film shown on its own"
+              stat={`${oldestOnItsOwn.title} (${oldestOnItsOwn.year})`}
+              statLabel="screened aboard a floating arts centre, built inside a 1913 cargo ship at South Quay"
+              venue={cardVenue(oldestOnItsOwn)}
             />
           </div>
           <PosterTileList>
@@ -740,7 +752,8 @@ export default function LondonCinemas2026Report() {
               year, so a re-release or restoration counts as the original. A
               marathon or double bill counts as one screening with no single age
               (a mystery movie day doesn&apos;t even name its films), so it
-              isn&apos;t counted among older films.
+              isn&apos;t counted among older films. The oldest films on screen
+              do include the films a programme names.
             </li>
             <li>
               <strong>The working.</strong> The scripts that produced these
@@ -753,6 +766,12 @@ export default function LondonCinemas2026Report() {
             <li>
               <strong>Updated 2 December 2026</strong> to add screenings of
               older films by number, beside their share.
+            </li>
+            <li>
+              <strong>Updated 8 December 2026</strong> to count the films shown
+              in a programme among the oldest films on screen. The oldest had
+              been Dante&apos;s Inferno (1911), which is still the oldest shown
+              on its own.
             </li>
             <li>
               <strong>Using these numbers.</strong> They&apos;re free to use
