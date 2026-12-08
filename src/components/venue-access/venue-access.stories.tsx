@@ -78,13 +78,28 @@ const allUnknown = (): VenueAccessRecord => ({
 });
 
 /**
- * A venue that publishes nothing about access, with only a contact to ask.
- * An invented venue: no real record looks like this yet.
+ * A venue that publishes almost nothing about access: one fact, and a contact
+ * to ask about the rest. An invented venue: no real record looks like this
+ * yet. It still cites the page its fact came from, as every record in the
+ * release does, since the notice above the facts names where they were found.
  */
 export const ContactOnly: Story = {
   args: {
     access: {
       ...allUnknown(),
+      accessible_toilet: {
+        ...unknown(),
+        status: "yes",
+        sources: [
+          {
+            url: "https://example.com/visit",
+            tier: 1,
+            source_last_updated: null,
+            checked_on: "2026-11-21",
+            quote: "There is an accessible toilet on the ground floor.",
+          },
+        ],
+      },
       access_contact: "Phone the box office before your visit",
     },
     venueName: "Example Cinema",
