@@ -809,7 +809,7 @@ export const FILM_CLUBS: FilmClub[] = [
     id: "morland-estate-film-club",
     name: "Morland Estate Film Club",
     kind: "community",
-    url: "https://www.eventbrite.co.uk/o/120899159236",
+    url: "https://www.instagram.com/morlandestatefilmclub/",
     aliases: [],
     matchers: [
       // Its screenings come from Eventbrite, put on by Blue Sera Films at
