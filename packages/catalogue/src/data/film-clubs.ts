@@ -805,4 +805,17 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "GoodFilmHunting" },
     ],
   },
+  {
+    id: "morland-estate-film-club",
+    name: "Morland Estate Film Club",
+    kind: "community",
+    url: "https://www.eventbrite.co.uk/o/120899159236",
+    aliases: [],
+    matchers: [
+      // Its screenings come from Eventbrite, put on by Blue Sera Films at
+      // Morland Community Hall and titled "Morland Estate Film Club <film>".
+      { [FilterId.ShowingTitleSearch]: "Morland Estate Film Club" },
+      { [FilterId.PerformanceNotesSearch]: "Morland Estate Film Club" },
+    ],
+  },
 ];

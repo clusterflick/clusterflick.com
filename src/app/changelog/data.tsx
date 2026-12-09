@@ -71,6 +71,24 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-09",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added the{" "}
+            <Link href="/film-clubs/morland-estate-film-club">
+              Morland Estate Film Club
+            </Link>
+            , screening films for its neighbours in the community hall on
+            Hackney&rsquo;s Morland Estate.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-11-30",
     changes: [
       {
