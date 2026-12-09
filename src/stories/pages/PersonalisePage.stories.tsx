@@ -1079,7 +1079,14 @@ export const SignedInSearching: Story = {
       await canvas.findByRole("textbox", { name: "Film title" }),
       "love{enter}",
     );
-    await canvas.findByRole("heading", { name: "Punch-Drunk Love" });
+    // Nothing is drawn until the listings have loaded (only "Checking what's
+    // showing…"), and loading them can take longer than findBy's default
+    // second, as it can for an import.
+    await canvas.findByRole(
+      "heading",
+      { name: "Punch-Drunk Love" },
+      { timeout: 10000 },
+    );
   },
 };
 
