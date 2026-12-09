@@ -4,26 +4,37 @@ function FilmClubBlurb() {
   return (
     <section>
       <p>
-        The Morland Estate Film Club screens films for the estate and its
-        neighbours at{" "}
+        The Morland Estate Film Club is a monthly community cinema in the hall
+        on the Morland Estate off Gayhurst Road in{" "}
+        <Link href="/london-cinemas/hackney/">Hackney</Link>. Its curator,
+        filmmaker Sheridan Seraphin, set it up because of the lack of
+        opportunities for working-class filmmakers like himself: a space
+        &ldquo;outside financial barriers&rdquo; where people can &ldquo;come
+        together, share, discover and discuss&rdquo;, and where Hackney
+        residents can find events like it on their doorstep.
+      </p>
+      <p>
+        The programme favours films made in north and east London or by
+        filmmakers based there, found at festivals and on Instagram, with an eye
+        for &ldquo;humanism and truth&rdquo;. Guests are a regular part of the
+        night: Jamie Thraves came to talk about <i>The Low Down</i>, shot in
+        Hackney Downs and Dalston, and the club gave photographer and director
+        Maria Mochnacz the first retrospective of her work. Its first screening
+        expected about 20 people and drew around 65.
+      </p>
+      <p>
+        Screenings are at{" "}
         <Link href="/venues/morland-community-hall">
           Morland Community Hall
         </Link>
-        , a council-run hall off Gayhurst Road in{" "}
-        <Link href="/london-cinemas/hackney/">Hackney</Link>, a short walk from
-        London Fields. Screenings are put on with Blue Sera Films and can come
-        with guests: the club marked its first anniversary with <i>Scala!!!</i>{" "}
-        and a Q&amp;A with its makers, Jane Giles and Ali Catterall.
-      </p>
-      <p>
-        It&rsquo;s a homely affair. Snacks are provided, but you&rsquo;re asked
-        to bring a bit of food to share, along with your own wine or beer.
+        . Snacks are provided, but you&rsquo;re asked to bring a bit of food to
+        share, along with your own wine or beer.
       </p>
     </section>
   );
 }
 
 export const seoDescription =
-  "a film club on Hackney's Morland Estate, screening films with guests in its community hall";
+  "a monthly community cinema on Hackney's Morland Estate, showing films by north and east London filmmakers with guests";
 
 export default FilmClubBlurb;
