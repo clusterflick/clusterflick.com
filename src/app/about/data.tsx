@@ -130,9 +130,9 @@ export const partnerSites: PartnerSite[] = [
     logo: "/images/partners/whatsplaying.png",
   },
   {
-    name: "Cinesum",
+    name: "CineSum",
     description:
-      "A directory of cinemas with distances to each, plus London screening times.",
+      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
     url: "https://cinesum.com",
     logo: "/images/partners/cinesum.jpg",
   },
