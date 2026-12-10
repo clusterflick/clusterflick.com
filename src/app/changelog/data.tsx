@@ -83,6 +83,17 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added the{" "}
+            <Link href="/film-clubs/goat-film-club">G.O.A.T Film Club</Link>,
+            whose Black Is Boundless nights screen at the Electric Cinema
+            Portobello.
+          </>
+        ),
+      },
     ],
   },
   {

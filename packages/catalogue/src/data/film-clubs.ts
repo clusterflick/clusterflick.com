@@ -831,4 +831,19 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "SplicD Cinema" },
     ],
   },
+  {
+    id: "goat-film-club",
+    name: "G.O.A.T Film Club",
+    kind: "world",
+    url: "https://www.goatfilmclub.com/",
+    aliases: [],
+    matchers: [
+      // The Electric Cinema Portobello titles its nights "G.O.A.T Film Club
+      // presents …", with the dots; the undotted spelling is matched too.
+      { [FilterId.ShowingTitleSearch]: "G.O.A.T Film Club" },
+      { [FilterId.PerformanceNotesSearch]: "G.O.A.T Film Club" },
+      { [FilterId.ShowingTitleSearch]: "GOAT Film Club" },
+      { [FilterId.PerformanceNotesSearch]: "GOAT Film Club" },
+    ],
+  },
 ];
