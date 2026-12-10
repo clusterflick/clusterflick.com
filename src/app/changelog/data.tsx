@@ -71,6 +71,21 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-10",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added <Link href="/film-clubs/splicd-cinema">SplicD Cinema</Link>, a
+            programming collective born out of the Barbican&rsquo;s Young Film
+            Programmers, screening documentaries, archival gems and new voices.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-09",
     changes: [
       {

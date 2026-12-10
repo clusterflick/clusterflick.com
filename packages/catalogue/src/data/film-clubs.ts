@@ -818,4 +818,17 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "Morland Estate Film Club" },
     ],
   },
+  {
+    id: "splicd-cinema",
+    name: "SplicD Cinema",
+    kind: "rare",
+    url: "https://www.splicdcine.com/",
+    aliases: [],
+    matchers: [
+      // Its screenings come from OutSavvy at The Haggerston, titled after the
+      // film and noted "Presented by SplicD Cinema".
+      { [FilterId.ShowingTitleSearch]: "SplicD Cinema" },
+      { [FilterId.PerformanceNotesSearch]: "SplicD Cinema" },
+    ],
+  },
 ];
