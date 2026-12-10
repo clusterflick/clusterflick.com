@@ -129,6 +129,12 @@ export const partnerSites: PartnerSite[] = [
     url: "https://aduncan2.github.io/whats-playing/",
     logo: "/images/partners/whatsplaying.png",
   },
+  {
+    name: "Cinesum",
+    description:
+      "A directory of cinemas with distances to each, plus London screening times.",
+    url: "https://cinesum.com",
+  },
 ];
 
 interface Feature {
