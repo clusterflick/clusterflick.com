@@ -129,6 +129,20 @@ export const partnerSites: PartnerSite[] = [
     url: "https://aduncan2.github.io/whats-playing/",
     logo: "/images/partners/whatsplaying.png",
   },
+  {
+    name: "CineSum",
+    description:
+      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
+    url: "https://cinesum.com",
+    logo: "/images/partners/cinesum.jpg",
+  },
+  {
+    name: "NepalUK",
+    description:
+      "Independent news and community tools for the Nepalese community in the UK, including cinema showtimes and a history of past screenings.",
+    url: "https://nepaluk.com/entertainment",
+    logo: "/images/partners/nepaluk.jpg",
+  },
 ];
 
 interface Feature {
