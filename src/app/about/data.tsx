@@ -134,12 +134,14 @@ export const partnerSites: PartnerSite[] = [
     description:
       "A directory of cinemas with distances to each, plus London screening times.",
     url: "https://cinesum.com",
+    logo: "/images/partners/cinesum.jpg",
   },
   {
-    name: "Nepal UK",
+    name: "NepalUK",
     description:
       "A hub for the Nepali community in the UK, with cinema showtimes and a history of past screenings.",
     url: "https://nepaluk.com/entertainment",
+    logo: "/images/partners/nepaluk.jpg",
   },
 ];
 
