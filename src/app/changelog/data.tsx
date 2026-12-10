@@ -83,6 +83,18 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added the{" "}
+            <Link href="/film-clubs/goat-film-club">G.O.A.T Film Club</Link>, a
+            London community amplifying underrepresented voices in screen
+            culture, whose BLACK IS: BOUNDLESS season closes at the Electric
+            Cinema Portobello.
+          </>
+        ),
+      },
     ],
   },
   {
