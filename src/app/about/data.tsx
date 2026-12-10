@@ -139,7 +139,7 @@ export const partnerSites: PartnerSite[] = [
   {
     name: "NepalUK",
     description:
-      "A hub for the Nepali community in the UK, with cinema showtimes and a history of past screenings.",
+      "Independent news and community tools for the Nepalese community in the UK, including cinema showtimes and a history of past screenings.",
     url: "https://nepaluk.com/entertainment",
     logo: "/images/partners/nepaluk.jpg",
   },
