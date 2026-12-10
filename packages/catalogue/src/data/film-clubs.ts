@@ -834,7 +834,7 @@ export const FILM_CLUBS: FilmClub[] = [
   {
     id: "goat-film-club",
     name: "G.O.A.T Film Club",
-    kind: "world",
+    kind: "community",
     url: "https://www.goatfilmclub.com/",
     aliases: [],
     matchers: [
