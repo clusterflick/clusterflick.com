@@ -12,10 +12,16 @@
  * degrades to however many releases exist (there were three on day one), and to
  * an empty page if the repo has none at all, so the site still builds.
  *
- * The same releases carry venue-registry.json, which is not a window: it is a
- * running record, and only the newest copy of it is of any use. It lands as
- * diffed-data/venue-registry.json for process-combined-data to merge onto the
- * venues, in the same way matched-data supplies the ratings.
+ * The same releases carry the registries, which are not a window: each is a
+ * running record, and only the newest copy of it is of any use. They land in
+ * diffed-data/ under their own names:
+ *
+ * - venue-registry.json, for process-combined-data to merge onto the venues, in
+ *   the same way matched-data supplies the ratings
+ * - showing-registry.json, every showing listed in the last year, which the
+ *   film club and festival pages run their matchers over to say when they last
+ *   screened (see src/utils/get-programme-last-performance.ts). Read only at
+ *   build time, so it never reaches the client payload
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -96,21 +102,29 @@ async function main() {
 
   console.log(`Downloaded ${downloaded} diffed-data release(s) to ${OUT_DIR}`);
 
-  await downloadVenueRegistry(releases);
+  await downloadRegistry(
+    releases,
+    "venue-registry.json",
+    "venues will have no last-screening date",
+  );
+  await downloadRegistry(
+    releases,
+    "showing-registry.json",
+    "film clubs and festivals will have no last-screening date",
+  );
 }
 
 /**
- * Take the venue registry from the newest release that carries one.
+ * Take a registry from the newest release that carries one.
  *
  * Not simply the newest release: releases published before the registry existed
  * have no such asset, and neither would one published by hand. Absence is not
- * fatal - venues then render without a last-screening date, as they did before.
+ * fatal - the pages then render without a last-screening date, as they did
+ * before.
  */
-async function downloadVenueRegistry(releases) {
+async function downloadRegistry(releases, name, withoutIt) {
   for (const release of releases) {
-    const asset = (release.assets || []).find(
-      ({ name }) => name === "venue-registry.json",
-    );
+    const asset = (release.assets || []).find((asset) => asset.name === name);
     if (!asset) continue;
 
     const response = await fetch(asset.browser_download_url, {
@@ -118,21 +132,19 @@ async function downloadVenueRegistry(releases) {
     });
     if (!response.ok) {
       throw new Error(
-        `Failed downloading venue-registry.json from ${release.tag_name}: ${response.status} ${response.statusText}`,
+        `Failed downloading ${name} from ${release.tag_name}: ${response.status} ${response.statusText}`,
       );
     }
 
     const body = await response.text();
     JSON.parse(body);
 
-    fs.writeFileSync(path.join(OUT_DIR, "venue-registry.json"), body);
-    console.log(`Downloaded venue-registry.json from ${release.tag_name}`);
+    fs.writeFileSync(path.join(OUT_DIR, name), body);
+    console.log(`Downloaded ${name} from ${release.tag_name}`);
     return;
   }
 
-  console.warn(
-    "No release carries a venue-registry.json; venues will have no last-screening date.",
-  );
+  console.warn(`No release carries a ${name}; ${withoutIt}.`);
 }
 
 main().catch((error) => {

@@ -7,6 +7,7 @@ import { getFilmClubImagePath } from "@/utils/get-film-club-image";
 import { getFilmClubMovies } from "@/utils/get-film-club-movies";
 import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getVenueImagePath } from "@/utils/get-venue-image";
+import { getProgrammeLastPerformance } from "@/utils/get-programme-last-performance";
 import {
   FILM_CLUBS,
   type FilmClub,
@@ -225,6 +226,13 @@ export default async function FilmClubDetailPage({
     }))
     .filter((s) => s.filmCount > 0);
 
+  // Only shown when nothing is on: the listings forget a club's screenings
+  // once they have passed, so this also searches the showing registry.
+  const lastPerformance =
+    movieCount === 0
+      ? getProgrammeLastPerformance(club.matchers, data.movies)
+      : undefined;
+
   const GRID_MOVIE_LIMIT = 72;
   const gridMovies = clubMovieList.slice(0, GRID_MOVIE_LIMIT);
   const gridMoviesTruncated = clubMovieList.length > GRID_MOVIE_LIMIT;
@@ -293,6 +301,7 @@ export default async function FilmClubDetailPage({
         imagePath={imagePath}
         movieCount={movieCount}
         performanceCount={performanceCount}
+        lastPerformance={lastPerformance}
         backUrl="/film-clubs"
         backText="All film clubs"
         gridMovies={gridMovies}

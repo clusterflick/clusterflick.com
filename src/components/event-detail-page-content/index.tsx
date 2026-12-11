@@ -47,6 +47,12 @@ export interface EventDetailPageContentProps {
    * Wed 18 Nov"). Given by the hub pages, whose count is the point of the page.
    */
   updatedAt?: string;
+  /**
+   * When the programme last screened, for the hero to show when it has nothing
+   * on. See `DetailPageHeroProps.lastPerformance`, and
+   * `getProgrammeLastPerformance` for where the clubs' and festivals' comes from.
+   */
+  lastPerformance?: number;
   backUrl: string;
   backText: string;
   gridMovies: FilmPosterGridMovie[];
@@ -144,6 +150,7 @@ export default function EventDetailPageContent({
   movieCount,
   performanceCount,
   updatedAt,
+  lastPerformance,
   backUrl,
   backText,
   gridMovies,
@@ -267,6 +274,7 @@ export default function EventDetailPageContent({
             url={url}
             movieCount={movieCount}
             performanceCount={performanceCount}
+            lastPerformance={lastPerformance}
             updatedAt={updatedAt}
             backgroundImage={heroBackgroundImage}
             backgroundImageAlt={heroBackgroundImageAlt}

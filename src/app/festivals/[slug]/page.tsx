@@ -10,6 +10,7 @@ import {
 } from "@/utils/get-festival-movies";
 import { getVenueUrl } from "@clusterflick/catalogue/utils/get-venue-url";
 import { getVenueImagePath } from "@/utils/get-venue-image";
+import { getProgrammeLastPerformance } from "@/utils/get-programme-last-performance";
 import {
   FESTIVALS,
   type Festival,
@@ -194,6 +195,13 @@ export default async function FestivalDetailPage({
     })
     .sort((a, b) => b.filmCount - a.filmCount || a.name.localeCompare(b.name));
 
+  // Only shown when nothing is on: the listings forget a festival's screenings
+  // once they have passed, so this also searches the showing registry.
+  const lastPerformance =
+    movieCount === 0
+      ? getProgrammeLastPerformance(festival.matchers, data.movies)
+      : undefined;
+
   const GRID_MOVIE_LIMIT = 72;
   const gridMovies = festivalMovieList.slice(0, GRID_MOVIE_LIMIT);
   const gridMoviesTruncated = festivalMovieList.length > GRID_MOVIE_LIMIT;
@@ -280,6 +288,7 @@ export default async function FestivalDetailPage({
         imagePath={imagePath}
         movieCount={movieCount}
         performanceCount={performanceCount}
+        lastPerformance={lastPerformance}
         backUrl="/festivals"
         backText="All festivals"
         gridMovies={gridMovies}
