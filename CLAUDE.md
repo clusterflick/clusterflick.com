@@ -319,6 +319,18 @@ Each club also has a blurb component at `src/components/film-clubs/<id>.tsx`
 (default export + named `seoDescription` string), and an optional logo at
 `public/images/film-clubs/<id>.*`.
 
+**When nothing is on**, a club's or festival's page says when it last screened,
+as a venue's does ("Last screening was 21 Jun"). The listings forget a screening
+once it has passed, so `getProgrammeLastPerformance`
+(`@/utils/get-programme-last-performance`) also runs the matchers over
+`showing-registry.json`: every showing of the last year as
+`clusterflick/scripts` recorded it, downloaded into `diffed-data/` by
+`fetch-diffed-data` and read only at build time. Each registered showing becomes
+a movie holding just that showing, so the matchers run unchanged and a club
+added here finds its past screenings straight away. The registry keeps the
+latest time under each performance note, so a matcher with a date range is
+approximate there. Without the file the pages simply say nothing about it.
+
 Each club also has a `kind` (`FilmClubKind`), which files it under a heading on
 `/film-clubs`. Pick the one a reader browsing for the club would look under
 first; a club that fits two goes where its programme mostly sits (Queer Horror
