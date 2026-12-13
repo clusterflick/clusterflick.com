@@ -8,16 +8,15 @@ function VenueBlurb() {
         <Link href="/london-cinemas/westminster/">Westminster</Link>, which it
         describes as &quot;an iconic Brutalist building that has been
         transformed into a cultural centre&quot;. Inside is a network of
-        production and exhibition spaces, home to more than 45 companies across
+        production and exhibition spaces shared by creative companies across
         fashion, art, technology, design, music and food, alongside restaurants
         and a programme of exhibitions and performances.
       </p>
       <p>
-        Its event spaces are hired for everything from conferences and fashion
-        shows to live performances, and the building also has The Underground
-        Cinema, a space adapted for its own film seasons and artist commissions.
-        Outside festivals and events that take over its spaces bring screenings
-        in too.
+        Film has a room of its own in The Underground Cinema, a space adapted
+        for the building&apos;s own film seasons and artist commissions. The
+        event spaces are hired out too, for everything from conferences and
+        fashion shows to live performances.
       </p>
     </section>
   );
@@ -25,6 +24,6 @@ function VenueBlurb() {
 
 export const seoDescription =
   "creative and exhibition centre in a Brutalist Strand building";
-export const seoHighlights = "festival screenings in large event spaces";
+export const seoHighlights = "film seasons in The Underground Cinema";
 
 export default VenueBlurb;

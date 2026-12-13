@@ -8,21 +8,18 @@ function VenueBlurb() {
         London&apos;s colleges, on John Islip Street in Millbank,{" "}
         <Link href="/london-cinemas/westminster/">Westminster</Link>, with Tate
         Britain next door. It &quot;brings together art, design and curatorial
-        practice&quot;, and its campus, set around a former parade ground, began
-        life as the Royal Army Medical College.
+        practice&quot;, and its campus is set around a former parade ground.
       </p>
       <p>
         Most of the site is given over to students&apos; studios, workshops,
-        exhibition spaces and libraries, and talks are given in its lecture
-        theatre. Screenings here are events put on by groups making use of the
-        college&apos;s spaces, rather than a cinema programme the college runs
-        itself.
+        exhibition spaces and libraries. Screenings here are one-off events held
+        in the college&apos;s spaces rather than a cinema programme of its own.
       </p>
     </section>
   );
 }
 
 export const seoDescription = "UAL art and design college beside Tate Britain";
-export const seoHighlights = "screenings put on by groups using its spaces";
+export const seoHighlights = "one-off screenings at an art college";
 
 export default VenueBlurb;
