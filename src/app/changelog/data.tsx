@@ -71,6 +71,71 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-13",
+    changes: [
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "Somerset House",
+                  url: "https://www.somersethouse.org.uk",
+                },
+                {
+                  name: "Highgate Literary & Scientific Institution",
+                  url: "https://hlsi.org.uk",
+                },
+                {
+                  name: "Italian Cultural Institute",
+                  url: "https://iiclondra.esteri.it",
+                },
+                {
+                  name: "Lakeside Centre",
+                  url: "https://bowarts.org",
+                },
+                {
+                  name: "St John's Leytonstone",
+                  url: "https://www.stjohnsleytonstone.church",
+                },
+                {
+                  name: "180 Studios",
+                  url: "https://www.180studios.com",
+                },
+                {
+                  name: "The Calder Bookshop & Theatre",
+                  url: "https://calderbookshop.com",
+                },
+                {
+                  name: "Chelsea College of Arts",
+                  url: "https://www.arts.ac.uk",
+                },
+                {
+                  name: "Raleigh Chapel",
+                  url: "https://www.raleighchapel.org",
+                },
+                {
+                  name: "Bethnal Green Working Men's Club",
+                  url: "https://workersplaytime.net",
+                },
+                {
+                  name: "Margery Street Community Hall",
+                  url: "https://www.margerystreetcommunityhall.com",
+                },
+              ]}
+            />
+            : eleven places screening films we weren&apos;t yet listing, from
+            the Strand&apos;s arts centre and Highgate&apos;s film society to a
+            parish church&apos;s community cinema in Leytonstone and Bow
+            Arts&apos; centre on Thamesmead&apos;s Southmere lake.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-10",
     changes: [
       {
