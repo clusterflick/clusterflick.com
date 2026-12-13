@@ -893,7 +893,17 @@ function sleep(ms) {
 
     const sourcePath = path.join(OUTPUT_DIR, sourceName);
 
-    if (sourceName === destName || findVenueImage(id)) {
+    if (sourceName === destName) {
+      linkedCount++;
+      continue;
+    }
+
+    // A venue sharing its group's or domain's download can carry an image of
+    // its own instead, placed by hand. It gets the same conversion and resizing
+    // as the shared one.
+    const ownImage = findVenueImage(id);
+    if (ownImage) {
+      await postProcessImage(id, path.extname(ownImage));
       linkedCount++;
       continue;
     }
