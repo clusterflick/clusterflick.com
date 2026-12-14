@@ -74,6 +74,37 @@ export const CHANGELOG: ChangelogDay[] = [
     date: "2026-12-14",
     changes: [
       {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "Highgate Library",
+                  url: "https://www.camden.gov.uk/highgate-library",
+                },
+                {
+                  name: "Mare Street Market King's Cross",
+                  url: "https://www.marestreetmarket.com",
+                },
+                {
+                  name: "Korean Education Foundation",
+                  url: "https://www.thekef.org.uk",
+                },
+                {
+                  name: "HopScotch Taprooms",
+                  url: "http://hopscotchtap.com",
+                },
+              ]}
+            />
+            : four places where film clubs have screened lately, from Tufnell
+            Park Film Club&apos;s autumn run at Highgate Library to Korean Film
+            Club nights in King&apos;s Cross and Raynes Park.
+          </>
+        ),
+      },
+      {
         tag: "New film club",
         body: () => (
           <>
