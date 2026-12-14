@@ -11,10 +11,10 @@ function VenueBlurb() {
         of events in the building.
       </p>
       <p>
-        The library opens its space to residents with ideas of their own:
+        The library opens its space to local people with ideas of their own:
         &quot;We would like to hear from you if you have an idea for an activity
-        or event that you could help organise.&quot; Its screenings come from
-        local film groups who have taken it up, bringing films into the library.
+        or event that you could help organise.&quot; Film screenings here are
+        organised by local groups rather than by the library itself.
       </p>
     </section>
   );

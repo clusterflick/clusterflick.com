@@ -8,15 +8,13 @@ function VenueBlurb() {
         King&apos;s Cross, <Link href="/london-cinemas/camden/">Camden</Link>,
         the second site of the market that began on Mare Street in Hackney. It
         bills itself as &quot;your destination for independent dining and
-        retail&quot;: a bar and kitchen with an open kitchen and outdoor
-        terrace, a deli, and independent shops from a bookstore and record shop
-        to an art print gallery, alongside a karaoke room and a podcast studio.
+        retail&quot;, with a bar and kitchen opening onto an outdoor terrace, a
+        deli and independent shops under one roof.
       </p>
       <p>
-        Above the market floor is a mezzanine with its own bar, and a private
-        lounge with a bar, DJ booth and screen for up to 60 guests. Film
-        screenings are put on by groups and organisers who book the space, among
-        a calendar of life drawing, workshops and book launches.
+        A mezzanine with its own bar looks over the market floor, and there are
+        private rooms for hire. Film screenings are one of the events held
+        across the market, organised by outside groups.
       </p>
     </section>
   );
@@ -24,6 +22,6 @@ function VenueBlurb() {
 
 export const seoDescription =
   "King's Cross food hall, bars and independent shops";
-export const seoHighlights = "screenings by groups hiring the market's spaces";
+export const seoHighlights = "screenings among events at a King's Cross market";
 
 export default VenueBlurb;
