@@ -71,6 +71,21 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-14",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/beloved-film-club">Beloved Film Club</Link>,
+            a free monthly film night at Moylett&apos;s, a pub in Lower Clapton.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-13",
     changes: [
       {

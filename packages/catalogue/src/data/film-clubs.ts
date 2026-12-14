@@ -846,4 +846,15 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "GOAT Film Club" },
     ],
   },
+  {
+    id: "beloved-film-club",
+    name: "Beloved Film Club",
+    kind: "community",
+    url: "https://www.belovedfilms.co.uk/film-club/",
+    aliases: [],
+    matchers: [
+      { [FilterId.ShowingTitleSearch]: "Beloved Film Club" },
+      { [FilterId.PerformanceNotesSearch]: "Beloved Film Club" },
+    ],
+  },
 ];
