@@ -482,3 +482,39 @@ describe("London Short Film Festival matchers", () => {
     );
   });
 });
+
+describe("Irish Film Festival London matchers", () => {
+  const claimedBy = (title: string, notes = ""): string[] =>
+    FESTIVALS.filter(({ matchers }) =>
+      matchers.some((matcher) => {
+        const titleQuery = matcher[FilterId.ShowingTitleSearch];
+        if (typeof titleQuery === "string") {
+          return matchesSearchQuery(title, normalizeForSearch(titleQuery));
+        }
+        const notesQuery = matcher[FilterId.PerformanceNotesSearch];
+        if (typeof notesQuery === "string") {
+          return matchesSearchQuery(notes, normalizeForSearch(notesQuery));
+        }
+        return false;
+      }),
+    ).map(({ id }) => id);
+
+  it.each([
+    "Irish Film Festival London 2027: Family Shorts",
+    "Irish Film Festival London 2027: St. Brigid’s Shorts",
+  ])("claims %s and nothing else claims it", (title) => {
+    expect(claimedBy(title)).toEqual(["irish-film-festival-london"]);
+  });
+
+  it("claims a screening by its note", () => {
+    expect(
+      claimedBy("Skintown", "Part of Irish Film Festival London 2027"),
+    ).toEqual(["irish-film-festival-london"]);
+  });
+
+  it("does not claim an Irish film outside the festival", () => {
+    expect(claimedBy("Trojan Eddie Film Screening and Q&A")).not.toContain(
+      "irish-film-festival-london",
+    );
+  });
+});

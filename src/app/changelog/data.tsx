@@ -71,6 +71,24 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-15",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added the{" "}
+            <Festival
+              name="Irish Film Festival London"
+              url="https://iftuk.com/"
+            />
+            , five days of Irish film across London, 27–31 January.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-14",
     changes: [
       {

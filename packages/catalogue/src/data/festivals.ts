@@ -1239,4 +1239,22 @@ export const FESTIVALS: Festival[] = [
       },
     ],
   },
+  {
+    id: "irish-film-festival-london",
+    name: "Irish Film Festival London",
+    url: "https://iftuk.com/",
+    aliases: ["iftuk", "irish film london"],
+    matchers: [
+      {
+        // The Garden's "Irish Film Festival London 2027: Family Shorts" and
+        // the rest, 27–31 January 2027.
+        [FilterId.ShowingTitleSearch]: "Irish Film Festival London",
+      },
+      {
+        // The Garden's "Part of Irish Film Festival London 2027" notes, which
+        // will also find a screening listed under the film's own title.
+        [FilterId.PerformanceNotesSearch]: "Irish Film Festival London",
+      },
+    ],
+  },
 ];
