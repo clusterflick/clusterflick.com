@@ -1255,6 +1255,14 @@ export const FESTIVALS: Festival[] = [
         // will also find a screening listed under the film's own title.
         [FilterId.PerformanceNotesSearch]: "Irish Film Festival London",
       },
+      {
+        // The Kiln's "IFFL: Into the West", "IFFL: Act 3 + Q&A" and the rest,
+        // 28–31 January 2027, which iftuk.com links to. Search drops spaces
+        // and matches substrings, so a bare "IFFL" would also claim titles
+        // running "Cliff L…" together; it is scoped to the Kiln.
+        [FilterId.ShowingTitleSearch]: "IFFL",
+        [FilterId.Venues]: ["kilntheatre.com"],
+      },
     ],
   },
 ];
