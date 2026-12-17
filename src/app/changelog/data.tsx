@@ -81,6 +81,29 @@ export const CHANGELOG: ChangelogDay[] = [
             <VenueList
               items={[
                 {
+                  name: "The Old Timber Store",
+                  url: "https://www.wilderlightcinema.com/",
+                },
+                {
+                  name: "Studio 004",
+                  url: "https://www.eventbrite.co.uk/o/yearnersnotfriends-64667051703",
+                },
+              ]}
+            />
+            : Wilderlight Cinema&apos;s candlelit one-night screenings in a
+            Bermondsey railway arch, and the Thursday film club at a Deptford
+            studio.
+          </>
+        ),
+      },
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
                   name: "Boxpark Croydon",
                   url: "https://boxpark.co.uk/croydon/",
                 },
