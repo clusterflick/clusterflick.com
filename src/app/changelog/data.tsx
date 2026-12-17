@@ -85,14 +85,14 @@ export const CHANGELOG: ChangelogDay[] = [
                   url: "https://www.theoldtimberstore.co.uk",
                 },
                 {
-                  name: "Studio 004",
-                  url: "https://www.eventbrite.co.uk/o/yearnersnotfriends-64667051703",
+                  name: "Time & Space",
+                  url: "https://www.timeand-space.co",
                 },
               ]}
             />
             : Wilderlight Cinema&apos;s candlelit one-night screenings in a
             Bermondsey railway arch, and the Thursday film club at a Deptford
-            studio.
+            design showroom.
           </>
         ),
       },
