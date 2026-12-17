@@ -96,6 +96,32 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "The Old Timber Store",
+                  url: "https://www.theoldtimberstore.co.uk",
+                },
+                {
+                  name: "Time & Space",
+                  url: "https://www.timeand-space.co",
+                },
+              ]}
+            />
+            :{" "}
+            <Link href="/film-clubs/wilderlight-cinema">
+              Wilderlight Cinema
+            </Link>
+            &apos;s candlelit single-film evenings in a Bermondsey railway arch,
+            and the film club at a Deptford design showroom.
+          </>
+        ),
+      },
     ],
   },
   {

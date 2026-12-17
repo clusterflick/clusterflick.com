@@ -857,4 +857,15 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "Beloved Film Club" },
     ],
   },
+  {
+    id: "wilderlight-cinema",
+    name: "Wilderlight Cinema",
+    kind: "experience",
+    url: "https://www.wilderlightcinema.com",
+    aliases: [],
+    matchers: [
+      { [FilterId.ShowingTitleSearch]: "Wilderlight" },
+      { [FilterId.PerformanceNotesSearch]: "Wilderlight" },
+    ],
+  },
 ];
