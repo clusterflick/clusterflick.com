@@ -484,9 +484,15 @@ describe("London Short Film Festival matchers", () => {
 });
 
 describe("Irish Film Festival London matchers", () => {
-  const claimedBy = (title: string, notes = ""): string[] =>
+  const claimedBy = (
+    title: string,
+    notes = "",
+    venueId = "thegardencinema.co.uk",
+  ): string[] =>
     FESTIVALS.filter(({ matchers }) =>
       matchers.some((matcher) => {
+        const venues = matcher[FilterId.Venues];
+        if (venues && !venues.includes(venueId)) return false;
         const titleQuery = matcher[FilterId.ShowingTitleSearch];
         if (typeof titleQuery === "string") {
           return matchesSearchQuery(title, normalizeForSearch(titleQuery));
@@ -510,6 +516,38 @@ describe("Irish Film Festival London matchers", () => {
     expect(
       claimedBy("Skintown", "Part of Irish Film Festival London 2027"),
     ).toEqual(["irish-film-festival-london"]);
+  });
+
+  it.each([
+    "IFFL: Into the West",
+    "IFFL: Act 3 + Q&A",
+    "IFFL: Here We Remain + Q&A",
+    "IFFL: You'll Never Believe Who's Dead",
+  ])("claims the Kiln's %s and nothing else claims it", (title) => {
+    expect(claimedBy(title, "", "kilntheatre.com")).toEqual([
+      "irish-film-festival-london",
+    ]);
+  });
+
+  it.each([
+    "Irish Film Festival 2027: New Irish Shorts - Programme 1",
+    "Irish Film Festival 2027: New Irish Shorts - Programme 2",
+  ])("claims the ICA's %s and nothing else claims it", (title) => {
+    expect(claimedBy(title, "", "ica.art")).toEqual([
+      "irish-film-festival-london",
+    ]);
+  });
+
+  it("does not claim a title without London away from the ICA", () => {
+    expect(
+      claimedBy("Irish Film Festival 2027: New Irish Shorts"),
+    ).not.toContain("irish-film-festival-london");
+  });
+
+  it("does not claim a title running Cliff L together elsewhere", () => {
+    expect(claimedBy("Cliff Lee: A Life in Song")).not.toContain(
+      "irish-film-festival-london",
+    );
   });
 
   it("does not claim an Irish film outside the festival", () => {
