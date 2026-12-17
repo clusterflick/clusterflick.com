@@ -82,7 +82,7 @@ export const CHANGELOG: ChangelogDay[] = [
               items={[
                 {
                   name: "The Old Timber Store",
-                  url: "https://www.wilderlightcinema.com/",
+                  url: "https://www.theoldtimberstore.co.uk",
                 },
                 {
                   name: "Studio 004",

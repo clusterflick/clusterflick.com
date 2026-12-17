@@ -4,11 +4,11 @@ function VenueBlurb() {
   return (
     <section>
       <p>
-        The Old Timber Store is an events space in a railway arch on Maltby
-        Street in Bermondsey, in{" "}
-        <Link href="/london-cinemas/southwark/">Southwark</Link>, with brick
-        walls and timber beams, and is hired out for weddings and private
-        events.
+        The Old Timber Store is a restored 19th-century railway arch on the
+        Ropewalk in Bermondsey, in{" "}
+        <Link href="/london-cinemas/southwark/">Southwark</Link>, a few steps
+        from Maltby Street Market. With original brickwork and warm timber, it
+        is hired out for small weddings and gatherings.
       </p>
       <p>
         Film arrives through Wilderlight Cinema, &quot;an independent immersive
@@ -21,7 +21,8 @@ function VenueBlurb() {
   );
 }
 
-export const seoDescription = "Bermondsey railway arch events space";
+export const seoDescription =
+  "Bermondsey railway arch wedding and events venue";
 export const seoHighlights =
   "candlelit one-night screenings with live music and a film-matched menu";
 
