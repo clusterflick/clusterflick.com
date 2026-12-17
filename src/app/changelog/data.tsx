@@ -71,6 +71,34 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-17",
+    changes: [
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "Boxpark Croydon",
+                  url: "https://boxpark.co.uk/croydon/",
+                },
+                {
+                  name: "Westbourne Grove Church",
+                  url: "https://www.westbournegrovechurch.org",
+                },
+              ]}
+            />
+            : the Family Film Club at Croydon&apos;s street food hall, and
+            Westbourne Grove Film Club&apos;s free fortnightly Saturday nights
+            at a Notting Hill church.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-15",
     changes: [
       {
