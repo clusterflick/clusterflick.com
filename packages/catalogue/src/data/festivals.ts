@@ -1263,6 +1263,14 @@ export const FESTIVALS: Festival[] = [
         [FilterId.ShowingTitleSearch]: "IFFL",
         [FilterId.Venues]: ["kilntheatre.com"],
       },
+      {
+        // The ICA's "Irish Film Festival 2027: New Irish Shorts - Programme 1"
+        // and "… Programme 2", which iftuk.com links to. The ICA leaves out
+        // "London", so the full name above misses them. Scoped to the ICA so
+        // the shorter name can't claim another Irish festival's listings.
+        [FilterId.ShowingTitleSearch]: "Irish Film Festival",
+        [FilterId.Venues]: ["ica.art"],
+      },
     ],
   },
 ];

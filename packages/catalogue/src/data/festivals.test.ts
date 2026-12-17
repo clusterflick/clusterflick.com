@@ -529,6 +529,21 @@ describe("Irish Film Festival London matchers", () => {
     ]);
   });
 
+  it.each([
+    "Irish Film Festival 2027: New Irish Shorts - Programme 1",
+    "Irish Film Festival 2027: New Irish Shorts - Programme 2",
+  ])("claims the ICA's %s and nothing else claims it", (title) => {
+    expect(claimedBy(title, "", "ica.art")).toEqual([
+      "irish-film-festival-london",
+    ]);
+  });
+
+  it("does not claim a title without London away from the ICA", () => {
+    expect(
+      claimedBy("Irish Film Festival 2027: New Irish Shorts"),
+    ).not.toContain("irish-film-festival-london");
+  });
+
   it("does not claim a title running Cliff L together elsewhere", () => {
     expect(claimedBy("Cliff Lee: A Life in Song")).not.toContain(
       "irish-film-festival-london",
