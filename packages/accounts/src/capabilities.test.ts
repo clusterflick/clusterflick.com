@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CAPABILITY_IDS,
   CapabilityId,
+  DEFAULT_CAPABILITY_IDS,
   hasCapability,
   isGranted,
   RememberedCapability,
@@ -27,6 +28,7 @@ afterEach(() => {
 });
 
 const GRANT = { mapValue: { fields: { grantedAt: { integerValue: "1" } } } };
+const REVOKE = { mapValue: { fields: { revokedAt: { integerValue: "2" } } } };
 
 describe("capability ids", () => {
   it("lists every one", () => {
@@ -41,11 +43,39 @@ describe("capability ids", () => {
   });
 });
 
+describe("DEFAULT_CAPABILITY_IDS", () => {
+  it("is the public profile alone", () => {
+    expect(DEFAULT_CAPABILITY_IDS).toEqual(["publicProfile"]);
+  });
+});
+
 describe("isGranted", () => {
-  it("is the key being there, whatever it holds", () => {
-    expect(isGranted({ publicProfile: null }, "publicProfile")).toBe(true);
-    expect(isGranted({ emailAlerts: {} }, "publicProfile")).toBe(false);
-    expect(isGranted(null, "publicProfile")).toBe(false);
+  it("is an entry being there, unless it was revoked", () => {
+    expect(isGranted({ emailAlerts: { grantedAt: 1 } }, "emailAlerts")).toBe(
+      true,
+    );
+    expect(isGranted({ emailAlerts: null }, "emailAlerts")).toBe(true);
+    expect(isGranted({ emailAlerts: { revokedAt: 1 } }, "emailAlerts")).toBe(
+      false,
+    );
+    expect(isGranted({ publicProfile: {} }, "emailAlerts")).toBe(false);
+    expect(isGranted(null, "emailAlerts")).toBe(false);
+  });
+
+  it("grants a default without an entry, and not once revoked", () => {
+    expect(isGranted(null, "publicProfile")).toBe(true);
+    expect(isGranted({}, "publicProfile")).toBe(true);
+    expect(isGranted({ emailAlerts: {} }, "publicProfile")).toBe(true);
+    expect(
+      isGranted({ publicProfile: { grantedAt: 1 } }, "publicProfile"),
+    ).toBe(true);
+    expect(
+      isGranted({ publicProfile: { revokedAt: 1 } }, "publicProfile"),
+    ).toBe(false);
+  });
+
+  it("reads only the document's own keys", () => {
+    expect(isGranted({}, "toString" as "emailAlerts")).toBe(false);
   });
 });
 
@@ -59,8 +89,15 @@ describe("hasCapability", () => {
     );
   });
 
-  it("grants nothing without a document", async () => {
+  it("grants only the defaults without a document", async () => {
     serveCapabilities();
+    expect(await hasCapability(db, "u1", "assistantAccess")).toBe(false);
+    expect(await hasCapability(db, "u1", "publicProfile")).toBe(true);
+  });
+
+  it("reads a revoke, decoded", async () => {
+    serveCapabilities({ publicProfile: REVOKE, assistantAccess: REVOKE });
+    expect(await hasCapability(db, "u1", "publicProfile")).toBe(false);
     expect(await hasCapability(db, "u1", "assistantAccess")).toBe(false);
   });
 

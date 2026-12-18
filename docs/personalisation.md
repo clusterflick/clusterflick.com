@@ -599,10 +599,13 @@ shapes are `@clusterflick/accounts/imdb`'. Where it differs:
 It answers on `clusterflick.com/api/imdb/*`, and `next dev` rewrites it to its
 `wrangler dev` on port 8792.
 
-**Capabilities are features granted one account at a time**
-(`@/lib/user-capabilities`): `emailAlerts`, `publicProfile`, `assistantAccess`, `letterboxdSync` and `imdbSync` so far, each
-in `CAPABILITIES` with its copy, a `Record` so a new one won't compile
-without. A capability says a reader _may_ use a feature, and whether they do
+**Capabilities are features a reader may use** (`@/lib/user-capabilities`):
+`emailAlerts`, `publicProfile`, `assistantAccess`, `letterboxdSync` and
+`imdbSync` so far, each in `CAPABILITIES` with its copy, a `Record` so a new
+one won't compile without. Most are granted one account at a time; a
+**default** one (`DEFAULT_CAPABILITY_IDS`, so far `publicProfile`) is every
+account's until it is revoked from one, which keeps a per-account switch on a
+feature everyone has. A capability says a reader _may_ use a feature, and whether they do
 is their own setting, so everything acting on one checks both: the alerts job
 looks for the capability and then the reader's alerts, the profile Worker for
 the capability and then the profile being public. Revoking one switches the
@@ -610,14 +613,31 @@ feature off and leaves the reader's settings alone, and being allowed a public
 profile never publishes anything by itself.
 
 - **They live in `users/{uid}/meta/capabilities`**, a map of id →
-  `{ grantedAt }`. Not in `users/{uid}`: the reader writes that, and its rule
-  allows only the list fields, so a capability there would fail every later
-  list write. The rules let the reader read and delete it (with their
-  account) and never write it; only `npm run grant-capability`, with the
-  Admin SDK, does. Its dry run and `--write` follow `migrate-film-details`,
+  `{ grantedAt }`, or `{ revokedAt }` for a default revoked. An entry grants
+  unless it holds `revokedAt`, and without one only the defaults are granted:
+  `isCapabilityGranted` in `@clusterflick/accounts/capability-ids.mjs` is the
+  one reading of it, used by the site's `parseCapabilities` (which returns
+  what's granted, a default as `{ byDefault: true }`), the Workers'
+  `isGranted` and the grant script, and `firestore.rules`' `hasCapability`
+  repeats it, held to the defaults by a test. Not in `users/{uid}`: the
+  reader writes that, and its rule allows only the list fields, so a
+  capability there would fail every later list write. The rules let the
+  reader read and delete it (with their account) and never write it; only
+  `npm run grant-capability`, with the Admin SDK, does. Granting a default
+  only takes its revoke away, and revoking one writes the revoke. Its dry run and `--write` follow `migrate-film-details`,
   and it refuses an id the registry doesn't hold (repeated in
   `scripts/lib/capabilities.js`, held to the registry by a test), since the
   site ignores unknown ids and a typo would be a grant that does nothing.
+- **A reader can't delete a revoke of a default.** Deleting the document
+  would give the default back, and the rules can't tell account deletion from
+  lifting the revoke, so they refuse to delete it while it revokes a default
+  (`revokesADefault`), and account deletion leaves it. Once the account has
+  gone nothing reads it (a uid is never reused), and only the Admin SDK can
+  delete it: `npm run prune-orphaned-capabilities` deletes every
+  capabilities document whose uid Firebase Auth says has no account, a dry
+  run unless given `--write`. A reader part way through deleting their
+  account still has one, so their revoke stays until they finish. The
+  privacy page says the record goes once the account has.
 - **Hiding a page is not the guard.** The site is static, so a configuration
   page shown only to a reader with the capability is a convenience. What
   enforces it is the rules on that feature's own writes (a `get()` of the
@@ -633,8 +653,9 @@ profile never publishes anything by itself.
   the panel gives way to the feature's own settings, as Public profile's has.
 
 **Public profiles** (`@/lib/user-profile`) are a page at `/u/<handle>/`
-showing what a reader chooses of their lists, venues and stats, for readers granted
-`publicProfile` who switch it on. The site holds the handle, the switch and a
+showing what a reader chooses of their lists, venues and stats, for any reader
+who switches it on: `publicProfile` is a default capability, so it is revoked
+from an account rather than granted to one. The site holds the handle, the switch and a
 shell page; a Cloudflare Worker, `clusterflick/api-profiles`, serves the
 profile.
 

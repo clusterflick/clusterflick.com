@@ -452,7 +452,7 @@ export const PublicBeforeSections: Story = {
   },
 };
 
-/** Signed in without the capability: nothing to set up. */
+/** Signed in with the capability revoked: nothing to set up. */
 export const NotGranted: Story = {
   args: {
     user: { ...READER, readCapabilities: async () => ({}) },
@@ -460,7 +460,7 @@ export const NotGranted: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText(/aren't switched on for your account yet/),
+      await canvas.findByText(/aren't available on your account/),
     ).toBeInTheDocument();
   },
 };

@@ -102,8 +102,9 @@ export default function ProfileSettingsPageContent(build: BuildData) {
 }
 
 /**
- * Without the capability there's nothing to set up, except a profile left
- * public when it was revoked, which can still be switched off.
+ * Without the capability, which every reader has until it's revoked, there's
+ * nothing to set up, except a profile left public when it was revoked, which
+ * can still be switched off.
  */
 function NotGranted({ state }: { state: PublicProfileState }) {
   if (state.profile?.public) {
@@ -118,8 +119,8 @@ function NotGranted({ state }: { state: PublicProfileState }) {
         width: 120,
         height: 120,
       }}
-      title="Not switched on for you yet"
-      message="Public profiles are being opened up a few readers at a time, and aren't switched on for your account yet."
+      title="Not available on your account"
+      message="Public profiles aren't available on your account."
       actions={
         <ButtonLink href={PERSONALISE_PATH}>Back to Personalise</ButtonLink>
       }

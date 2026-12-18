@@ -17,6 +17,7 @@
     "fetch-venue-accessibility": "node ./scripts/fetch-venue-accessibility.js",
     "migrate-film-details": "node ./scripts/migrate-film-details.js",
     "grant-capability": "node ./scripts/grant-capability.js",
+    "prune-orphaned-capabilities": "node ./scripts/prune-orphaned-capabilities.js",
     "add-movie-list-tmdb-ids": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/add-movie-list-tmdb-ids.mjs",
     "fetch-london-stations": "node ./scripts/fetch-london-stations.js",
     "generate-borough-boundaries": "node ./scripts/generate-borough-boundaries.js",

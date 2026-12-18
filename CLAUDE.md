@@ -32,6 +32,9 @@ Pages at clusterflick.com.
 - `npm run grant-capability -- <email> <capability>` — Grant a reader a
   capability (see Capabilities in `docs/personalisation.md`); `--revoke` takes
   it away, and it's a dry run unless given `--write`
+- `npm run prune-orphaned-capabilities` — Delete the capabilities documents
+  deleted accounts leave behind (see Capabilities in
+  `docs/personalisation.md`); a dry run unless given `-- --write`
 - `npm run test:rules` — Test `firestore.rules` against the Firestore emulator
   (see Public Profiles in `docs/personalisation.md`); needs Java (a JDK 21, e.g.
   `brew install openjdk@21` on its `PATH`)
