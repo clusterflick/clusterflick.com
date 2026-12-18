@@ -71,6 +71,25 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-18",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            Anyone signed in can now have a public profile: a page at
+            clusterflick.com/u/your-name showing what you choose of your
+            watchlist, Seen list, Seen stats and favourite venues. You can add a
+            display name, up to four favourite films, and links to your
+            Letterboxd, IMDb and website. It stays private until you switch it
+            on, and you can preview it as you set it up.{" "}
+            <Link href="/personalise/profile/">Set yours up</Link>.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-17",
     changes: [
       {
