@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { DEFAULT_CAPABILITY_IDS } from "@clusterflick/accounts/capability-ids.mjs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import {
@@ -181,5 +182,32 @@ describe("the rules' copy of the alert checks", () => {
       ),
     ].map(([, scope]) => scope);
     expect(listed.sort()).toEqual([...ALERT_VENUE_SCOPES].sort());
+  });
+});
+
+describe("the rules' copy of the default capabilities", () => {
+  const rules = readFileSync(
+    path.join(import.meta.dirname, "..", "firestore.rules"),
+    "utf8",
+  );
+  const quoted = (list: string | undefined) =>
+    [...(list ?? "").matchAll(/'([^']+)'/g)].map(([, id]) => id).sort();
+
+  test("grants the same capabilities by default", () => {
+    const body = rules.match(/function hasCapability[\s\S]*?\n {4}\}/)?.[0];
+    expect(quoted(body?.match(/capability in \[(.*?)\]/)?.[1])).toEqual(
+      [...DEFAULT_CAPABILITY_IDS].sort(),
+    );
+  });
+
+  test("keeps a revoke of each of them from being deleted", () => {
+    const body = rules.match(
+      /match \/users\/\{userId\}\/meta\/capabilities \{[\s\S]*?\n {4}\}/,
+    )?.[0];
+    for (const id of DEFAULT_CAPABILITY_IDS) {
+      expect(body).toContain(
+        `'${id}' in resource.data\n          && 'revokedAt' in resource.data.${id}`,
+      );
+    }
   });
 });

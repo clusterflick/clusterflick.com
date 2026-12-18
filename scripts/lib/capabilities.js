@@ -8,6 +8,8 @@
 
 const {
   CAPABILITY_IDS,
+  DEFAULT_CAPABILITY_IDS,
+  isCapabilityGranted,
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- run by raw Node
 } = require("../../packages/accounts/src/capability-ids.mjs");
 
@@ -49,14 +51,27 @@ function parseArgs(argv) {
 /**
  * What a grant or revoke does to the stored capabilities: `null` when nothing
  * would change, so a repeated grant keeps its original `grantedAt`.
+ *
+ * A default capability (`DEFAULT_CAPABILITY_IDS`) is every reader's without an
+ * entry, so revoking one leaves `{ revokedAt }` in its place, and granting it
+ * again takes that away. Any other capability is granted with `{ grantedAt }`
+ * and revoked by deleting it.
  */
 function planChange(stored = {}, { capability, revoke }, now) {
-  const has = capability in stored;
+  const has = isCapabilityGranted(stored, capability);
   if (revoke ? !has : has) return null;
   const next = { ...stored };
-  if (revoke) delete next[capability];
+  if (DEFAULT_CAPABILITY_IDS.includes(capability)) {
+    if (revoke) next[capability] = { revokedAt: now };
+    else delete next[capability];
+  } else if (revoke) delete next[capability];
   else next[capability] = { grantedAt: now };
   return next;
 }
 
-module.exports = { CAPABILITY_IDS, parseArgs, planChange };
+module.exports = {
+  CAPABILITY_IDS,
+  DEFAULT_CAPABILITY_IDS,
+  parseArgs,
+  planChange,
+};

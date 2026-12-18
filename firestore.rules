@@ -22,11 +22,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['films', 'people']);
     }
 
-    // The features granted to the user (see CapabilityId). Granted only with
-    // the Admin SDK, which the rules don't apply to, so the user may read it
-    // and delete it with their account, and never write it.
+    // The features granted to the user, or revoked from them (see
+    // CapabilityId). Written only with the Admin SDK, which the rules don't
+    // apply to, so the user may read it and delete it with their account, and
+    // never write it.
     match /users/{userId}/meta/capabilities {
-      allow read, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      // Not while it revokes a default (DEFAULT_CAPABILITY_IDS), which
+      // deleting it would give back: as @clusterflick/accounts'
+      // revokesADefault reads it.
+      allow delete: if isOwner(userId)
+        && !('publicProfile' in resource.data
+          && 'revokedAt' in resource.data.publicProfile);
     }
 
     // A reader's public profile settings: their handle and whether the page
@@ -139,10 +146,16 @@ service cloud.firestore {
           || getAfter(profilePath(request.auth.uid)).data.handle != handle);
     }
 
-    // Inside this match, where `database` is in scope.
+    // Inside this match, where `database` is in scope. As
+    // @clusterflick/accounts' isCapabilityGranted reads it: an entry grants
+    // unless it holds revokedAt, and without one only the defaults
+    // (DEFAULT_CAPABILITY_IDS) are granted. A test holds this copy to it.
     function hasCapability(userId, capability) {
       let path = /databases/$(database)/documents/users/$(userId)/meta/capabilities;
-      return exists(path) && capability in get(path).data;
+      let capabilities = exists(path) ? get(path).data : {};
+      return capability in capabilities
+        ? !('revokedAt' in capabilities[capability])
+        : capability in ['publicProfile'];
     }
 
     function profilePath(userId) {

@@ -29,6 +29,7 @@ import {
   expect,
   test,
 } from "vitest";
+import { deleteCapabilities } from "@/lib/user-capabilities";
 import {
   deleteProfile,
   fetchProfile,
@@ -88,6 +89,8 @@ async function read(docPath: string) {
 }
 
 const GRANTED = { publicProfile: { grantedAt: 1 } };
+/** Taken away with `grant-capability --revoke`: every reader has it until then. */
+const REVOKED = { publicProfile: { revokedAt: 1 } };
 
 /** A choice of what the page shows, as the site saves one. */
 const SECTIONS = {
@@ -137,8 +140,8 @@ describe("claiming a handle", () => {
     });
   });
 
-  test("not without the capability", async () => {
-    await seed({ "users/bob/meta/capabilities": {} });
+  test("not once the capability is revoked", async () => {
+    await seed({ "users/bob/meta/capabilities": REVOKED });
     await assertFails(
       saveProfile(
         signedInAs("bob"),
@@ -149,8 +152,22 @@ describe("claiming a handle", () => {
     );
   });
 
-  test("not without a capabilities document at all", async () => {
-    await assertFails(
+  test("any reader by default, with no capabilities document", async () => {
+    await assertSucceeds(
+      saveProfile(
+        signedInAs("bob"),
+        "bob",
+        { handle: "bob", public: false },
+        null,
+      ),
+    );
+  });
+
+  test("any reader by default, beside other capabilities", async () => {
+    await seed({
+      "users/bob/meta/capabilities": { emailAlerts: { grantedAt: 1 } },
+    });
+    await assertSucceeds(
       saveProfile(
         signedInAs("bob"),
         "bob",
@@ -260,8 +277,8 @@ describe("renaming", () => {
     expect(await read("handles/alice-b")).toEqual({ uid: "alice" });
   });
 
-  test("not without the capability", async () => {
-    await seed({ ...ALICE_PUBLIC, "users/alice/meta/capabilities": {} });
+  test("not once the capability is revoked", async () => {
+    await seed({ ...ALICE_PUBLIC, "users/alice/meta/capabilities": REVOKED });
     await assertFails(
       saveProfile(
         signedInAs("alice"),
@@ -351,7 +368,7 @@ describe("the public switch", () => {
 
   test("can't be turned on once the capability is revoked", async () => {
     await seed({
-      "users/alice/meta/capabilities": {},
+      "users/alice/meta/capabilities": REVOKED,
       "users/alice/meta/profile": {
         handle: "alice",
         public: false,
@@ -372,6 +389,7 @@ describe("the public switch", () => {
 
   test("can always be turned off, capability or not", async () => {
     await seed({
+      "users/alice/meta/capabilities": REVOKED,
       "users/alice/meta/profile": { handle: "alice", public: true },
       "handles/alice": { uid: "alice" },
     });
@@ -493,6 +511,7 @@ describe("sections", () => {
 
   test("can't be changed once the capability is revoked, even switching off", async () => {
     await seed({
+      "users/alice/meta/capabilities": REVOKED,
       "users/alice/meta/profile": {
         handle: "alice",
         public: true,
@@ -602,8 +621,8 @@ describe("display name and links", () => {
     await assertFails(write({ links }));
   });
 
-  test("can't be changed without the capability", async () => {
-    await seed(seeded({}));
+  test("can't be changed once the capability is revoked", async () => {
+    await seed(seeded(REVOKED));
     await assertFails(write({ displayName: "Alice" }));
   });
 });
@@ -672,8 +691,8 @@ describe("favourite films", () => {
     await assertFails(write({ 0: film(1) }));
   });
 
-  test("can't be changed without the capability", async () => {
-    await seed({ "users/alice/meta/capabilities": {} });
+  test("can't be changed once the capability is revoked", async () => {
+    await seed({ "users/alice/meta/capabilities": REVOKED });
     await assertFails(write([film(1)]));
   });
 });
@@ -706,6 +725,7 @@ describe("reading", () => {
 describe("deleting", () => {
   test("the profile and its handle go together", async () => {
     await seed({
+      "users/alice/meta/capabilities": REVOKED,
       "users/alice/meta/profile": { handle: "alice", public: true },
       "handles/alice": { uid: "alice" },
     });
@@ -755,5 +775,29 @@ describe("the capability itself", () => {
     await assertFails(
       setDoc(doc(bob, "users", "bob", "meta", "capabilities"), GRANTED),
     );
+  });
+
+  test("a reader can't lift a revoke by writing over it", async () => {
+    await seed({ "users/bob/meta/capabilities": REVOKED });
+    const bob = signedInAs("bob");
+    await assertFails(
+      setDoc(doc(bob, "users", "bob", "meta", "capabilities"), {}),
+    );
+  });
+
+  // Deleting it would give the default back.
+  test("a reader can delete it, but not while it revokes a default", async () => {
+    await seed({ "users/bob/meta/capabilities": REVOKED });
+    const bob = signedInAs("bob");
+    const ref = doc(bob, "users", "bob", "meta", "capabilities");
+    await assertFails(deleteDoc(ref));
+    await seed({ "users/bob/meta/capabilities": GRANTED });
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test("deleting capabilities with the account leaves a revoke", async () => {
+    await seed({ "users/bob/meta/capabilities": REVOKED });
+    await assertSucceeds(deleteCapabilities(signedInAs("bob"), "bob"));
+    expect(await read("users/bob/meta/capabilities")).toEqual(REVOKED);
   });
 });

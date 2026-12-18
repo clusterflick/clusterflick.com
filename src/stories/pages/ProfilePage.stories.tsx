@@ -649,16 +649,19 @@ export const NotFoundWithoutHandle: Story = {
   },
 };
 
-/** A signed-in reader without the capability: profiles are invite-only. */
-export const NotFoundWithoutCapability: Story = {
+/**
+ * A signed-in reader whose capability was revoked, with no profile: what
+ * anyone is told, not the offer to set one up.
+ */
+export const NotFoundRevoked: Story = {
   args: {
     data: { found: false, handle: "film-fan" },
-    user: SIGNED_IN,
+    user: { ...SIGNED_IN, readCapabilities: async () => ({}) },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole("link", { name: "hello@clusterflick.com" }),
-    ).toHaveAttribute("href", "mailto:hello@clusterflick.com");
+      await canvas.findByText("There's no public profile at this address."),
+    ).toBeInTheDocument();
   },
 };

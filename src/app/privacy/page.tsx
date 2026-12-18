@@ -168,8 +168,9 @@ export default function PrivacyPage() {
             on your Seen list.
           </li>
           <li>
-            <strong>Features switched on for your account</strong>, if we have
-            given you early access to any, with when each was switched on.
+            <strong>Features switched on or off for your account</strong>: any
+            we have given you early access to, and any we have switched off for
+            it, with when each changed.
           </li>
           <li>
             <strong>Your public profile</strong>, if you set one up: the handle
@@ -284,11 +285,13 @@ export default function PrivacyPage() {
           your connected AI assistants (which are disconnected), and the account
           itself, straight away. Cloudflare keeps its own list of addresses that
           refused our emails or marked one as spam, so as not to send to them
-          again. A handle you change or delete is free for someone else to use
-          at once. Removing a single film from a list removes it from that list.
-          Metadata about the film (duration, director, etc.) remains until the
-          account is deleted. The hosts above keep their own request logs for as
-          long as their own terms say.
+          again. If we have switched a feature off for your account, the record
+          of that is deleted by us once your account has gone, rather than at
+          the same moment. A handle you change or delete is free for someone
+          else to use at once. Removing a single film from a list removes it
+          from that list. Metadata about the film (duration, director, etc.)
+          remains until the account is deleted. The hosts above keep their own
+          request logs for as long as their own terms say.
         </p>
       </ContentSection>
 

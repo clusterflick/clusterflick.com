@@ -71,4 +71,39 @@ describe("planChange", () => {
     );
     expect(planChange(undefined, revoke, 5)).toBeNull();
   });
+
+  it("revokes a default by marking it, since it has no entry to delete", () => {
+    const revokeProfile = { capability: "publicProfile", revoke: true };
+    expect(planChange(undefined, revokeProfile, 5)).toEqual({
+      publicProfile: { revokedAt: 5 },
+    });
+    expect(
+      planChange(
+        { publicProfile: { grantedAt: 1 }, emailAlerts: { grantedAt: 2 } },
+        revokeProfile,
+        5,
+      ),
+    ).toEqual({
+      publicProfile: { revokedAt: 5 },
+      emailAlerts: { grantedAt: 2 },
+    });
+    expect(
+      planChange({ publicProfile: { revokedAt: 1 } }, revokeProfile, 5),
+    ).toBeNull();
+  });
+
+  it("grants a default back by taking the revoke away", () => {
+    const grantProfile = { capability: "publicProfile", revoke: false };
+    expect(
+      planChange(
+        { publicProfile: { revokedAt: 1 }, emailAlerts: { grantedAt: 2 } },
+        grantProfile,
+        5,
+      ),
+    ).toEqual({ emailAlerts: { grantedAt: 2 } });
+    expect(planChange(undefined, grantProfile, 5)).toBeNull();
+    expect(
+      planChange({ publicProfile: { grantedAt: 1 } }, grantProfile, 5),
+    ).toBeNull();
+  });
 });

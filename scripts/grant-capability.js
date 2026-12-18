@@ -23,6 +23,10 @@
  * (it's read once a session). A reader who hasn't signed up has no account to
  * grant to, and the script says so rather than creating one.
  *
+ * publicProfile is every reader's by default (DEFAULT_CAPABILITY_IDS), so
+ * revoking it writes `{ revokedAt }` in its place, and granting it again only
+ * takes that away.
+ *
  * Granting or revoking publicProfile changes whether the reader's profile is
  * shown, so the profile's cached copy is purged after the write; a purge that
  * fails is an error, saying the write itself went through.

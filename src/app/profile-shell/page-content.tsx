@@ -69,9 +69,7 @@ type Visitor =
   | "anyone"
   | "owner"
   /** Signed in with the capability but no handle yet. */
-  | "without-handle"
-  /** Signed in without the capability. */
-  | "without-capability";
+  | "without-handle";
 
 function useVisitor(handle: string | undefined): {
   visitor: Visitor;
@@ -102,11 +100,9 @@ function useVisitor(handle: string | undefined): {
           });
         } else {
           setResult({
-            visitor: !granted
-              ? "without-capability"
-              : profile
-                ? "anyone"
-                : "without-handle",
+            // Every reader has the capability unless it was revoked, which
+            // isn't explained here: they're told what anyone is.
+            visitor: granted && !profile ? "without-handle" : "anyone",
             ownerPublic: false,
             ownerGranted: false,
           });
@@ -276,24 +272,6 @@ function ProfileNotFound({ handle }: { handle?: string }) {
             Set up your profile
           </ButtonLink>
         }
-      />
-    );
-  }
-
-  if (visitor === "without-capability") {
-    return (
-      <StatusPage
-        iconSrc={NOT_FOUND_ICON}
-        backLink={BACK_LINK}
-        title="Profile Not Found"
-        message={
-          <>
-            There&apos;s no public profile at this address. Public profiles are
-            in early access: to ask about one, email{" "}
-            <a href="mailto:hello@clusterflick.com">hello@clusterflick.com</a>.
-          </>
-        }
-        actions={<ButtonLink href="/catalogue/">Back to film list</ButtonLink>}
       />
     );
   }

@@ -1,8 +1,12 @@
-import { CapabilityId } from "./capability-ids.mjs";
+import { CapabilityId, isCapabilityGranted } from "./capability-ids.mjs";
 import { isUid, type Firestore } from "./firestore";
 import { UpstreamError } from "./google-auth";
 
-export { CAPABILITY_IDS, CapabilityId } from "./capability-ids.mjs";
+export {
+  CAPABILITY_IDS,
+  CapabilityId,
+  DEFAULT_CAPABILITY_IDS,
+} from "./capability-ids.mjs";
 
 /** A capability's id: a value of `CapabilityId`. */
 export type Capability = (typeof CapabilityId)[keyof typeof CapabilityId];
@@ -12,14 +16,16 @@ export const capabilitiesPath = (uid: string) =>
   `users/${uid}/meta/capabilities`;
 
 /**
- * Whether a capabilities document grants `id`: the key being there, as the
- * site's rules read it, whatever it holds. No document grants nothing.
+ * Whether a capabilities document grants `id`, as the site's rules read it:
+ * its entry, unless that holds `revokedAt`; without one, whether `id` is a
+ * default (`DEFAULT_CAPABILITY_IDS`). Takes plain values, so decode what
+ * `batchGet` sends first (`decodeFields`). No document is an empty one.
  */
 export function isGranted(
   capabilities: Record<string, unknown> | null | undefined,
   id: Capability,
 ): boolean {
-  return capabilities != null && id in capabilities;
+  return isCapabilityGranted(capabilities, id);
 }
 
 /**

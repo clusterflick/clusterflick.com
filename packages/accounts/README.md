@@ -57,7 +57,11 @@ if (await hasCapability(db, uid, "emailAlerts")) {
 - **`capabilities`**: `hasCapability`, and `RememberedCapability` for a Worker
   that checks on every call, which remembers each answer for a set time.
   `CapabilityId` and `CAPABILITY_IDS` are the one list of capabilities: the
-  site and its grant script read them from `capability-ids.mjs`.
+  site and its grant script read them from `capability-ids.mjs`, with
+  `isCapabilityGranted`, the one reading of a reader's capabilities. An entry
+  grants unless it holds `revokedAt`; without one, only the defaults
+  (`DEFAULT_CAPABILITY_IDS`: the public profile) are granted. `isGranted`
+  takes plain values, so `decodeFields` what `batchGet` sends first.
 
 - **`alerts`**: a reader's email alert settings (`users/{uid}/meta/alerts`,
   which they write) and the ledger the alerts Worker keeps of each night's run
