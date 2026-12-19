@@ -373,8 +373,12 @@ test.describe("Published Data", () => {
     });
   });
 
-  // Pollers read latest.json instead of the index, so the two must agree, and
-  // it must stay small: anything more belongs in the index.
+  // Pollers read latest.json instead of the index, so the two must agree on
+  // the releases, and it must stay small: anything more belongs in the index.
+  // generatedAt is not compared. The site deploys twice per release, and the
+  // edge caches each file for up to ten minutes on its own timer, so just
+  // after a deploy the two can come from different builds of the same release.
+  // Consumers compare the release tags, never generatedAt.
   test("latest.json carries the index's releases and nothing else", async ({
     request,
   }) => {
@@ -387,10 +391,7 @@ test.describe("Published Data", () => {
     );
 
     expect(Object.keys(latest).sort()).toEqual(["generatedAt", "releases"]);
-    expect(latest).toEqual({
-      generatedAt: index.generatedAt,
-      releases: index.releases,
-    });
+    expect(latest.releases).toEqual(index.releases);
   });
 
   // The way in for an agent that looks for one (https://llmstxt.org), which
