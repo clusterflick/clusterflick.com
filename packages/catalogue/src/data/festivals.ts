@@ -1237,6 +1237,13 @@ export const FESTIVALS: Festival[] = [
         // "Part of Kino London Short Film Festival".
         [FilterId.PerformanceNotesSearch]: "Part of London Short Film Festival",
       },
+      {
+        // The Cinema Museum's "Presented by London Short Film Festival", on
+        // White Knights and the rest. Kino's would read "Presented by Kino
+        // London Short Film Festival", which this doesn't match.
+        [FilterId.PerformanceNotesSearch]:
+          "Presented by London Short Film Festival",
+      },
     ],
   },
   {

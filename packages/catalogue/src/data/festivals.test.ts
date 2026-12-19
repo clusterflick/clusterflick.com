@@ -454,6 +454,26 @@ describe("London Short Film Festival matchers", () => {
     ).toEqual(["london-short-film-festival"]);
   });
 
+  it("claims a screening presented by the festival", () => {
+    expect(
+      claimedBy(
+        "White Knights",
+        "cinemamuseum.org.uk",
+        "Presented by London Short Film Festival",
+      ),
+    ).toEqual(["london-short-film-festival"]);
+  });
+
+  it("leaves a screening presented by Kino to Kino", () => {
+    expect(
+      claimedBy(
+        "Shorts Programme 1",
+        "cinemamuseum.org.uk",
+        "Presented by Kino London Short Film Festival",
+      ),
+    ).not.toContain("london-short-film-festival");
+  });
+
   it("leaves a Kino title at the Garden to Kino", () => {
     expect(
       claimedBy(
