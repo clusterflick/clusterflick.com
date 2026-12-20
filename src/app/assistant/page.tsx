@@ -45,7 +45,7 @@ const FEATURES = [
   },
   {
     icon: "/images/icons/neon-clapper.svg",
-    title: "Knows what you want to see",
+    title: "Knows your lists",
     text: "With your say-so, it reads your watchlist, Seen list and venues, so it finds what you're after and skips what you've seen. Disconnect it any time.",
   },
   {

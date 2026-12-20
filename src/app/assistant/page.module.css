@@ -71,6 +71,7 @@
 
 .features h3 {
   margin: 0 0 8px;
+  text-wrap: balance;
   font-size: 18px;
   color: var(--color-white);
 }
