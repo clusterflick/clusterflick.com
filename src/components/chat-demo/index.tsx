@@ -84,6 +84,27 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
     );
   };
 
+  /**
+   * A conversation the reader picked, or replayed. It starts again from its
+   * question at the top of the window, while the chips sit below it, so on a
+   * phone the reader would be left at the foot of an empty window: the
+   * window's top is brought into view when it's out of it, and left alone
+   * when it isn't, so a pick on a large screen doesn't move the page.
+   */
+  const pick = (id: string) => {
+    play(id);
+    const element = windowRef.current;
+    const scrollMargin = element
+      ? parseFloat(getComputedStyle(element).scrollMarginTop) || 0
+      : 0;
+    if (element && element.getBoundingClientRect().top < scrollMargin) {
+      element.scrollIntoView({
+        block: "start",
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+  };
+
   // Plays the first conversation once the window is mostly in view. Until
   // then the stylesheet hides the still conversation for readers who will
   // see it played, so it doesn't appear and then clear.
@@ -228,15 +249,15 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
               value={candidate.id}
               label={candidate.label}
               checked={candidate.id === scenario.id}
-              onChange={play}
+              onChange={pick}
               onClick={() => {
-                if (candidate.id === scenario.id) play(candidate.id);
+                if (candidate.id === scenario.id) pick(candidate.id);
               }}
             />
           ))}
         </div>
         {playback.mode === "done" && !reducedMotion && (
-          <Button variant="link" size="sm" onClick={() => play(scenario.id)}>
+          <Button variant="link" size="sm" onClick={() => pick(scenario.id)}>
             Replay
           </Button>
         )}

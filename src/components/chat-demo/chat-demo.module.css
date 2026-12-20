@@ -6,6 +6,8 @@
 /* The chat window: the site's own colours rather than any one assistant's,
    since it works with any of them. */
 .window {
+  /* Clear of the sticky header when a pick scrolls the window into view. */
+  scroll-margin-top: 80px;
   display: flex;
   flex-direction: column;
   border-radius: 16px;
