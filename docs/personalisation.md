@@ -478,7 +478,8 @@ will show, so its server component passes every logo path in
 
 **AI assistant access** (`assistantAccess`) lets a reader's own assistant search
 the listings through api-mcp, a Worker at `mcp.clusterflick.com`
-(`@/lib/assistant-access`). It's invitation-only and never advertised: only a
+(`@/lib/assistant-access`). It's invitation-only until it opens to every
+account (`/assistant`, below): only a
 reader with the capability sees its "AI assistant" panel in /personalise's
 account bar, beside the public profile's: the address to add and how, beside
 the assistants they've connected, each to disconnect
@@ -494,6 +495,20 @@ hands out. A sign-in link sent from `/connect/` returns there
 (`sendSignInLink`'s `returnTo`), and its `state` survives the sign-in
 (`withoutSignInLink` removes only Firebase's parameters). The Worker checks the
 capability again on its calls, so revoking it switches the assistant off.
+
+**`/assistant` introduces it** ahead of opening it to every account: a "Coming
+soon" banner, an early-access `mailto:`, and a replayed conversation
+(`ChatDemo`). Until it opens the page is linked from nowhere, left out of the
+sitemap and `noindex`; at launch, link it, add it to the sitemap and drop the
+`robots` line. The conversation is built from the listings at build time
+(`getAssistantDemo`, `src/utils/get-assistant-demo.ts`): the questions and
+the assistant's sentences are fixed, and the films are the site's own filters
+run over the dataset, the same searches the tool calls shown would make. So
+the films are always real, and the sentences never count them, because
+`ChatDemo` drops showings that start after the build. A conversation whose
+answer empties that way is left out. No reader is signed in at build time, so
+the "my watchlist" conversation's watchlist is an example (well-rated films
+with few showings left), and the caption under the demo says so.
 
 **Email alerts** (`emailAlerts`, `@/lib/user-alerts`) are a daily email about the films on a reader's watchlist. A reader switches them on and chooses
 what counts as news at `/personalise/alerts/` (`src/app/personalise/alerts/`),
