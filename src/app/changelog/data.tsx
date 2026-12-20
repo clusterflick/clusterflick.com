@@ -100,7 +100,7 @@ export const CHANGELOG: ChangelogDay[] = [
                 },
                 {
                   name: "The Black Kitchen",
-                  url: "https://www.instagram.com/theblackkitchenldn",
+                  url: "https://www.theblackkitchen.co.uk",
                 },
                 {
                   name: "St Mary-at-Finchley",
