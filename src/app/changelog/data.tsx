@@ -102,12 +102,17 @@ export const CHANGELOG: ChangelogDay[] = [
                   name: "The Black Kitchen",
                   url: "https://www.instagram.com/theblackkitchenldn",
                 },
+                {
+                  name: "St Mary-at-Finchley",
+                  url: "https://stmaryatfinchley.org.uk",
+                },
               ]}
             />
             : the London School of Continental Philosophy&apos;s monthly
             Philosophy and Cinema Encounters in Bloomsbury, each film paired
-            with a short philosophical text, and a Streatham restaurant&apos;s
-            Thursday movie night.
+            with a short philosophical text, a Streatham restaurant&apos;s
+            Thursday movie night, and a Finchley church&apos;s silent movie
+            night with live organ.
           </>
         ),
       },
