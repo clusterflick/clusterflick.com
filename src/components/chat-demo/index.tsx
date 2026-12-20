@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import Chip from "@/components/chip";
 import Button from "@/components/button";
-import PosterTile, { PosterTileList } from "@/components/poster-tile";
+import Link from "next/link";
 import { useNow } from "@/hooks/use-now";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
@@ -46,7 +46,8 @@ interface ChatDemoProps {
 /**
  * An example conversation with an AI assistant connected to Clusterflick,
  * replayed: the question types itself in, the assistant asks Clusterflick
- * (shown as the tool call it makes), and answers with films. The films are
+ * (shown as the tool call it makes), and answers in text with links, as
+ * an assistant does: each film's page and the venue's own booking page. The films are
  * real, built from the listings, and drop out as their showings start.
  *
  * It plays the first conversation once it scrolls into view, and any other
@@ -255,34 +256,55 @@ function Turn({ turn, now, reached, animate, onAsked, onReplied }: TurnProps) {
       )}
       {reached >= 3 && (
         <div className={clsx(styles.message, styles.reply)}>
-          <Typed
-            text={turn.reply}
-            unit="word"
-            active={replying}
-            onDone={onReplied}
-          />
+          <p className={styles.replyText}>
+            <Typed
+              text={turn.reply}
+              unit="word"
+              active={replying}
+              onDone={onReplied}
+            />
+          </p>
+          {/* Text and links, as an assistant answers: what the tool call
+              returns is the films' pages and the venues' booking links. */}
+          {reached >= 4 && turn.films.length > 0 && (
+            <ol className={styles.films}>
+              {turn.films.map((film) => {
+                const [showing] = film.showings;
+                return (
+                  <li key={film.id} className={styles.film}>
+                    <span className={styles.filmHeading}>
+                      <Link href={film.href} className={styles.filmTitle}>
+                        {film.title}
+                      </Link>
+                      {film.credit && (
+                        <span className={styles.filmCredit}>
+                          {" "}
+                          ({film.credit})
+                        </span>
+                      )}
+                    </span>
+                    <span className={styles.filmLabel}>
+                      {showing.label ?? film.label}
+                    </span>
+                    <span className={styles.filmWhen}>
+                      {formatRelativeDay(showing.time, now)},{" "}
+                      {formatShowingTime(showing.time)} at{" "}
+                      <Link href={showing.venueHref}>{showing.venueName}</Link>{" "}
+                      ·{" "}
+                      <a
+                        href={showing.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Book with the venue
+                      </a>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </div>
-      )}
-      {reached >= 4 && turn.films.length > 0 && (
-        <PosterTileList className={styles.films}>
-          {turn.films.map((film) => {
-            const [showing] = film.showings;
-            return (
-              <PosterTile
-                key={film.id}
-                title={film.title}
-                posterPath={film.posterPath}
-                href={film.href}
-                details={film.credit ? [film.credit] : []}
-                note={{
-                  label: showing.label ?? film.label,
-                  detail: `${formatRelativeDay(showing.time, now)}, ${formatShowingTime(showing.time)}`,
-                  venue: showing.venueName,
-                }}
-              />
-            );
-          })}
-        </PosterTileList>
       )}
     </>
   );

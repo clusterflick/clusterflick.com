@@ -46,12 +46,6 @@
   color: var(--color-muted-gray);
 }
 
-.body {
-  font-size: 16px;
-  line-height: 1.7;
-  margin: 0 0 20px;
-}
-
 .features {
   list-style: none;
   margin: 0;
@@ -62,10 +56,17 @@
 }
 
 .features li {
-  padding: 18px 20px;
+  padding: 22px 20px 20px;
   border-radius: 12px;
   background: rgba(var(--color-white-rgb), 0.03);
   border: 1px solid rgba(var(--color-white-rgb), 0.08);
+}
+
+.featureIcon {
+  display: block;
+  width: auto;
+  height: 56px;
+  margin-bottom: 16px;
 }
 
 .features h3 {
@@ -81,18 +82,77 @@
   color: var(--color-light-gray);
 }
 
+/* The steps as three in a row, each led by a large outlined number. */
 .steps {
-  margin: 0 0 20px;
-  padding-left: 1.4em;
-  font-size: 16px;
-  line-height: 1.7;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 28px;
 }
 
-.steps li + li {
-  margin-top: 6px;
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.steps p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.stepNumber {
+  flex: none;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-neon-pink);
+}
+
+/* Hero: the conversations' posters dealt out as a fan, as a hand of cards. */
+.fan {
+  display: flex;
+  justify-content: center;
+  margin: 8px auto 44px;
+  padding-top: 10px;
+}
+
+.fanPoster {
+  width: 92px;
+  flex: none;
+  margin-left: -26px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 12px 26px -8px rgba(var(--color-black-rgb), 0.9);
+  transform: translateY(calc(var(--distance) * var(--distance) * 3px))
+    rotate(calc(var(--offset) * 5deg));
+  z-index: calc(10 - var(--distance));
+  animation: deal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--distance) * 60ms);
+}
+
+.fanPoster:first-child {
+  margin-left: 0;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotate(0deg);
+  }
 }
 
 @media (max-width: 600px) {
+  .fanPoster {
+    width: 64px;
+    margin-left: -22px;
+  }
+
   .title {
     font-size: 40px;
   }

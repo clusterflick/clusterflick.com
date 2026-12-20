@@ -9,7 +9,8 @@ import type {
  * `ChatDemo` replays an example conversation with an AI assistant connected
  * to Clusterflick: the question types itself in, the tool call the assistant
  * makes is shown searching and then searched, and the answer streams in with
- * its films as `PosterTile`s. A row of chips picks another conversation.
+ * its films as a numbered list of links, as an assistant writes them: the
+ * film's page, the venue's, and the venue's own booking page. A row of chips picks another conversation.
  *
  * It plays once it scrolls into view. The static HTML, a reader with reduced
  * motion and a reader without scripting see the whole conversation at once.
@@ -20,7 +21,9 @@ import type {
  * The conversations come from `getAssistantDemo`, built from the listings.
  *
  * **When NOT to use:** to list films for their own sake: use `PosterTileList`
- * or `FilmPosterGrid`.
+ * or `FilmPosterGrid`. Posters belong around the conversation, not in it:
+ * an assistant answers in text, so cards in the window would promise
+ * something it doesn't show.
  *
  * The stories' showings are relative to now, since the component reads the
  * reader's clock as soon as it mounts.
@@ -71,6 +74,7 @@ function film(
         time: inHours(hours),
         venueName,
         venueHref: "/venues/",
+        bookingUrl: "https://example.com/",
       },
     ],
   };

@@ -190,24 +190,55 @@
   overflow-wrap: anywhere;
 }
 
-/* Two classes, to win over PosterTileList's own columns: a CSS module can't
-   override another by the order they load in. */
-.log .films {
-  grid-template-columns: repeat(auto-fill, minmax(120px, 160px));
-  gap: 16px 14px;
-  padding-left: 2px;
+.replyText {
+  margin: 0;
 }
 
-.log .films > li {
+/* The films, as an assistant writes them: a numbered list of links. */
+.films {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 2px;
+  padding-left: 1.3em;
+}
+
+.film {
+  display: grid;
+  gap: 2px;
+  padding-left: 4px;
   animation: rise 0.4s ease both;
 }
 
-.log .films > li:nth-child(2) {
-  animation-delay: 0.12s;
+.film::marker {
+  color: var(--color-muted-gray);
+  font-weight: 700;
 }
 
-.log .films > li:nth-child(3) {
-  animation-delay: 0.24s;
+.film:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.film:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.filmTitle {
+  font-weight: 700;
+}
+
+.filmCredit {
+  color: var(--color-muted-gray);
+  font-size: 14px;
+}
+
+.filmLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-neon-pink);
+}
+
+.filmWhen {
+  font-size: 14px;
 }
 
 .composer {
@@ -281,10 +312,5 @@
   .message {
     max-width: 92%;
     font-size: 15px;
-  }
-
-  .log .films {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 10px;
   }
 }

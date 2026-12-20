@@ -54,6 +54,8 @@ export type AssistantDemoShowing = {
   time: number;
   venueName: string;
   venueHref: string;
+  /** The venue's own booking page, as the MCP server hands it over. */
+  bookingUrl: string;
   /** What this showing is, where it differs by showing: "Q&A with …". */
   label?: string;
 };
@@ -176,6 +178,7 @@ function toShowing(
     time: performance.time,
     venueName: venue.name,
     venueHref: getVenueUrl(venue),
+    bookingUrl: performance.bookingUrl,
     ...(label ? { label } : {}),
   };
 }
@@ -507,4 +510,27 @@ export function getLiveAssistantDemo(
     );
     return emptied ? [] : [{ ...scenario, turns }];
   });
+}
+
+/**
+ * The posters of the films the conversations name, each once, for the page
+ * to show around the conversation rather than in it: an assistant answers in
+ * text and links.
+ */
+export function getAssistantDemoPosters(
+  scenarios: AssistantDemoScenario[],
+  limit: number,
+): { id: string; title: string; posterPath: string }[] {
+  const seen = new Set<string>();
+  const posters: { id: string; title: string; posterPath: string }[] = [];
+  for (const { turns } of scenarios) {
+    for (const { films } of turns) {
+      for (const { id, title, posterPath } of films) {
+        if (!posterPath || seen.has(id)) continue;
+        seen.add(id);
+        posters.push({ id, title, posterPath });
+      }
+    }
+  }
+  return posters.slice(0, limit);
 }

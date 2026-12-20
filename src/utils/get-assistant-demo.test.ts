@@ -15,6 +15,7 @@ const film = (id: string, ...times: number[]): AssistantDemoFilm => ({
     time,
     venueName: "Venue",
     venueHref: "/venues/venue",
+    bookingUrl: "https://example.com/",
   })),
 });
 
