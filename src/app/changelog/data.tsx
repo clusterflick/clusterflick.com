@@ -87,6 +87,19 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New venue",
+        body: ({ Venue }) => (
+          <>
+            Added{" "}
+            <Venue name="Pushkin House" url="https://www.pushkinhouse.org" />,
+            the Bloomsbury cultural space, for the London School of Continental
+            Philosophy&apos;s Philosophy and Cinema Encounters: a film each
+            month paired with a short philosophical text, starting with Five
+            Easy Pieces on 18 February.
+          </>
+        ),
+      },
     ],
   },
   {
