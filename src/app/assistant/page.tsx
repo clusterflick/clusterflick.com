@@ -8,19 +8,15 @@ import ContentSection from "@/components/content-section";
 import ChatDemo from "@/components/chat-demo";
 import MoviePoster from "@/components/movie-poster";
 import Tag from "@/components/tag";
-import { ButtonAnchor } from "@/components/button";
 import { getStaticData } from "@/utils/get-static-data";
 import {
   getAssistantDemo,
   getAssistantDemoPosters,
 } from "@/utils/get-assistant-demo";
 import { VENUE_COUNT_FLOOR } from "@/utils/venue-count";
+import EarlyAccessBanner from "./early-access-banner";
 import ExampleQuestions from "./example-questions";
 import styles from "./page.module.css";
-
-const EARLY_ACCESS_HREF = `mailto:hello@clusterflick.com?subject=${encodeURIComponent(
-  "Early access: AI assistant",
-)}`;
 
 /** Posters in the hero's fan: an odd number, so one sits in the middle. */
 const FAN_SIZE = 7;
@@ -112,14 +108,7 @@ export default async function AssistantPage() {
             screening at over {VENUE_COUNT_FLOOR} London venues and sends you
             straight to the venue to book.
           </p>
-          <div className={styles.banner}>
-            <p className={styles.bannerText}>
-              Opening to everyone with a Clusterflick account in the new year.
-            </p>
-            <ButtonAnchor href={EARLY_ACCESS_HREF} variant="primary">
-              Ask for early access
-            </ButtonAnchor>
-          </div>
+          <EarlyAccessBanner />
         </HeroSection>
       }
     >

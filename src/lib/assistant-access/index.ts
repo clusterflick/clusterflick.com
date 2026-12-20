@@ -10,6 +10,12 @@ export const MCP_ORIGIN =
 /** The address a reader adds to their assistant. */
 export const MCP_URL = `${MCP_ORIGIN}/mcp`;
 
+/** The hash that opens /personalise/ on its AI assistant panel. */
+export const ASSISTANT_PANEL_HASH = "assistant";
+
+/** /personalise/, opened on the AI assistant panel. */
+export const ASSISTANT_PANEL_HREF = `/personalise/#${ASSISTANT_PANEL_HASH}`;
+
 /**
  * The sign-in the Worker sent the reader here to finish, from /connect/'s
  * `state`: what the OAuth library hands out (32 random bytes, base64url), or
