@@ -89,14 +89,25 @@ export const CHANGELOG: ChangelogDay[] = [
       },
       {
         tag: "New venue",
-        body: ({ Venue }) => (
+        body: ({ VenueList }) => (
           <>
             Added{" "}
-            <Venue name="Pushkin House" url="https://www.pushkinhouse.org" />,
-            the Bloomsbury cultural space, for the London School of Continental
-            Philosophy&apos;s Philosophy and Cinema Encounters: a film each
-            month paired with a short philosophical text, starting with Five
-            Easy Pieces on 18 February.
+            <VenueList
+              items={[
+                {
+                  name: "Pushkin House",
+                  url: "https://www.pushkinhouse.org",
+                },
+                {
+                  name: "The Black Kitchen",
+                  url: "https://www.instagram.com/theblackkitchenldn",
+                },
+              ]}
+            />
+            : the London School of Continental Philosophy&apos;s monthly
+            Philosophy and Cinema Encounters in Bloomsbury, each film paired
+            with a short philosophical text, and a Streatham restaurant&apos;s
+            Thursday movie night.
           </>
         ),
       },
