@@ -104,14 +104,12 @@
   line-height: 1.6;
 }
 
+/* OutlineHeading, so the stroke's inner joins are covered by the filled
+   text over it, as on the page heading. */
 .stepNumber {
   flex: none;
-  font-family: var(--font-montserrat), sans-serif;
   font-size: 56px;
-  font-weight: 900;
   line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 2px var(--color-neon-pink);
 }
 
 /* Hero: the conversations' posters dealt out as a fan, as a hand of cards. */

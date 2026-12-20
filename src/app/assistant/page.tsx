@@ -154,7 +154,7 @@ export default async function AssistantPage() {
           {STEPS.map((step, index) => (
             <li key={step}>
               <span className={styles.stepNumber} aria-hidden="true">
-                {index + 1}
+                <OutlineHeading as="div">{String(index + 1)}</OutlineHeading>
               </span>
               <p>{step}</p>
             </li>
