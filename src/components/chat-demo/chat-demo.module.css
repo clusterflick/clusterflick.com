@@ -125,7 +125,8 @@
   background: rgba(var(--color-electric-blue-rgb), 0.06);
   font-size: 13px;
   color: var(--color-light-gray);
-  animation: rise 0.3s ease both;
+  /* After the question's bubble has landed. */
+  animation: rise 0.3s ease 0.35s both;
 }
 
 .callHeading {
@@ -241,14 +242,65 @@
   font-size: 14px;
 }
 
+/* The input box. The question is typed here, as a reader would, and lands
+   in the log as a whole bubble once it's sent. */
 .composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0 14px 14px;
-  padding: 12px 16px;
+  padding: 10px 10px 10px 16px;
   border-radius: 12px;
-  font-size: 14px;
-  color: var(--color-muted-gray);
+  font-size: 15px;
+  color: var(--color-white);
   background: rgba(var(--color-white-rgb), 0.04);
   border: 1px solid rgba(var(--color-white-rgb), 0.08);
+  transition: border-color 0.2s ease;
+}
+
+.composing {
+  border-color: rgba(var(--color-neon-pink-rgb), 0.55);
+}
+
+.composerText {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.placeholder {
+  color: var(--color-muted-gray);
+}
+
+/* The send button: an arrow in a circle, lit while there's a question. */
+.send {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(var(--color-white-rgb), 0.08);
+  transition: background-color 0.2s ease;
+}
+
+.send::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--color-muted-gray);
+  border-left: 2px solid var(--color-muted-gray);
+  transform: translateY(2px) rotate(45deg);
+}
+
+.composing .send {
+  background: var(--color-neon-pink);
+}
+
+.composing .send::before {
+  border-color: var(--color-white);
 }
 
 .controls {
