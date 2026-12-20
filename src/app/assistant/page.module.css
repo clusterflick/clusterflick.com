@@ -108,8 +108,45 @@
    text over it, as on the page heading. */
 .stepNumber {
   flex: none;
+  /* One width for every digit, so the steps' text lines up. */
+  width: 52px;
+  text-align: center;
   font-size: 56px;
   line-height: 1;
+}
+
+/* Under "Ask it what's on": example questions typing themselves in and out,
+   like a prompt waiting for input. */
+.steps .prompt {
+  /* Two lines held, so a question that wraps doesn't move the page. */
+  min-height: 3.2em;
+  margin-top: 10px;
+  /* Keeps a trailing space while typing, so the caret doesn't jump. */
+  white-space: pre-wrap;
+  font-size: 15px;
+  color: var(--color-light-gray);
+}
+
+.promptMark {
+  margin-right: 8px;
+  font-weight: 700;
+  color: var(--color-neon-pink);
+}
+
+.promptCaret {
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--color-neon-pink);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 /* Hero: the conversations' posters dealt out as a fan, as a hand of cards. */

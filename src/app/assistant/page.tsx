@@ -15,6 +15,7 @@ import {
   getAssistantDemoPosters,
 } from "@/utils/get-assistant-demo";
 import { VENUE_COUNT_FLOOR } from "@/utils/venue-count";
+import ExampleQuestions from "./example-questions";
 import styles from "./page.module.css";
 
 const EARLY_ACCESS_HREF = `mailto:hello@clusterflick.com?subject=${encodeURIComponent(
@@ -40,12 +41,12 @@ const FEATURES = [
   {
     icon: "/images/icons/neon-projector.svg",
     title: "Search every listing",
-    text: "By place, day, time, format, rating, occasion, accessibility, director or cast, all in one sentence. It asks Clusterflick rather than guessing, so what it tells you is what's listed.",
+    text: "By place, day, time, format, rating, occasion, accessibility, director or cast, all in one sentence. Every answer comes from the listings, not guesswork.",
   },
   {
     icon: "/images/icons/neon-clapper.svg",
-    title: "Knows your lists, if you let it",
-    text: "Your watchlist, Seen list and venues, so it can find what you want to see near where you'll be and skip what you've seen. It only reads them, and you can disconnect it from your account any time.",
+    title: "Knows what you want to see",
+    text: "With your say-so, it reads your watchlist, Seen list and venues, so it finds what you're after and skips what you've seen. Disconnect it any time.",
   },
   {
     icon: "/images/icons/neon-ticket.svg",
@@ -107,10 +108,9 @@ export default async function AssistantPage() {
             Ask your AI assistant
           </OutlineHeading>
           <p className={styles.tagline}>
-            Connect your AI assistant to Clusterflick and ask what&apos;s on in
-            your own words. It searches every listing at over{" "}
-            {VENUE_COUNT_FLOOR} London venues, can check your watchlist, and
-            links you straight to the venue to book.
+            Ask what&apos;s on in your own words. Your assistant searches every
+            screening at over {VENUE_COUNT_FLOOR} London venues and sends you
+            straight to the venue to book.
           </p>
           <div className={styles.banner}>
             <p className={styles.bannerText}>
@@ -156,7 +156,10 @@ export default async function AssistantPage() {
               <span className={styles.stepNumber} aria-hidden="true">
                 <OutlineHeading as="div">{String(index + 1)}</OutlineHeading>
               </span>
-              <p>{step}</p>
+              <div>
+                <p>{step}</p>
+                {index === STEPS.length - 1 && <ExampleQuestions />}
+              </div>
             </li>
           ))}
         </ol>
