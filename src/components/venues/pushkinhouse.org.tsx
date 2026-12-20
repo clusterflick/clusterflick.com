@@ -4,26 +4,24 @@ function VenueBlurb() {
   return (
     <section>
       <p>
-        Pushkin House is an independent arts, cultural and social space on
-        Bloomsbury Square in <Link href="/london-cinemas/camden/">Camden</Link>,
-        exploring Russian, Eastern European, Caucasian and Central Asian
-        cultures and identities. It was founded at the beginning of the Cold War
-        by Russian émigrés, and its programme spans talks, reading groups,
-        workshops and exhibitions, alongside its own bookshop and bar.
+        Pushkin House sits in a Grade II listed house on Bloomsbury Square in{" "}
+        <Link href="/london-cinemas/camden/">Camden</Link>, &quot;an arts,
+        cultural and social space that explores, challenges and debates Russian
+        culture and identity today&quot;. It was founded at the beginning of the
+        Cold War by Russian émigrés, and now looks across Eastern European,
+        Caucasian and Central Asian cultures too, through talks, reading groups,
+        exhibitions and performances, with a bookshop and bar on site.
       </p>
       <p>
-        Its screenings come from the London School of Continental Philosophy,
-        whose monthly Philosophy and Cinema Encounters pair a film with a short
-        philosophical text. Each evening opens with an introduction to the
-        film&apos;s themes, then the screening, a collective reading and a
-        discussion, with no background in philosophy or film studies needed.
+        Its rooms are also hired out, and its Studio, with a projector and
+        surround sound, is set up to work as a screening room. Its film nights
+        are put on by outside groups using the house.
       </p>
     </section>
   );
 }
 
 export const seoDescription = "Bloomsbury arts and cultural space";
-export const seoHighlights =
-  "monthly film screenings paired with philosophy readings";
+export const seoHighlights = "film nights put on by outside groups";
 
 export default VenueBlurb;

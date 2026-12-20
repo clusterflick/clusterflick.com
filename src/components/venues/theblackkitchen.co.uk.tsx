@@ -4,21 +4,21 @@ function VenueBlurb() {
   return (
     <section>
       <p>
-        The Black Kitchen is a Caribbean, African and fusion restaurant on
+        The Black Kitchen is &quot;a modern Afro-Caribbean restaurant&quot; on
         Streatham High Road in{" "}
-        <Link href="/london-cinemas/lambeth/">Lambeth</Link>.
+        <Link href="/london-cinemas/lambeth/">Lambeth</Link>, serving halal
+        food, cocktails and brunch, with private dining for larger groups.
       </p>
       <p>
-        Every Thursday evening it runs an adults-only movie night, showing a
-        different film each week with free popcorn, and food and drinks to order
-        throughout the evening.
+        Beyond the dining room it puts on its own evening events, and its movie
+        nights are among them: intimate screenings in the restaurant, with free
+        popcorn.
       </p>
     </section>
   );
 }
 
-export const seoDescription = "Streatham Caribbean and African restaurant";
-export const seoHighlights =
-  "a weekly adults-only movie night with free popcorn";
+export const seoDescription = "Streatham Afro-Caribbean restaurant";
+export const seoHighlights = "intimate movie nights with free popcorn";
 
 export default VenueBlurb;
