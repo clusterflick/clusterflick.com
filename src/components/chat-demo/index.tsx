@@ -1,0 +1,376 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import clsx from "clsx";
+import Chip from "@/components/chip";
+import Button from "@/components/button";
+import PosterTile, { PosterTileList } from "@/components/poster-tile";
+import { useNow } from "@/hooks/use-now";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  formatRelativeDay,
+  formatShowingTime,
+} from "@clusterflick/catalogue/utils/format-date";
+import {
+  getLiveAssistantDemo,
+  type AssistantDemoArgument,
+  type AssistantDemoScenario,
+  type AssistantDemoTurn,
+} from "@/utils/get-assistant-demo";
+import styles from "./chat-demo.module.css";
+
+/** How far through a turn the replay is, in the order it happens. */
+const STAGES = ["ask", "search", "reply", "films"] as const;
+type Stage = (typeof STAGES)[number];
+
+type Playback =
+  // Everything shown at once: the static HTML, and a reduced-motion reader.
+  | { mode: "still" }
+  | { mode: "playing"; turn: number; stage: Stage }
+  | { mode: "done" };
+
+const TYPE_MS_PER_CHARACTER = 28;
+const STREAM_MS_PER_WORD = 45;
+const PAUSE_AFTER_ASK_MS = 400;
+const SEARCH_MS = 1100;
+/** Long enough to look at the films before the next question starts. */
+const PAUSE_AFTER_FILMS_MS = 1800;
+
+interface ChatDemoProps {
+  /** The conversations, built at build time (`getAssistantDemo`). */
+  scenarios: AssistantDemoScenario[];
+  /** When the listings were built, for the static HTML (`useNow`). */
+  builtAt: string;
+}
+
+/**
+ * An example conversation with an AI assistant connected to Clusterflick,
+ * replayed: the question types itself in, the assistant asks Clusterflick
+ * (shown as the tool call it makes), and answers with films. The films are
+ * real, built from the listings, and drop out as their showings start.
+ *
+ * It plays the first conversation once it scrolls into view, and any other
+ * when its chip is picked. The static HTML and a reduced-motion reader get the
+ * whole conversation at once.
+ */
+export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
+  const now = useNow(builtAt).getTime();
+  const live = useMemo(
+    () => getLiveAssistantDemo(scenarios, now),
+    [scenarios, now],
+  );
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [playback, setPlayback] = useState<Playback>({ mode: "still" });
+  // Counts plays, so a replay mounts its messages afresh and types them again.
+  const [run, setRun] = useState(0);
+  const windowRef = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+  const name = useId();
+
+  const scenario =
+    live.find((candidate) => candidate.id === selectedId) ?? live[0];
+
+  const play = (id: string) => {
+    started.current = true;
+    setSelectedId(id);
+    setRun((count) => count + 1);
+    setPlayback(
+      reducedMotion
+        ? { mode: "done" }
+        : { mode: "playing", turn: 0, stage: "ask" },
+    );
+  };
+
+  // Plays the first conversation once the window is mostly in view. Until
+  // then the stylesheet hides the still conversation for readers who will
+  // see it played, so it doesn't appear and then clear.
+  useEffect(() => {
+    const element = windowRef.current;
+    if (!element || started.current || !scenario) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || started.current) return;
+        observer.disconnect();
+        play(scenario.id);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+    // `play` reads the latest reduced-motion setting when it fires.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scenario?.id]);
+
+  // The timed steps; typing and streaming advance themselves when done.
+  useEffect(() => {
+    if (playback.mode !== "playing" || !scenario) return;
+    const { turn, stage } = playback;
+    let next: Playback;
+    let delay: number;
+    if (stage === "search") {
+      next = { mode: "playing", turn, stage: "reply" };
+      delay = SEARCH_MS;
+    } else if (stage === "films") {
+      next =
+        turn + 1 < scenario.turns.length
+          ? { mode: "playing", turn: turn + 1, stage: "ask" }
+          : { mode: "done" };
+      delay = PAUSE_AFTER_FILMS_MS;
+    } else {
+      return;
+    }
+    const timeout = setTimeout(() => setPlayback(next), delay);
+    return () => clearTimeout(timeout);
+  }, [playback, scenario]);
+
+  if (!scenario) return null;
+
+  const advance = (turn: number, stage: Stage) => () =>
+    setPlayback((current) =>
+      current.mode === "playing" &&
+      current.turn === turn &&
+      current.stage === stage
+        ? {
+            mode: "playing",
+            turn,
+            stage: STAGES[STAGES.indexOf(stage) + 1],
+          }
+        : current,
+    );
+
+  const isPlaying = playback.mode === "playing";
+
+  return (
+    <div className={styles.demo}>
+      <div
+        ref={windowRef}
+        className={styles.window}
+        data-playback={playback.mode}
+        role="group"
+        aria-label="Example conversation with an AI assistant"
+      >
+        <div className={styles.titleBar} aria-hidden="true">
+          <span className={styles.titleDot} />
+          <span className={styles.titleText}>Your assistant</span>
+          <span className={styles.connected}>Connected to Clusterflick</span>
+        </div>
+        <div className={styles.log}>
+          {scenario.turns.map((turn, index) => {
+            const reached =
+              playback.mode !== "playing"
+                ? STAGES.length
+                : index < playback.turn
+                  ? STAGES.length
+                  : index === playback.turn
+                    ? STAGES.indexOf(playback.stage) + 1
+                    : 0;
+            if (reached === 0) return null;
+            const current = isPlaying && index === playback.turn;
+            return (
+              <Turn
+                key={`${scenario.id}-${run}-${index}`}
+                turn={turn}
+                now={now}
+                reached={reached}
+                animate={current}
+                onAsked={() =>
+                  setTimeout(advance(index, "ask"), PAUSE_AFTER_ASK_MS)
+                }
+                onReplied={advance(index, "reply")}
+              />
+            );
+          })}
+        </div>
+        <div className={styles.composer} aria-hidden="true">
+          Ask about films in London…
+        </div>
+      </div>
+
+      <div className={styles.controls}>
+        <span className={styles.controlsLabel} id={`${name}-label`}>
+          Try asking about
+        </span>
+        <div
+          className={styles.chips}
+          role="radiogroup"
+          aria-labelledby={`${name}-label`}
+        >
+          {live.map((candidate) => (
+            <Chip
+              key={candidate.id}
+              type="radio"
+              name={name}
+              value={candidate.id}
+              label={candidate.label}
+              checked={candidate.id === scenario.id}
+              onChange={play}
+              onClick={() => {
+                if (candidate.id === scenario.id) play(candidate.id);
+              }}
+            />
+          ))}
+        </div>
+        {playback.mode === "done" && !reducedMotion && (
+          <Button variant="link" size="sm" onClick={() => play(scenario.id)}>
+            Replay
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface TurnProps {
+  turn: AssistantDemoTurn;
+  now: number;
+  /** How many of the turn's stages are showing, 1 to 4. */
+  reached: number;
+  /** Whether this is the turn being played, whose text types itself out. */
+  animate: boolean;
+  onAsked: () => void;
+  onReplied: () => void;
+}
+
+function Turn({ turn, now, reached, animate, onAsked, onReplied }: TurnProps) {
+  const asking = animate && reached === 1;
+  const searching = animate && reached === 2;
+  const replying = animate && reached === 3;
+  return (
+    <>
+      <div className={clsx(styles.message, styles.ask)}>
+        <Typed
+          text={turn.ask}
+          unit="character"
+          active={asking}
+          onDone={onAsked}
+        />
+      </div>
+      {reached >= 2 && (
+        <ToolCall
+          tool={turn.call.tool}
+          args={turn.call.args}
+          searching={searching}
+        />
+      )}
+      {reached >= 3 && (
+        <div className={clsx(styles.message, styles.reply)}>
+          <Typed
+            text={turn.reply}
+            unit="word"
+            active={replying}
+            onDone={onReplied}
+          />
+        </div>
+      )}
+      {reached >= 4 && turn.films.length > 0 && (
+        <PosterTileList className={styles.films}>
+          {turn.films.map((film) => {
+            const [showing] = film.showings;
+            return (
+              <PosterTile
+                key={film.id}
+                title={film.title}
+                posterPath={film.posterPath}
+                href={film.href}
+                details={film.credit ? [film.credit] : []}
+                note={{
+                  label: showing.label ?? film.label,
+                  detail: `${formatRelativeDay(showing.time, now)}, ${formatShowingTime(showing.time)}`,
+                  venue: showing.venueName,
+                }}
+              />
+            );
+          })}
+        </PosterTileList>
+      )}
+    </>
+  );
+}
+
+interface TypedProps {
+  text: string;
+  /** Typed a character at a time, as a person types, or a word at a time, as a model streams. */
+  unit: "character" | "word";
+  active: boolean;
+  onDone: () => void;
+}
+
+/**
+ * Text that writes itself out while `active`, and is whole otherwise. The
+ * whole text is what a screen reader gets, either way.
+ */
+function Typed({ text, unit, active, onDone }: TypedProps) {
+  const parts = useMemo(
+    () => (unit === "word" ? text.split(/(?<= )/) : Array.from(text)),
+    [text, unit],
+  );
+  const [shown, setShown] = useState(active ? 0 : parts.length);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    let count = 0;
+    const interval = setInterval(
+      () => {
+        count += 1;
+        setShown(count);
+        if (count >= parts.length) {
+          clearInterval(interval);
+          onDoneRef.current();
+        }
+      },
+      unit === "word" ? STREAM_MS_PER_WORD : TYPE_MS_PER_CHARACTER,
+    );
+    return () => clearInterval(interval);
+  }, [active, parts, unit]);
+
+  const visible = active ? parts.slice(0, shown).join("") : text;
+  return (
+    <>
+      <span className={styles.visuallyHidden}>{text}</span>
+      <span aria-hidden="true">
+        {visible}
+        {active && <span className={styles.caret} />}
+      </span>
+    </>
+  );
+}
+
+/** An argument as JSON would write it, with a space after each comma. */
+function formatArgument(value: AssistantDemoArgument["value"]): string {
+  return Array.isArray(value)
+    ? `[${value.map((item) => JSON.stringify(item)).join(", ")}]`
+    : JSON.stringify(value);
+}
+
+function ToolCall({
+  tool,
+  args,
+  searching,
+}: {
+  tool: string;
+  args: AssistantDemoArgument[];
+  searching: boolean;
+}) {
+  return (
+    <div className={clsx(styles.call, searching && styles.callSearching)}>
+      <p className={styles.callHeading}>
+        <span className={styles.callIcon} aria-hidden="true" />
+        {searching ? "Searching Clusterflick…" : "Searched Clusterflick"}
+        <code className={styles.callTool}>{tool}</code>
+      </p>
+      <dl className={styles.callArgs}>
+        {args.map(({ name, value }) => (
+          <div key={name} className={styles.callArg}>
+            <dt>{name}</dt>
+            <dd>{formatArgument(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}

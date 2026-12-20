@@ -60,7 +60,7 @@ export interface FeaturedScreening {
   weekShowings: number;
 }
 
-function getCredit(movie: Movie, data: CinemaData): string | null {
+export function getCredit(movie: Movie, data: CinemaData): string | null {
   const directors = (movie.directors ?? [])
     .map((id) => data.people[id]?.name)
     .filter((name): name is string => Boolean(name));
