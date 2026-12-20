@@ -500,7 +500,10 @@ capability again on its calls, so revoking it switches the assistant off.
 soon" banner, an early-access `mailto:`, and a replayed conversation
 (`ChatDemo`). Until it opens the page is linked from nowhere, left out of the
 sitemap and `noindex`; at launch, link it, add it to the sitemap and drop the
-`robots` line. The conversation is built from the listings at build time
+`robots` line. A reader who already has `assistantAccess` isn't asked to
+email for it: once their capabilities are read, the banner says they have
+early access and links to `/personalise/#assistant`, which opens the AI
+assistant panel. The conversation is built from the listings at build time
 (`getAssistantDemo`, `src/utils/get-assistant-demo.ts`): the questions and
 the assistant's sentences are fixed, and the films are the site's own filters
 run over the dataset, the same searches the tool calls shown would make. So
