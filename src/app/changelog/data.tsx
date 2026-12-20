@@ -71,6 +71,25 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-20",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added the{" "}
+            <Festival
+              name="ANZ Film Festival"
+              url="https://www.londonaustfilm.com/anzff2027"
+            />
+            , a weekend of Australian and New Zealand film at Finsbury Park
+            Picturehouse, 29–31 January.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-18",
     changes: [
       {
