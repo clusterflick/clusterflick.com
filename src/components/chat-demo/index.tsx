@@ -45,7 +45,8 @@ interface ChatDemoProps {
 
 /**
  * An example conversation with an AI assistant connected to Clusterflick,
- * replayed: the question types itself in, the assistant asks Clusterflick
+ * replayed: the question is typed into the input box and sent, the
+ * assistant asks Clusterflick
  * (shown as the tool call it makes), and answers in text with links, as
  * an assistant does: each film's page and the venue's own booking page. The films are
  * real, built from the listings, and drop out as their showings start.
@@ -141,6 +142,11 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
     );
 
   const isPlaying = playback.mode === "playing";
+  // The question being typed, in the input box, before it is sent.
+  const typing =
+    playback.mode === "playing" && playback.stage === "ask"
+      ? playback.turn
+      : null;
 
   return (
     <div className={styles.demo}>
@@ -175,16 +181,33 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
                 now={now}
                 reached={reached}
                 animate={current}
-                onAsked={() =>
-                  setTimeout(advance(index, "ask"), PAUSE_AFTER_ASK_MS)
-                }
                 onReplied={advance(index, "reply")}
               />
             );
           })}
         </div>
-        <div className={styles.composer} aria-hidden="true">
-          Ask about films in London…
+        <div
+          className={clsx(styles.composer, typing !== null && styles.composing)}
+          aria-hidden="true"
+        >
+          <span className={styles.composerText}>
+            {typing !== null ? (
+              <Typed
+                key={`${scenario.id}-${run}-${typing}`}
+                text={scenario.turns[typing].ask}
+                unit="character"
+                active
+                onDone={() =>
+                  setTimeout(advance(typing, "ask"), PAUSE_AFTER_ASK_MS)
+                }
+              />
+            ) : (
+              <span className={styles.placeholder}>
+                Ask about films in London…
+              </span>
+            )}
+          </span>
+          <span className={styles.send} />
         </div>
       </div>
 
@@ -225,35 +248,29 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
 interface TurnProps {
   turn: AssistantDemoTurn;
   now: number;
-  /** How many of the turn's stages are showing, 1 to 4. */
+  /**
+   * How many of the turn's stages have been reached, 1 to 4. At 1 the
+   * question is still being typed in the input box, so nothing is in the log.
+   */
   reached: number;
-  /** Whether this is the turn being played, whose text types itself out. */
+  /** Whether this is the turn being played, whose reply streams in. */
   animate: boolean;
-  onAsked: () => void;
   onReplied: () => void;
 }
 
-function Turn({ turn, now, reached, animate, onAsked, onReplied }: TurnProps) {
-  const asking = animate && reached === 1;
+function Turn({ turn, now, reached, animate, onReplied }: TurnProps) {
+  // Until it is sent, the question is in the input box, not the log.
+  if (reached < 2) return null;
   const searching = animate && reached === 2;
   const replying = animate && reached === 3;
   return (
     <>
-      <div className={clsx(styles.message, styles.ask)}>
-        <Typed
-          text={turn.ask}
-          unit="character"
-          active={asking}
-          onDone={onAsked}
-        />
-      </div>
-      {reached >= 2 && (
-        <ToolCall
-          tool={turn.call.tool}
-          args={turn.call.args}
-          searching={searching}
-        />
-      )}
+      <div className={clsx(styles.message, styles.ask)}>{turn.ask}</div>
+      <ToolCall
+        tool={turn.call.tool}
+        args={turn.call.args}
+        searching={searching}
+      />
       {reached >= 3 && (
         <div className={clsx(styles.message, styles.reply)}>
           <p className={styles.replyText}>
