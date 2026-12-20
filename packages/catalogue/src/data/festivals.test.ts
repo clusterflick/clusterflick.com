@@ -576,3 +576,30 @@ describe("Irish Film Festival London matchers", () => {
     );
   });
 });
+
+describe("ANZ Film Festival matchers", () => {
+  const claimedBy = (title: string): string[] =>
+    FESTIVALS.filter(({ matchers }) =>
+      matchers.some((matcher) => {
+        const titleQuery = matcher[FilterId.ShowingTitleSearch];
+        return (
+          typeof titleQuery === "string" &&
+          matchesSearchQuery(title, normalizeForSearch(titleQuery))
+        );
+      }),
+    ).map(({ id }) => id);
+
+  it.each([
+    "ANZ FILM FESTIVAL: THE FOX",
+    "ANZ Film Festival: Footrot Flats: The Dog's Tale",
+    "ANZ Film Festival: Yesterday Island + Q+A",
+  ])("claims %s and nothing else claims it", (title) => {
+    expect(claimedBy(title)).toEqual(["anz-film-festival"]);
+  });
+
+  it("leaves the London Australian Film Festival's screenings alone", () => {
+    expect(claimedBy("LAFF 2026: Shorts Showcase")).not.toContain(
+      "anz-film-festival",
+    );
+  });
+});

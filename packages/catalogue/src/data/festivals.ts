@@ -1280,4 +1280,18 @@ export const FESTIVALS: Festival[] = [
       },
     ],
   },
+  {
+    id: "anz-film-festival",
+    name: "ANZ Film Festival",
+    url: "https://www.londonaustfilm.com/anzff2027",
+    aliases: ["anzff", "australia and new zealand film festival"],
+    matchers: [
+      {
+        // Picturehouse Finsbury Park's "ANZ Film Festival: Lomu" and the
+        // rest, 29–31 January 2027. No year in the match, as each edition
+        // uses the same prefix.
+        [FilterId.ShowingTitleSearch]: "ANZ Film Festival",
+      },
+    ],
+  },
 ];
