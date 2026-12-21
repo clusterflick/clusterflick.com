@@ -2,20 +2,17 @@ function FilmClubBlurb() {
   return (
     <section>
       <p>
-        Midweek Cinema is a London film club built around the quieter end of the
-        week, screening Monday to Thursday at 7pm in pubs and bars rather than
-        cinemas. The club brings a proper big screen and quality projection; the
-        venue brings the room, the bar, and the atmosphere. Screenings move
-        around the city, and audiences are encouraged to suggest both films and
-        new venues. It is pitched as a night out rather than only a screening —
-        one film, drinks and popcorn, and an audience you can join on your own
-        as easily as with friends.
+        Midweek Cinema is a members&apos; cinema at Plaza Camden, the former
+        Camden cinema that it fills with some of the greatest films of all time.
+        Membership is a monthly subscription that gets you a free ticket to
+        every screening, cancellable at any time. Tickets go on sale 48 hours
+        before each screening, so the seats go to people who mean to come.
       </p>
     </section>
   );
 }
 
 export const seoDescription =
-  "a London film club screening Monday to Thursday at 7pm in pubs and bars, with a proper big screen and a drink in hand";
+  "a members' cinema at Plaza Camden screening classic films, where one monthly membership gets you into every screening";
 
 export default FilmClubBlurb;
