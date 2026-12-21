@@ -496,7 +496,7 @@ export const FILM_CLUBS: FilmClub[] = [
     id: "midweek-cinema",
     name: "Midweek Cinema",
     kind: "community",
-    url: "https://www.instagram.com/midweekcinema/",
+    url: "https://midweekcinema.com",
     aliases: [],
     matchers: [
       { [FilterId.ShowingTitleSearch]: "Midweek Cinema" },
