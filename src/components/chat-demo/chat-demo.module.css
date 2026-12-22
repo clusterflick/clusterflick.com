@@ -61,13 +61,22 @@
 
 /* Grows downward as the conversation plays, which moves nothing above it,
    so the question stays in view beside its answer. The floor keeps a short
-   conversation from looking like a broken window. */
+   conversation from looking like a broken window, and the component raises it
+   to the height already reached when another conversation is picked. */
 .log {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-height: 380px;
   padding: 22px 18px;
+}
+
+/* The conversation being replaced, for FADE_OUT_MS in the component. The
+   transition is only here, so the next one starts at full opacity. */
+.leaving .log,
+.leaving .composerText {
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 /* Until it plays, a reader who will see it played doesn't see the still
