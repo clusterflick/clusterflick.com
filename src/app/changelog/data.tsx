@@ -71,6 +71,25 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-22",
+    changes: [
+      {
+        tag: "New festival",
+        body: ({ Festival }) => (
+          <>
+            Added{" "}
+            <Festival
+              name="Serbian Film Festival UK"
+              url="https://liberatingcinema.org.uk/serbianfilmfestivaluk/"
+            />
+            , back for its third edition in March with screenings at Finsbury
+            Park Picturehouse.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-20",
     changes: [
       {
