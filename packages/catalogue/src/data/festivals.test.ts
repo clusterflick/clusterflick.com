@@ -603,3 +603,40 @@ describe("ANZ Film Festival matchers", () => {
     );
   });
 });
+
+describe("Serbian Film Festival UK matchers", () => {
+  const claimedBy = (title: string, notes = ""): string[] =>
+    FESTIVALS.filter(({ matchers }) =>
+      matchers.some((matcher) => {
+        const titleQuery = matcher[FilterId.ShowingTitleSearch];
+        const notesQuery = matcher[FilterId.PerformanceNotesSearch];
+        return (
+          (typeof titleQuery === "string" &&
+            matchesSearchQuery(title, normalizeForSearch(titleQuery))) ||
+          (typeof notesQuery === "string" &&
+            matchesSearchQuery(notes, normalizeForSearch(notesQuery)))
+        );
+      }),
+    ).map(({ id }) => id);
+
+  it.each([
+    "Premiere: Andrej Šepetkovski's Riches + Intro",
+    "I Even Met Happy Gypsies at 60 + Introduction",
+  ])("claims %s by its note and nothing else claims it", (title) => {
+    expect(
+      claimedBy(
+        title,
+        "Presented by Serbian Film Festival UK\nAd and Trailer Free",
+      ),
+    ).toEqual(["serbian-film-festival-uk"]);
+  });
+
+  it("does not claim a screening without the note", () => {
+    expect(
+      claimedBy(
+        "I Even Met Happy Gypsies at 60 + Introduction",
+        "Ad and Trailer Free",
+      ),
+    ).not.toContain("serbian-film-festival-uk");
+  });
+});

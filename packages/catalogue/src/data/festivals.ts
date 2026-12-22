@@ -1294,4 +1294,23 @@ export const FESTIVALS: Festival[] = [
       },
     ],
   },
+  {
+    id: "serbian-film-festival-uk",
+    name: "Serbian Film Festival UK",
+    url: "https://liberatingcinema.org.uk/serbianfilmfestivaluk/",
+    aliases: ["liberating cinema"],
+    matchers: [
+      {
+        // Picturehouse Finsbury Park's "Presented by Serbian Film Festival UK",
+        // on Riches and I Even Met Happy Gypsies, 6-7 March 2027. The venue
+        // names the festival only in its blurb, which the pipeline reads into
+        // this note; the titles never mention it.
+        [FilterId.PerformanceNotesSearch]: "Serbian Film Festival UK",
+      },
+      {
+        // No venue has titled a screening this way yet; here for one that does.
+        [FilterId.ShowingTitleSearch]: "Serbian Film Festival UK",
+      },
+    ],
+  },
 ];
