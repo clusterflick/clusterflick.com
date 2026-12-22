@@ -87,6 +87,43 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                {
+                  name: "Padel Social Club Earls Court",
+                  url: "https://padelsocial.club/pages/earls-court",
+                },
+                {
+                  name: "Padel Social Club Paddington",
+                  url: "https://padelsocial.club/pages/paddington",
+                },
+                {
+                  name: "Padel Social Club The O2",
+                  url: "https://padelsocial.club/pages/the-o2",
+                },
+                {
+                  name: "Ridley Road Market Bar",
+                  url: "https://www.ridleyroadmarketbar.com",
+                },
+                { name: "Blinkink", url: "https://www.blinkink.co.uk" },
+                {
+                  name: "The King's Arms Wandsworth",
+                  url: "https://www.kingsarmswandsworth.co.uk",
+                },
+              ]}
+            />
+            : courtside movie nights at three padel clubs, a film club&apos;s
+            night at a Dalston bar, a London Short Film Festival programme at a
+            Holloway animation studio, and Sunday films in a Wandsworth pub
+            garden.
+          </>
+        ),
+      },
     ],
   },
   {
