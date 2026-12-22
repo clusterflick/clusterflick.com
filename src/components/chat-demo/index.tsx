@@ -35,6 +35,8 @@ const PAUSE_AFTER_ASK_MS = 400;
 const SEARCH_MS = 1100;
 /** Long enough to look at the films before the next question starts. */
 const PAUSE_AFTER_FILMS_MS = 1800;
+/** Matches the fade on `.leaving` in the stylesheet. */
+const FADE_OUT_MS = 250;
 
 interface ChatDemoProps {
   /** The conversations, built at build time (`getAssistantDemo`). */
@@ -52,8 +54,9 @@ interface ChatDemoProps {
  * real, built from the listings, and drop out as their showings start.
  *
  * It plays the first conversation once it scrolls into view, and any other
- * when its chip is picked. The static HTML and a reduced-motion reader get the
- * whole conversation at once.
+ * when its chip is picked: the one showing fades out first, and the window
+ * keeps its height so the page below stays put. The static HTML and a
+ * reduced-motion reader get the whole conversation at once.
  */
 export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
   const now = useNow(builtAt).getTime();
@@ -66,12 +69,19 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
   const [playback, setPlayback] = useState<Playback>({ mode: "still" });
   // Counts plays, so a replay mounts its messages afresh and types them again.
   const [run, setRun] = useState(0);
+  // The conversation picked, while the one before it fades out.
+  const [leavingFor, setLeavingFor] = useState<string | null>(null);
+  // The height the log had reached when the last conversation was cleared.
+  const [heldHeight, setHeldHeight] = useState<number>();
   const windowRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const name = useId();
 
   const scenario =
     live.find((candidate) => candidate.id === selectedId) ?? live[0];
+  // The chip answers a pick at once, before the conversation changes.
+  const checkedId = leavingFor ?? scenario?.id;
 
   const play = (id: string) => {
     started.current = true;
@@ -85,6 +95,16 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
   };
 
   /**
+   * Replaces the conversation showing. The log is kept at least as tall as it
+   * was, so emptying it doesn't pull up the chips and the page below.
+   */
+  const swap = (id: string) => {
+    setHeldHeight(logRef.current?.offsetHeight);
+    setLeavingFor(null);
+    play(id);
+  };
+
+  /**
    * A conversation the reader picked, or replayed. It starts again from its
    * question at the top of the window, while the chips sit below it, so on a
    * phone the reader would be left at the foot of an empty window: the
@@ -92,7 +112,9 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
    * when it isn't, so a pick on a large screen doesn't move the page.
    */
   const pick = (id: string) => {
-    play(id);
+    // The still conversation is hidden until it plays, so has nothing to fade.
+    if (reducedMotion || playback.mode === "still") swap(id);
+    else setLeavingFor(id);
     const element = windowRef.current;
     const scrollMargin = element
       ? parseFloat(getComputedStyle(element).scrollMarginTop) || 0
@@ -125,9 +147,18 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenario?.id]);
 
+  // Swaps the conversations once the old one has faded out.
+  useEffect(() => {
+    if (leavingFor === null) return;
+    const timeout = setTimeout(() => swap(leavingFor), FADE_OUT_MS);
+    return () => clearTimeout(timeout);
+    // `swap` reads the latest reduced-motion setting when it fires.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leavingFor]);
+
   // The timed steps; typing and streaming advance themselves when done.
   useEffect(() => {
-    if (playback.mode !== "playing" || !scenario) return;
+    if (playback.mode !== "playing" || !scenario || leavingFor !== null) return;
     const { turn, stage } = playback;
     let next: Playback;
     let delay: number;
@@ -145,7 +176,7 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
     }
     const timeout = setTimeout(() => setPlayback(next), delay);
     return () => clearTimeout(timeout);
-  }, [playback, scenario]);
+  }, [playback, scenario, leavingFor]);
 
   if (!scenario) return null;
 
@@ -173,7 +204,7 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
     <div className={styles.demo}>
       <div
         ref={windowRef}
-        className={styles.window}
+        className={clsx(styles.window, leavingFor !== null && styles.leaving)}
         data-playback={playback.mode}
         role="group"
         aria-label="Example conversation with an AI assistant"
@@ -183,7 +214,11 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
           <span className={styles.titleText}>Your assistant</span>
           <span className={styles.connected}>Connected to Clusterflick</span>
         </div>
-        <div className={styles.log}>
+        <div
+          ref={logRef}
+          className={styles.log}
+          style={{ minHeight: heldHeight }}
+        >
           {scenario.turns.map((turn, index) => {
             const reached =
               playback.mode !== "playing"
@@ -248,15 +283,15 @@ export default function ChatDemo({ scenarios, builtAt }: ChatDemoProps) {
               name={name}
               value={candidate.id}
               label={candidate.label}
-              checked={candidate.id === scenario.id}
+              checked={candidate.id === checkedId}
               onChange={pick}
               onClick={() => {
-                if (candidate.id === scenario.id) pick(candidate.id);
+                if (candidate.id === checkedId) pick(candidate.id);
               }}
             />
           ))}
         </div>
-        {playback.mode === "done" && !reducedMotion && (
+        {playback.mode === "done" && leavingFor === null && !reducedMotion && (
           <Button variant="link" size="sm" onClick={() => pick(scenario.id)}>
             Replay
           </Button>

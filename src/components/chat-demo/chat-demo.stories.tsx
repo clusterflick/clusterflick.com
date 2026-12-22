@@ -10,7 +10,8 @@ import type {
  * to Clusterflick: the question types itself in, the tool call the assistant
  * makes is shown searching and then searched, and the answer streams in with
  * its films as a numbered list of links, as an assistant writes them: the
- * film's page, the venue's, and the venue's own booking page. A row of chips picks another conversation.
+ * film's page, the venue's, and the venue's own booking page. A row of chips picks another conversation:
+ * the one showing fades out, and the window keeps its height.
  *
  * It plays once it scrolls into view. The static HTML, a reader with reduced
  * motion and a reader without scripting see the whole conversation at once.
