@@ -71,6 +71,22 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-23",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/mascara-film-club">Mascara Film Club</Link>,
+            an artist-run club showing artists&apos; moving image, mostly in
+            north-east London.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-22",
     changes: [
       {
