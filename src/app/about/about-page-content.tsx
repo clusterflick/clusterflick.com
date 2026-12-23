@@ -20,13 +20,60 @@ import PopcornLogo from "@/components/popcorn-logo";
 import StatusSection from "./components/status-section";
 import WhySection from "./components/why-section";
 import type { StatusStats } from "./components/status-section/get-status-stats";
-import { socialLinks, partnerSites, features, ratingSources } from "./data";
+import {
+  socialLinks,
+  partnerSites,
+  featuredOn,
+  features,
+  ratingSources,
+  type PartnerSite,
+} from "./data";
 import { VENUE_COUNT } from "@/utils/venue-count";
 import styles from "./page.module.css";
 
 interface AboutPageContentProps {
   /** The release's figures, counted at build time by `getStatusStats`. */
   stats: StatusStats;
+}
+
+interface PartnerCardProps {
+  site: PartnerSite;
+  /** The description is the site's own words about us, so show it as a quote. */
+  isQuote?: boolean;
+}
+
+function PartnerCard({ site, isQuote = false }: PartnerCardProps) {
+  return (
+    <LinkCard
+      href={site.url}
+      variant="social"
+      className={styles.compactCard}
+      // A label replaces the card's text for screen readers, which would lose
+      // the quote
+      aria-label={isQuote ? undefined : `Visit ${site.name}`}
+    >
+      <span className={styles.partnerLogo}>
+        {site.logo ? (
+          <Image
+            src={site.logo}
+            alt={`${site.name} logo`}
+            width={48}
+            height={48}
+          />
+        ) : (
+          <span className={styles.partnerInitial} aria-hidden>
+            {site.name.charAt(0)}
+          </span>
+        )}
+      </span>
+      <CardContent>
+        <strong>{site.name}</strong>
+        <span className={styles.partnerDescription}>
+          {isQuote ? <q>{site.description}</q> : site.description}
+        </span>
+      </CardContent>
+    </LinkCard>
+  );
 }
 
 /**
@@ -103,34 +150,20 @@ export default function AboutPageContent({ stats }: AboutPageContentProps) {
           >
             <CardGrid>
               {partnerSites.map((site) => (
-                <LinkCard
-                  key={site.name}
-                  href={site.url}
-                  variant="social"
-                  className={styles.compactCard}
-                  aria-label={`Visit ${site.name}`}
-                >
-                  <span className={styles.partnerLogo}>
-                    {site.logo ? (
-                      <Image
-                        src={site.logo}
-                        alt={`${site.name} logo`}
-                        width={48}
-                        height={48}
-                      />
-                    ) : (
-                      <span className={styles.partnerInitial} aria-hidden>
-                        {site.name.charAt(0)}
-                      </span>
-                    )}
-                  </span>
-                  <CardContent>
-                    <strong>{site.name}</strong>
-                    <span className={styles.partnerDescription}>
-                      {site.description}
-                    </span>
-                  </CardContent>
-                </LinkCard>
+                <PartnerCard key={site.name} site={site} />
+              ))}
+            </CardGrid>
+          </ContentSection>
+
+          <ContentSection
+            title="Featured On"
+            as="h3"
+            align="center"
+            intro="We're a Culture Champion on Big Up London, and the London guide in Smallest Show's resources. In their words:"
+          >
+            <CardGrid>
+              {featuredOn.map((site) => (
+                <PartnerCard key={site.name} site={site} isQuote />
               ))}
             </CardGrid>
           </ContentSection>

@@ -73,7 +73,7 @@ export const socialLinks = [
   },
 ];
 
-interface PartnerSite {
+export interface PartnerSite {
   name: string;
   description: string;
   url: string;
@@ -81,6 +81,7 @@ interface PartnerSite {
   logo?: string;
 }
 
+// Broadest and most established first, then the smaller and personal projects
 export const partnerSites: PartnerSite[] = [
   {
     name: "CultureCity.London",
@@ -90,11 +91,25 @@ export const partnerSites: PartnerSite[] = [
     logo: "/images/partners/culturecity.jpg",
   },
   {
-    name: "FilmHose",
+    name: "Cultur Vultur",
     description:
-      "Showtimes for art house films and repertory screenings across London's independent cinema scene.",
-    url: "https://filmhose.uk",
-    logo: "/images/partners/filmhose.svg",
+      "Q&As, filmmaker talks, premieres and special screenings at London cinemas.",
+    url: "https://culturvultur.com",
+    logo: "/images/partners/culturvultur.svg",
+  },
+  {
+    name: "kino.cat",
+    description:
+      "Cinema listings on a map for cities around the world, including London, with filters for language versions and genres.",
+    url: "https://kino.cat/en/london",
+    logo: "/images/partners/kinocat.svg",
+  },
+  {
+    name: "CineSum",
+    description:
+      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
+    url: "https://cinesum.com",
+    logo: "/images/partners/cinesum.jpg",
   },
   {
     name: "Every Cinema London",
@@ -104,11 +119,11 @@ export const partnerSites: PartnerSite[] = [
     logo: "/images/partners/everycinema.svg",
   },
   {
-    name: "Cultur Vultur",
+    name: "FilmHose",
     description:
-      "Q&As, filmmaker talks, premieres and special screenings at London cinemas.",
-    url: "https://culturvultur.com",
-    logo: "/images/partners/culturvultur.svg",
+      "Showtimes for art house films and repertory screenings across London's independent cinema scene.",
+    url: "https://filmhose.uk",
+    logo: "/images/partners/filmhose.svg",
   },
   {
     name: "Cartelita",
@@ -129,19 +144,24 @@ export const partnerSites: PartnerSite[] = [
     url: "https://aduncan2.github.io/whats-playing/",
     logo: "/images/partners/whatsplaying.png",
   },
+];
+
+// Sites that feature us. Each description is quoted word for word from the page
+// it links to, so check it there before changing it.
+export const featuredOn: PartnerSite[] = [
   {
-    name: "CineSum",
+    name: "Big Up London",
     description:
-      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
-    url: "https://cinesum.com",
-    logo: "/images/partners/cinesum.jpg",
+      "Its work helps audiences find small cinemas, repertory programmes and accessible screenings by the people programming them.",
+    url: "https://bigup.london/",
+    logo: "/images/partners/biguplondon.png",
   },
   {
-    name: "NepalUK",
+    name: "Smallest Show",
     description:
-      "Independent news and community tools for the Nepalese community in the UK, including cinema showtimes and a history of past screenings.",
-    url: "https://nepaluk.com/entertainment",
-    logo: "/images/partners/nepaluk.jpg",
+      "What's on across more than 500 London venues, with its data open for other guides to build on.",
+    url: "https://smallest.show/resources/",
+    logo: "/images/partners/smallestshow.png",
   },
 ];
 
