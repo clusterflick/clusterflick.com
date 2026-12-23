@@ -81,6 +81,7 @@ interface PartnerSite {
   logo?: string;
 }
 
+// Broadest and most established first, then the smaller and personal projects
 export const partnerSites: PartnerSite[] = [
   {
     name: "CultureCity.London",
@@ -90,11 +91,25 @@ export const partnerSites: PartnerSite[] = [
     logo: "/images/partners/culturecity.jpg",
   },
   {
-    name: "FilmHose",
+    name: "Cultur Vultur",
     description:
-      "Showtimes for art house films and repertory screenings across London's independent cinema scene.",
-    url: "https://filmhose.uk",
-    logo: "/images/partners/filmhose.svg",
+      "Q&As, filmmaker talks, premieres and special screenings at London cinemas.",
+    url: "https://culturvultur.com",
+    logo: "/images/partners/culturvultur.svg",
+  },
+  {
+    name: "kino.cat",
+    description:
+      "Cinema listings on a map for cities around the world, including London, with filters for language versions and genres.",
+    url: "https://kino.cat/en/london",
+    logo: "/images/partners/kinocat.svg",
+  },
+  {
+    name: "CineSum",
+    description:
+      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
+    url: "https://cinesum.com",
+    logo: "/images/partners/cinesum.jpg",
   },
   {
     name: "Every Cinema London",
@@ -104,17 +119,31 @@ export const partnerSites: PartnerSite[] = [
     logo: "/images/partners/everycinema.svg",
   },
   {
-    name: "Cultur Vultur",
+    name: "FilmHose",
     description:
-      "Q&As, filmmaker talks, premieres and special screenings at London cinemas.",
-    url: "https://culturvultur.com",
-    logo: "/images/partners/culturvultur.svg",
+      "Showtimes for art house films and repertory screenings across London's independent cinema scene.",
+    url: "https://filmhose.uk",
+    logo: "/images/partners/filmhose.svg",
   },
   {
     name: "Cartelita",
     description:
       "Jazz, theatre and film listings for several cities, including London's independent and repertory cinemas.",
     url: "https://cartelita.july.dev/london/en/film",
+  },
+  {
+    name: "theuk.fyi",
+    description:
+      "News, travel, weather, places and what's on across the UK, including cinema times.",
+    url: "https://theuk.fyi",
+    logo: "/images/partners/theukfyi.jpg",
+  },
+  {
+    name: "NepalUK",
+    description:
+      "Independent news and community tools for the Nepalese community in the UK, including cinema showtimes and a history of past screenings.",
+    url: "https://nepaluk.com/entertainment",
+    logo: "/images/partners/nepaluk.jpg",
   },
   {
     name: "PicHouse",
@@ -128,20 +157,6 @@ export const partnerSites: PartnerSite[] = [
       "London screenings you can get to, watch, and still be home in time.",
     url: "https://aduncan2.github.io/whats-playing/",
     logo: "/images/partners/whatsplaying.png",
-  },
-  {
-    name: "CineSum",
-    description:
-      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
-    url: "https://cinesum.com",
-    logo: "/images/partners/cinesum.jpg",
-  },
-  {
-    name: "NepalUK",
-    description:
-      "Independent news and community tools for the Nepalese community in the UK, including cinema showtimes and a history of past screenings.",
-    url: "https://nepaluk.com/entertainment",
-    logo: "/images/partners/nepaluk.jpg",
   },
 ];
 

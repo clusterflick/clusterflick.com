@@ -134,6 +134,34 @@ export default function AboutPageContent({ stats }: AboutPageContentProps) {
               ))}
             </CardGrid>
           </ContentSection>
+
+          <ContentSection
+            title="Featured On"
+            as="h3"
+            align="center"
+            intro={
+              <>
+                We&apos;re one of the Culture Champions on{" "}
+                <a
+                  href="https://bigup.london/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Big Up London
+                </a>
+                , a guide to the city&apos;s independent culture, and listed as
+                London&apos;s guide in{" "}
+                <a
+                  href="https://smallest.show/resources/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Smallest Show&apos;s resources
+                </a>
+                .
+              </>
+            }
+          />
         </div>
       </div>
 
