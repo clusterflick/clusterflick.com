@@ -28,9 +28,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/assistant",
   },
-  // Not linked from anywhere or in the sitemap until it opens to everyone
-  // with an account; take this out then.
-  robots: { index: false, follow: true },
+  // Indexable and in the sitemap, so people can find it and ask for early
+  // access, but not linked from the site until it opens to everyone with an
+  // account.
 };
 
 const FEATURES = [

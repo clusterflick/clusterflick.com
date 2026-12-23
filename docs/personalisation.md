@@ -498,9 +498,9 @@ capability again on its calls, so revoking it switches the assistant off.
 
 **`/assistant` introduces it** ahead of opening it to every account: a "Coming
 soon" banner, an early-access `mailto:`, and a replayed conversation
-(`ChatDemo`). Until it opens the page is linked from nowhere, left out of the
-sitemap and `noindex`; at launch, link it, add it to the sitemap and drop the
-`robots` line. A reader who already has `assistantAccess` isn't asked to
+(`ChatDemo`). It's indexable and in the sitemap, so people can find it and ask
+for early access, but until it opens the page is linked from nowhere on the
+site; at launch, link it. A reader who already has `assistantAccess` isn't asked to
 email for it: once their capabilities are read, the banner says they have
 early access and links to `/personalise/#assistant`, which opens the AI
 assistant panel. The conversation is built from the listings at build time

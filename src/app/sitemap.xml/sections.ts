@@ -291,6 +291,11 @@ export async function getSitemapSections(): Promise<
       changeFrequency: "daily" as const,
       priority: 0.7,
     },
+    {
+      url: pageUrl("/assistant"),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    },
   ];
 
   const updatesPage = {
