@@ -28,8 +28,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/assistant",
   },
-  // Indexable, so people can find it and ask for early access, but not linked
-  // from the site or in the sitemap until it opens to everyone with an account.
+  // Indexable and in the sitemap, so people can find it and ask for early
+  // access, but not linked from the site until it opens to everyone with an
+  // account.
 };
 
 const FEATURES = [

@@ -67,6 +67,7 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map(({ url }) => url);
 
     expect(urls).toContain("https://clusterflick.com/near-me/");
+    expect(urls).toContain("https://clusterflick.com/assistant/");
     expect(urls).toContain("https://clusterflick.com/datasets/status/");
     expect(urls).toContain("https://clusterflick.com/privacy/");
   });
