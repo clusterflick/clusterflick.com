@@ -375,16 +375,17 @@ test.describe("Published Data", () => {
 
   // Pollers read latest.json instead of the index, so the two must agree on
   // the releases, and it must stay small: anything more belongs in the index.
-  // generatedAt is not compared. The site deploys twice per release, and the
-  // edge caches each file for up to ten minutes on its own timer, so just
-  // after a deploy the two can come from different builds of the same release.
-  // Consumers compare the release tags, never generatedAt.
+  // The edge caches each file for up to ten minutes on its own timer, so just
+  // after a deploy the two can come from different builds, and on a release's
+  // first deploy from different releases. A query string of its own takes each
+  // request past Cloudflare's cache, to compare the files as deployed.
+  // generatedAt is still not compared: consumers compare the release tags.
   test("latest.json carries the index's releases and nothing else", async ({
     request,
   }) => {
     const [latest, index] = await Promise.all(
       ["/datasets/latest.json", "/datasets/index.json"].map(async (path) => {
-        const response = await request.get(path);
+        const response = await request.get(`${path}?smoke=${Date.now()}`);
         expect(response.status(), path).toBe(200);
         return response.json();
       }),
