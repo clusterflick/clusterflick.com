@@ -1,10 +1,18 @@
 import type { Genre, Person } from "@clusterflick/catalogue/types";
 import type { DepartedMovie } from "@/utils/get-departed-data";
+import type { DepartedSuggestions } from "@/utils/get-departed-suggestions";
+import { FilterId } from "@clusterflick/catalogue/filters/types";
+import { getPeopleFilterUrl } from "@/utils/get-person-filter-url";
+import { getCollectionUrl } from "@/utils/get-collection-url";
 import {
+  formatDayAndDate,
   formatDuration,
   formatDateLong,
 } from "@clusterflick/catalogue/utils/format-date";
-import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
+import {
+  getMovieUrl,
+  SHOW_ALL_HASH,
+} from "@clusterflick/catalogue/utils/get-movie-url";
 import PageHeader from "@/components/page-header";
 import HeroSection from "@/components/hero-section";
 import clsx from "clsx";
@@ -13,6 +21,7 @@ import { isLongTitle } from "@/utils/is-long-title";
 import MoviePoster from "@/components/movie-poster";
 import ContentSection from "@/components/content-section";
 import EmptyState from "@/components/empty-state";
+import PosterRow from "@/components/poster-row";
 import { ButtonLink, ButtonAnchor } from "@/components/button";
 import { PlayIcon } from "@/components/icons";
 import UserListButtons from "@/components/user-list-buttons";
@@ -25,9 +34,18 @@ type DepartedContentProps = {
   movie: DepartedMovie;
   genres: Record<string, Genre>;
   people: Record<string, Person>;
+  /** What's on that a reader who came for this film might want instead. */
+  suggestions: DepartedSuggestions;
   /** When the data was generated, which is as close to "now" as a static page gets. */
   buildTime: number;
 };
+
+/** Subtitled with the next date, since these can be weeks away. */
+const toPosterItems = (films: DepartedSuggestions["events"]) =>
+  films.map(({ movie, nextTime }) => ({
+    movie,
+    subtitle: `Next on ${formatDayAndDate(nextTime)}`,
+  }));
 
 /**
  * The page for a film that has finished its run.
@@ -46,8 +64,13 @@ export default function DepartedContent({
   movie,
   genres,
   people,
+  suggestions,
   buildTime,
 }: DepartedContentProps) {
+  const { events, collection, director } = suggestions;
+  const directorNames = (director?.ids ?? []).flatMap(
+    (id) => people[id]?.name ?? [],
+  );
   // `lastPerformance` is the latest performance we ever had *listed*, not the
   // last one that happened, so it can sit in the future — a film whose match
   // was lost, or whose remaining screenings were cancelled, keeps the date of a
@@ -146,11 +169,39 @@ export default function DepartedContent({
             height: 33,
           }}
         >
-          {/* A listing under this film's title is still on, but we could not
+          {/* On inside a double bill or marathon, which is a listing of its own:
+              the film can be seen, just not by itself. Certain, since the event
+              names it by id, so it comes before the title-only guess below.
+
+              Otherwise, a listing under this film's title is still on, but we could not
               confirm it is the same film — so the page offers it rather than
               flatly stating nothing is showing, which would be wrong whenever
               a match was lost rather than a run ending. */}
-          {movie.stillListedAs ? (
+          {events.length > 0 ? (
+            <EmptyState
+              icon={{
+                src: "/images/icons/neon-ticket.svg",
+                width: 120,
+                height: 80,
+              }}
+              message="Showing as part of a multi-film event"
+              hint={`Not currently screening on its own. Next on ${formatDateLong(events[0].nextTime)}.`}
+              actions={
+                <>
+                  {events.map(({ movie: event }) => (
+                    // Every showing, as the event may be weeks beyond the
+                    // reader's date filter.
+                    <ButtonLink
+                      key={event.id}
+                      href={`${getMovieUrl(event)}${SHOW_ALL_HASH}`}
+                    >
+                      See “{event.title}”
+                    </ButtonLink>
+                  ))}
+                </>
+              }
+            />
+          ) : movie.stillListedAs ? (
             <EmptyState
               icon={{
                 src: "/images/icons/neon-ticket-ripped.svg",
@@ -191,6 +242,28 @@ export default function DepartedContent({
             />
           )}
         </ContentSection>
+
+        {/* Every showing here too: the rows look past the reader's dates. */}
+        {collection && (
+          <PosterRow
+            title={`Now showing: ${collection.name} collection`}
+            movies={toPosterItems(collection.films)}
+            seeAllHref={getCollectionUrl(collection)}
+            showAll
+          />
+        )}
+        {director && (
+          <PosterRow
+            title={
+              directorNames.length === 1
+                ? `Now showing by ${directorNames[0]}`
+                : "Now showing by the same directors"
+            }
+            movies={toPosterItems(director.films)}
+            seeAllHref={getPeopleFilterUrl(FilterId.Directors, director.ids)}
+            showAll
+          />
+        )}
       </div>
     </main>
   );

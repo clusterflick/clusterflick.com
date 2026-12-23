@@ -1176,6 +1176,16 @@ than old ones left; the durable pages (venues, boroughs, groups, clubs,
 festivals, genres, formats) are the ones search can build on. A film that
 returns drops the tag on the next build.
 
+**A departed page offers what's on instead** (`getDepartedSuggestions`). First,
+the multi-film events screening the film: a venue relisting a film as part of a
+double bill takes it out of the listings, and the page said "Not currently
+screening" while tickets were on sale. Its description says so too. Then other
+films showing from its collection, looked up among the collections' `parts`
+since the departed bundle carries no collection ids, and films by its directors,
+read as the directors filter reads them. Each film is offered once. Measured on
+one release, of 6,439 departed films 29 were on inside an event, 14 were in a
+collection with films showing and 1,161 had a director with something on.
+
 **A film URL that has moved is redirected, not left a 404**, by the
 [movie-redirects](https://github.com/clusterflick/movie-redirects) Worker on
 `clusterflick.com/movies/*`. GitHub Pages can't redirect, and a redirect made by

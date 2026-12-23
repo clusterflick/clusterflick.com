@@ -7,6 +7,10 @@ import type {
   MetaData,
 } from "@clusterflick/catalogue/types";
 import type { DepartedMovie } from "@/utils/get-departed-data";
+import {
+  getDepartedSuggestions,
+  type DepartedSuggestions,
+} from "@/utils/get-departed-suggestions";
 import { fetchMetaData, fetchAllMovies } from "../utils/fetch-story-data";
 import StoryDataLoader from "../utils/story-data-loader";
 import { handlers } from "../../../.storybook/msw/handlers";
@@ -25,6 +29,7 @@ type DepartedPageData = {
   movie: DepartedMovie;
   genres: Record<string, Genre>;
   people: Record<string, Person>;
+  suggestions: DepartedSuggestions;
   buildTime: number;
 };
 
@@ -76,6 +81,7 @@ function asDeparted(
     },
     genres,
     people,
+    suggestions: { events: [] },
     buildTime: Date.now(),
   };
 }
@@ -132,6 +138,36 @@ async function loadStillListedData(): Promise<DepartedPageData | null> {
   });
 }
 
+/**
+ * A film that is only on inside a double bill or marathon, with other films by
+ * its director showing where the listings have one like that. Its details come
+ * from the event, which is all the listings hold of a film with no listing.
+ */
+async function loadPartOfEventData(): Promise<DepartedPageData | null> {
+  const metaData = await fetchMetaData();
+  const movies = await fetchAllMovies(metaData);
+  const now = Date.now();
+
+  let fallback: DepartedPageData | null = null;
+  for (const event of Object.values(movies)) {
+    for (const included of event.includedMovies ?? []) {
+      if (movies[included.id] || !included.posterPath) continue;
+      const film: Movie = {
+        ...included,
+        normalizedTitle: included.normalizedTitle ?? included.title,
+        showings: {},
+        performances: [],
+      };
+      const suggestions = getDepartedSuggestions(film, movies, {}, now);
+      if (suggestions.events.length === 0) continue;
+      const data = { ...asDeparted(film, metaData), suggestions };
+      if (suggestions.director) return data;
+      fallback ??= data;
+    }
+  }
+  return fallback;
+}
+
 function DepartedMoviePage() {
   return (
     <StoryDataLoader<DepartedPageData>
@@ -143,6 +179,7 @@ function DepartedMoviePage() {
           movie={data.movie}
           genres={data.genres}
           people={data.people}
+          suggestions={data.suggestions}
           buildTime={data.buildTime}
         />
       )}
@@ -184,6 +221,7 @@ export const WithoutLastPerformance: Story = {
           movie={data.movie}
           genres={data.genres}
           people={data.people}
+          suggestions={data.suggestions}
           buildTime={data.buildTime}
         />
       )}
@@ -203,6 +241,27 @@ export const StillListedUnmatched: Story = {
           movie={data.movie}
           genres={data.genres}
           people={data.people}
+          suggestions={data.suggestions}
+          buildTime={data.buildTime}
+        />
+      )}
+    </StoryDataLoader>
+  ),
+};
+
+/** Relisted as part of a double bill: on, but not by itself. */
+export const PartOfEvent: Story = {
+  render: () => (
+    <StoryDataLoader<DepartedPageData>
+      loader={loadPartOfEventData}
+      loadingMessage="Loading movie data..."
+    >
+      {(data) => (
+        <DepartedContent
+          movie={data.movie}
+          genres={data.genres}
+          people={data.people}
+          suggestions={data.suggestions}
           buildTime={data.buildTime}
         />
       )}

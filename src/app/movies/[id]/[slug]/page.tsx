@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import slugify from "@sindresorhus/slugify";
 import { getStaticData } from "@/utils/get-static-data";
 import { getDepartedData } from "@/utils/get-departed-data";
+import { getDepartedSuggestions } from "@/utils/get-departed-suggestions";
+import { getCollectionsData } from "@/utils/get-collections-data";
 import { getMovieUrl } from "@clusterflick/catalogue/utils/get-movie-url";
 import { getContainingEvents } from "@clusterflick/catalogue/utils/get-containing-events";
 import { getMovieFestivals } from "@/utils/get-movie-festivals";
@@ -106,8 +108,19 @@ export async function generateMetadata({
   // Where it's on this week is what a searcher can't get from every other
   // site carrying the same synopsis. A film with nothing in the coming week
   // (it's listed further ahead) makes no claim about it.
+  // A departed film may still be on inside a double bill, as its page says.
+  const departedEvent =
+    departedMovie &&
+    getDepartedSuggestions(
+      departedMovie,
+      data.movies,
+      {},
+      new Date(data.generatedAt).getTime(),
+    ).events[0]?.movie;
   const leadSentence = departedMovie
-    ? `${movie.title} is not currently screening at cinemas in London.`
+    ? departedEvent
+      ? `${movie.title} is showing in London as part of ${departedEvent.title}.`
+      : `${movie.title} is not currently screening at cinemas in London.`
     : (getMovieSeoLead(movie, data.venues, Date.now()) ??
       `Find screenings for ${movie.title} at cinemas across London.`);
   const description = buildMovieDescription(leadSentence, movie.overview);
@@ -167,6 +180,7 @@ export default async function MovieDetailPage({
       // ratings, since the match stage only ever sees the combined data. A
       // page that exists to keep a link working has to stay readable to
       // whatever followed it.
+      const buildTime = new Date(data.generatedAt).getTime();
       const departedUrl = `https://clusterflick.com${getMovieUrl(departedMovie)}`;
       return (
         <>
@@ -196,7 +210,13 @@ export default async function MovieDetailPage({
             movie={departedMovie}
             genres={departed.genres}
             people={departed.people}
-            buildTime={new Date(data.generatedAt).getTime()}
+            suggestions={getDepartedSuggestions(
+              departedMovie,
+              data.movies,
+              getCollectionsData(),
+              buildTime,
+            )}
+            buildTime={buildTime}
           />
         </>
       );
