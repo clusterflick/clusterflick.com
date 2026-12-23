@@ -868,4 +868,15 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "Wilderlight" },
     ],
   },
+  {
+    id: "mascara-film-club",
+    name: "Mascara Film Club",
+    kind: "experience",
+    url: "https://mascarafilmclub.co.uk/",
+    aliases: [],
+    matchers: [
+      { [FilterId.ShowingTitleSearch]: "Mascara Film Club" },
+      { [FilterId.PerformanceNotesSearch]: "Mascara Film Club" },
+    ],
+  },
 ];
