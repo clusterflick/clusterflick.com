@@ -73,7 +73,7 @@ export const socialLinks = [
   },
 ];
 
-interface PartnerSite {
+export interface PartnerSite {
   name: string;
   description: string;
   url: string;
@@ -143,6 +143,25 @@ export const partnerSites: PartnerSite[] = [
       "London screenings you can get to, watch, and still be home in time.",
     url: "https://aduncan2.github.io/whats-playing/",
     logo: "/images/partners/whatsplaying.png",
+  },
+];
+
+// Sites that feature us. Each description is quoted word for word from the page
+// it links to, so check it there before changing it.
+export const featuredOn: PartnerSite[] = [
+  {
+    name: "Big Up London",
+    description:
+      "Its work helps audiences find small cinemas, repertory programmes and accessible screenings by the people programming them.",
+    url: "https://bigup.london/",
+    logo: "/images/partners/biguplondon.png",
+  },
+  {
+    name: "Smallest Show",
+    description:
+      "What's on across more than 500 London venues, with its data open for other guides to build on.",
+    url: "https://smallest.show/resources/",
+    logo: "/images/partners/smallestshow.png",
   },
 ];
 
