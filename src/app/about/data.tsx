@@ -132,20 +132,6 @@ export const partnerSites: PartnerSite[] = [
     url: "https://cartelita.july.dev/london/en/film",
   },
   {
-    name: "theuk.fyi",
-    description:
-      "News, travel, weather, places and what's on across the UK, including cinema times.",
-    url: "https://theuk.fyi",
-    logo: "/images/partners/theukfyi.jpg",
-  },
-  {
-    name: "NepalUK",
-    description:
-      "Independent news and community tools for the Nepalese community in the UK, including cinema showtimes and a history of past screenings.",
-    url: "https://nepaluk.com/entertainment",
-    logo: "/images/partners/nepaluk.jpg",
-  },
-  {
     name: "PicHouse",
     description:
       "Picturehouse Screen 1 showtimes and every bookable BFI IMAX screening, with trailers.",
