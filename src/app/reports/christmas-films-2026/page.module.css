@@ -75,3 +75,8 @@
   font-size: 18px;
   line-height: 1.7;
 }
+
+.signOffIcon {
+  margin-left: 4px;
+  vertical-align: -5px;
+}

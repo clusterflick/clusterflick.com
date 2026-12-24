@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import StandardPageLayout from "@/components/standard-page-layout";
 import ContentSection from "@/components/content-section";
@@ -15,6 +16,8 @@ import {
   SHOW_ALL_HASH,
   getMovieUrl,
 } from "@clusterflick/catalogue/utils/get-movie-url";
+import { VENUE_GROUPS } from "@/data/venue-groups";
+import { getVenueGroupUrl } from "@/utils/get-venue-group-url";
 import { getStaticData } from "@/utils/get-static-data";
 import { formatReportDate } from "../format-report-date";
 import FestivePopcorn from "./festive-popcorn";
@@ -52,6 +55,8 @@ const shining = find(films, "694");
 const nightmare = find(films, "9479");
 const bridgetJones = find(taggedButYearRound, "634");
 const philosophersStone = find(taggedButYearRound, "671");
+
+const odeon = VENUE_GROUPS.find((g) => g.slug === "odeon")!;
 
 const untagged = films.filter((f) => !f.tagged);
 const taggedCount = films.length - untagged.length;
@@ -162,7 +167,8 @@ export default async function ChristmasFilms2026Report() {
             Boxing Day. The other one was on 27 December.
           </p>
           <p>
-            <strong>So going by the data, Die Hard is a Christmas film.</strong>
+            <strong>So going by the data, Die Hard is a Christmas film.</strong>{" "}
+            <span aria-hidden="true">🎄</span>
           </p>
         </div>
 
@@ -336,14 +342,15 @@ export default async function ChristmasFilms2026Report() {
             }))}
           />
           <p className={styles.body}>
-            The ones at the top are near misses. ODEON shows The Snowman and the
-            Snowdog from the start of November into the new year, so a quarter
-            of its screenings fall outside our season. Edward Scissorhands,
-            Fanny and Alexander and Dial Code Santa Claus had 12 screenings or
-            fewer each, so one or two dates decide it.
+            The ones at the top are near misses.{" "}
+            <Link href={getVenueGroupUrl(odeon)}>ODEON</Link> shows The Snowman
+            and the Snowdog from the start of November into the new year, so a
+            quarter of its screenings fall outside our season. Edward
+            Scissorhands, Fanny and Alexander and Dial Code Santa Claus had 12
+            screenings or fewer each, so one or two dates decide it.
           </p>
           <p className={styles.body}>
-            Bridget Jones&apos;s Diary has its Christmas jumper, but{" "}
+            Bridget Jones&apos;s Diary has its Christmas jumper, but only{" "}
             {bridgetJones.inSeason} of its {fmt(bridgetJones.screenings)}{" "}
             screenings were at Christmas. Harry Potter and the
             Philosopher&apos;s Stone had {fmt(philosophersStone.screenings)}{" "}
@@ -370,7 +377,14 @@ export default async function ChristmasFilms2026Report() {
           <div className={styles.signOff}>
             <p>
               That&apos;s what the listings say. Merry Christmas from
-              Clusterflick.
+              Clusterflick{" "}
+              <Image
+                src="/images/icon.svg"
+                alt=""
+                width={24}
+                height={24}
+                className={styles.signOffIcon}
+              />
             </p>
             <FestivePopcorn />
           </div>
