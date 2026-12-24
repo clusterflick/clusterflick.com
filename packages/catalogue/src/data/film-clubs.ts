@@ -879,4 +879,17 @@ export const FILM_CLUBS: FilmClub[] = [
       { [FilterId.PerformanceNotesSearch]: "Mascara Film Club" },
     ],
   },
+  {
+    id: "yellow-magic-cinema",
+    name: "Yellow Magic Cinema",
+    kind: "world",
+    url: "https://www.instagram.com/yellowmagiccinema/",
+    aliases: [],
+    matchers: [
+      { [FilterId.ShowingTitleSearch]: "Yellow Magic Cinema" },
+      { [FilterId.PerformanceNotesSearch]: "Yellow Magic Cinema" },
+      // Genesis has also listed it as "... Presented by YMC"
+      { [FilterId.ShowingTitleSearch]: "Presented by YMC" },
+    ],
+  },
 ];
