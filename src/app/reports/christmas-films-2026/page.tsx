@@ -70,7 +70,7 @@ const dayShare = (date: keyof typeof DATA.days) =>
   share(DATA.days[date].christmasFilms, DATA.days[date].all);
 
 const title = "What Makes a Christmas Film?";
-const description = `Is Die Hard a Christmas film? ${fmt(dieHard.inSeason)} of its ${fmt(dieHard.screenings)} London screenings were in the run-up to Christmas. A Clusterflick report on what two Christmases of cinema listings say.`;
+const description = `Is Die Hard a Christmas film? ${fmt(dieHard.inSeason)} of its ${fmt(dieHard.screenings)} London screenings were between 15 November and Boxing Day. A Clusterflick report on what two Christmases of cinema listings say.`;
 
 export const metadata: Metadata = {
   title: `${title} What London's Cinemas Show`,
@@ -232,7 +232,7 @@ export default async function ChristmasFilms2026Report() {
         <ContentSection
           id="ingredients"
           title="What they have in common"
-          intro={`We compared the ${films.length} with ${fmt(DATA.yearRoundFilms)} films that cinemas show all year round.`}
+          intro={`We compared the ${films.length} with ${fmt(DATA.yearRoundFilms)} films that cinemas mostly show at other times. We call those year-round films.`}
         >
           <ul className={styles.recipe}>
             <li>
@@ -240,7 +240,6 @@ export default async function ChristmasFilms2026Report() {
                 🎄
               </span>
               <div>
-                {" "}
                 <strong>Christmas</strong> {taggedCount} of the {films.length}{" "}
                 have Christmas or Santa Claus among their TheMovieDB keywords.
                 Of the {fmt(DATA.yearRoundFilms)} year-round films,{" "}
@@ -252,7 +251,6 @@ export default async function ChristmasFilms2026Report() {
                 😂
               </span>
               <div>
-                {" "}
                 <strong>Jokes</strong> {compare("comedy")}, are comedies.
               </div>
             </li>
@@ -261,7 +259,6 @@ export default async function ChristmasFilms2026Report() {
                 🧸
               </span>
               <div>
-                {" "}
                 <strong>Something for the family</strong> {compare("family")},
                 are family films.
               </div>
@@ -271,7 +268,6 @@ export default async function ChristmasFilms2026Report() {
                 ✨
               </span>
               <div>
-                {" "}
                 <strong>A bit of magic</strong> {compare("fantasy")}, are
                 fantasy.
               </div>
@@ -281,7 +277,6 @@ export default async function ChristmasFilms2026Report() {
                 💘
               </span>
               <div>
-                {" "}
                 <strong>Not necessarily romance</strong> {compare("romance")},
                 are romances.
               </div>
@@ -291,7 +286,6 @@ export default async function ChristmasFilms2026Report() {
                 🎅
               </span>
               <div>
-                {" "}
                 <strong>Santa is optional</strong> {DATA.traits.santa.christmas}{" "}
                 of the {films.length} have Santa Claus as a keyword, and{" "}
                 {DATA.traits.snow.christmas} of the {films.length} have snow.
@@ -302,11 +296,10 @@ export default async function ChristmasFilms2026Report() {
                 📅
               </span>
               <div>
-                {" "}
                 <strong>So is a Christmas release</strong>{" "}
                 {films.length - DATA.traits.releasedOctToDec.christmas} of the{" "}
-                {films.length} first came out between January and September. Die
-                Hard was a July film.
+                {films.length} were first shown between January and September.
+                Die Hard was a July film.
               </div>
             </li>
             <li>
@@ -314,7 +307,6 @@ export default async function ChristmasFilms2026Report() {
                 ⭐
               </span>
               <div>
-                {" "}
                 <strong>They aren&apos;t rated any higher</strong> Their median
                 TheMovieDB rating is {DATA.medianRating.christmas.toFixed(1)}{" "}
                 out of 10, against {DATA.medianRating.yearRound.toFixed(1)} for
@@ -434,7 +426,7 @@ export default async function ChristmasFilms2026Report() {
               where we hold TheMovieDB&apos;s details.
             </li>
             <li>
-              <strong>Keywords, genres and ratings</strong> are
+              <strong>Keywords, genres, ratings and release dates</strong> are
               TheMovieDB&apos;s, as they were on {formatReportDate(DATA.to)}.
               Its keywords are added by its users, so a missing one doesn&apos;t
               prove a film has no snow in it.
