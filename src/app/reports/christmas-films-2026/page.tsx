@@ -7,6 +7,7 @@ import RankedBarChart from "@/components/ranked-bar-chart";
 import StatsBand from "@/components/stats-band";
 import { CHRISTMAS_FILMS_2026 as DATA } from "@/data/reports/christmas-films-2026";
 import { formatReportDate } from "../format-report-date";
+import FestivePopcorn from "./festive-popcorn";
 import styles from "./page.module.css";
 
 type Film = {
@@ -132,10 +133,9 @@ export default function ChristmasFilms2026Report() {
             film. We don&apos;t have an opinion. We have the listings.
           </p>
           <p>
-            Clusterflick collects what London&apos;s cinemas show. We don&apos;t
-            promote it or put a spin on it, we just report it. So rather than
-            ask what a Christmas film is, we looked at which films cinemas only
-            show at Christmas.
+            Clusterflick collects what London&apos;s cinemas show, and we report
+            that data. So rather than ask what a Christmas film is, we looked at
+            which films cinemas only show at Christmas.
           </p>
           <p>
             From {period}, Die Hard had {fmt(dieHard.screenings)} screenings in
@@ -205,43 +205,92 @@ export default function ChristmasFilms2026Report() {
           title="What they have in common"
           intro={`We compared the ${films.length} with ${fmt(DATA.yearRoundFilms)} films that cinemas show all year round.`}
         >
-          <ul className={styles.method}>
+          <ul className={styles.recipe}>
             <li>
-              <strong>Christmas.</strong> {taggedCount} of the {films.length}{" "}
-              have Christmas or Santa Claus among their TheMovieDB keywords. Of
-              the {fmt(DATA.yearRoundFilms)} year-round films,{" "}
-              {DATA.traits.tagged.yearRound} do.
+              <span className={styles.icon} aria-hidden="true">
+                🎄
+              </span>
+              <div>
+                {" "}
+                <strong>Christmas</strong> {taggedCount} of the {films.length}{" "}
+                have Christmas or Santa Claus among their TheMovieDB keywords.
+                Of the {fmt(DATA.yearRoundFilms)} year-round films,{" "}
+                {DATA.traits.tagged.yearRound} do.
+              </div>
             </li>
             <li>
-              <strong>Jokes.</strong> {compare("comedy")}, are comedies.
+              <span className={styles.icon} aria-hidden="true">
+                😂
+              </span>
+              <div>
+                {" "}
+                <strong>Jokes</strong> {compare("comedy")}, are comedies.
+              </div>
             </li>
             <li>
-              <strong>Something for the family.</strong> {compare("family")},
-              are family films.
+              <span className={styles.icon} aria-hidden="true">
+                🧸
+              </span>
+              <div>
+                {" "}
+                <strong>Something for the family</strong> {compare("family")},
+                are family films.
+              </div>
             </li>
             <li>
-              <strong>A bit of magic.</strong> {compare("fantasy")}, are
-              fantasy.
+              <span className={styles.icon} aria-hidden="true">
+                ✨
+              </span>
+              <div>
+                {" "}
+                <strong>A bit of magic</strong> {compare("fantasy")}, are
+                fantasy.
+              </div>
             </li>
             <li>
-              <strong>Not necessarily romance.</strong> {compare("romance")}.
+              <span className={styles.icon} aria-hidden="true">
+                💘
+              </span>
+              <div>
+                {" "}
+                <strong>Not necessarily romance</strong> {compare("romance")},
+                are romances.
+              </div>
             </li>
             <li>
-              <strong>Santa is optional.</strong> He is a keyword for{" "}
-              {DATA.traits.santa.christmas} of the {films.length}. Snow is one
-              for {DATA.traits.snow.christmas}.
+              <span className={styles.icon} aria-hidden="true">
+                🎅
+              </span>
+              <div>
+                {" "}
+                <strong>Santa is optional</strong> He is a keyword for{" "}
+                {DATA.traits.santa.christmas} of the {films.length}. Snow is one
+                for {DATA.traits.snow.christmas}.
+              </div>
             </li>
             <li>
-              <strong>So is a Christmas release.</strong>{" "}
-              {films.length - DATA.traits.releasedOctToDec.christmas} of the{" "}
-              {films.length} first came out between January and September. Die
-              Hard was a July film.
+              <span className={styles.icon} aria-hidden="true">
+                📅
+              </span>
+              <div>
+                {" "}
+                <strong>So is a Christmas release</strong>{" "}
+                {films.length - DATA.traits.releasedOctToDec.christmas} of the{" "}
+                {films.length} first came out between January and September. Die
+                Hard was a July film.
+              </div>
             </li>
             <li>
-              <strong>They aren&apos;t rated any higher.</strong> Their median
-              TheMovieDB rating is {DATA.medianRating.christmas.toFixed(1)} out
-              of 10, against {DATA.medianRating.yearRound.toFixed(1)} for
-              year-round films.
+              <span className={styles.icon} aria-hidden="true">
+                ⭐
+              </span>
+              <div>
+                {" "}
+                <strong>They aren&apos;t rated any higher</strong> Their median
+                TheMovieDB rating is {DATA.medianRating.christmas.toFixed(1)}{" "}
+                out of 10, against {DATA.medianRating.yearRound.toFixed(1)} for
+                year-round films.
+              </div>
             </li>
           </ul>
         </ContentSection>
@@ -263,6 +312,13 @@ export default function ChristmasFilms2026Report() {
               value: share(film.inSeason, film.screenings),
             }))}
           />
+          <p className={styles.body}>
+            The ones at the top are near misses. ODEON shows The Snowman and the
+            Snowdog from the start of November into the new year, so a quarter
+            of its screenings fall outside our season. Edward Scissorhands,
+            Fanny and Alexander and Dial Code Santa Claus had 12 screenings or
+            fewer each, so one or two dates decide it.
+          </p>
           <p className={styles.body}>
             Bridget Jones&apos;s Diary has its Christmas jumper, but{" "}
             {bridgetJones.inSeason} of its {fmt(bridgetJones.screenings)}{" "}
@@ -287,10 +343,13 @@ export default function ChristmasFilms2026Report() {
             By Boxing Day it was {dayShare("2025-12-26").toFixed(1)}%. This
             Christmas Eve it was {percent(dayShare("2026-12-24"))}.
           </p>
-          <p className={styles.body}>
-            That&apos;s what the listings say. Merry Christmas from
-            Clusterflick.
-          </p>
+          <div className={styles.signOff}>
+            <p>
+              That&apos;s what the listings say. Merry Christmas from
+              Clusterflick.
+            </p>
+            <FestivePopcorn />
+          </div>
         </ContentSection>
 
         <ContentSection title="How we counted">
@@ -314,6 +373,17 @@ export default function ChristmasFilms2026Report() {
               those being at least 85% of all its screenings, and some in both
               2025 and 2026. That leaves out films shown in only one of the two
               years, such as Santa Claus: The Movie and Happiest Season.
+            </li>
+            <li>
+              <strong>Why 15 November.</strong> Starting the season on 1
+              November would add The Snowman and the Snowdog to the list, but
+              also Back to the Future, Rocky, V for Vendetta and Mission:
+              Impossible – Ghost Protocol.
+            </li>
+            <li>
+              <strong>Why released by 2024.</strong> A newer film hasn&apos;t
+              been out long enough to show a habit. Without that rule the list
+              gains one film, Pillion, which opened in November 2025.
             </li>
             <li>
               <strong>The 85% is our choice.</strong> Set it anywhere from 75%

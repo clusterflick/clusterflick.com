@@ -11,6 +11,8 @@ import PopcornLogo from "@/components/popcorn-logo";
  *   about page.
  * - `spilled`, as a small joke where everything has been emptied out: the
  *   profile settings with every section switched off.
+ * - `festive`, to sign off something about Christmas: the Christmas films
+ *   report.
  *
  * **When NOT to use:**
  * - For the logo as a small mark (headers, footers, favicons) — use the static
@@ -41,4 +43,9 @@ export const Small: Story = {
 /** Knocked over, as the profile settings show it with nothing switched on. */
 export const Spilled: Story = {
   args: { spilled: true, size: 240 },
+};
+
+/** In a Santa hat, as the Christmas films report signs off. */
+export const Festive: Story = {
+  args: { festive: true },
 };
