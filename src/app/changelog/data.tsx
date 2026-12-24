@@ -71,6 +71,24 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-24",
+    changes: [
+      {
+        tag: "New film club",
+        body: () => (
+          <>
+            Added{" "}
+            <Link href="/film-clubs/yellow-magic-cinema">
+              Yellow Magic Cinema
+            </Link>
+            , a London film club that makes its screenings a place to gather and
+            meet new friends.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-23",
     changes: [
       {
