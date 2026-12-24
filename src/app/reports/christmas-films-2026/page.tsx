@@ -6,6 +6,16 @@ import PosterTile, { PosterTileList } from "@/components/poster-tile";
 import RankedBarChart from "@/components/ranked-bar-chart";
 import StatsBand from "@/components/stats-band";
 import { CHRISTMAS_FILMS_2026 as DATA } from "@/data/reports/christmas-films-2026";
+import { FilterId } from "@clusterflick/catalogue/filters/types";
+import {
+  apply,
+  getPermissiveState,
+} from "@clusterflick/catalogue/filters/manager";
+import {
+  SHOW_ALL_HASH,
+  getMovieUrl,
+} from "@clusterflick/catalogue/utils/get-movie-url";
+import { getStaticData } from "@/utils/get-static-data";
 import { formatReportDate } from "../format-report-date";
 import FestivePopcorn from "./festive-popcorn";
 import styles from "./page.module.css";
@@ -76,7 +86,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ChristmasFilms2026Report() {
+export default async function ChristmasFilms2026Report() {
+  // Only a film that can still be seen gets a link, as on the film lists.
+  const { movies } = await getStaticData();
+  const showing = apply(movies, {
+    ...getPermissiveState(),
+    [FilterId.HideFinished]: true,
+  });
+  const showingUrl = (film: Film) => {
+    const movie = showing[film.movieId];
+    return movie && `${getMovieUrl(movie)}${SHOW_ALL_HASH}`;
+  };
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -130,9 +151,7 @@ export default function ChristmasFilms2026Report() {
         <div className={styles.lead}>
           <p>
             Every December, people argue about whether Die Hard is a Christmas
-            film. We don&apos;t have an opinion. We have the listings.
-          </p>
-          <p>
+            film. We don&apos;t have an opinion, but we do have the listings.
             Clusterflick collects what London&apos;s cinemas show, and we report
             that data. So rather than ask what a Christmas film is, we looked at
             which films cinemas only show at Christmas.
@@ -141,6 +160,9 @@ export default function ChristmasFilms2026Report() {
             From {period}, Die Hard had {fmt(dieHard.screenings)} screenings in
             London. {fmt(dieHard.inSeason)} of them were between 15 November and
             Boxing Day. The other one was on 27 December.
+          </p>
+          <p>
+            <strong>So going by the data, Die Hard is a Christmas film.</strong>
           </p>
         </div>
 
@@ -184,6 +206,7 @@ export default function ChristmasFilms2026Report() {
                 key={film.movieId}
                 title={film.title}
                 posterPath={film.posterPath ?? undefined}
+                href={showingUrl(film)}
                 details={[
                   `${seasonShare(film)}% at Christmas`,
                   `${fmt(film.inSeason)} of ${fmt(film.screenings)} screenings`,
@@ -263,9 +286,9 @@ export default function ChristmasFilms2026Report() {
               </span>
               <div>
                 {" "}
-                <strong>Santa is optional</strong> He is a keyword for{" "}
-                {DATA.traits.santa.christmas} of the {films.length}. Snow is one
-                for {DATA.traits.snow.christmas}.
+                <strong>Santa is optional</strong> {DATA.traits.santa.christmas}{" "}
+                of the {films.length} have Santa Claus as a keyword, and{" "}
+                {DATA.traits.snow.christmas} of the {films.length} have snow.
               </div>
             </li>
             <li>
@@ -331,8 +354,9 @@ export default function ChristmasFilms2026Report() {
             have no Christmas tag: Bell, Book and Candle, Kiss Kiss Bang Bang
             and The Shining. {fmt(shining.inSeason)} of The Shining&apos;s{" "}
             {fmt(shining.screenings)} screenings were at Christmas, nearly all
-            of them in December 2025. This December it had one. It meets the
-            rule, so it&apos;s on the list.
+            of them in December 2025, when it was back in cinemas for its 45th
+            anniversary. This December it had one. It meets the rule, so
+            it&apos;s on the list.
           </p>
         </ContentSection>
 
@@ -375,10 +399,10 @@ export default function ChristmasFilms2026Report() {
               years, such as Santa Claus: The Movie and Happiest Season.
             </li>
             <li>
-              <strong>Why 15 November.</strong> Starting the season on 1
-              November would add The Snowman and the Snowdog to the list, but
-              also Back to the Future, Rocky, V for Vendetta and Mission:
-              Impossible – Ghost Protocol.
+              <strong>Why 15 November.</strong> It keeps the list to Christmas
+              films. Starting on 1 November would add The Snowman and the
+              Snowdog, but also Back to the Future, Rocky, V for Vendetta and
+              Mission: Impossible – Ghost Protocol.
             </li>
             <li>
               <strong>Why released by 2024.</strong> A newer film hasn&apos;t
