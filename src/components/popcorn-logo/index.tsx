@@ -18,11 +18,19 @@ interface PopcornLogoProps {
    * across the floor. Wider than it is tall, so `size` is its width.
    */
   spilled?: boolean;
+  /**
+   * Wearing a Santa hat, which drops on once the kernels have popped. Taller
+   * than it is wide, so `size` is its width. Not with `spilled`.
+   */
+  festive?: boolean;
   className?: string;
 }
 
 /** The spilled scene's frame: the floor, with the box lying on it. */
 const SPILLED_VIEW_BOX = "0 300 950 620";
+
+/** The logo's frame with room above it for the hat. */
+const FESTIVE_VIEW_BOX = "0 -230 950 1180";
 
 /**
  * Where each kernel comes to rest when spilled, in viewBox units: the
@@ -53,23 +61,38 @@ const SPILL: ReadonlyArray<{
  * The Clusterflick popcorn, drawn inline so its kernels can move: they pop out
  * of the box one after another as the page loads, and hop when the pointer is
  * over it. Spilled, the box tips over and they tumble out instead. Readers who
- * prefer reduced motion see either at rest.
+ * prefer reduced motion see either at rest. Festive, it gets a Santa hat.
  */
 export default function PopcornLogo({
   size = 200,
   spilled = false,
+  festive = false,
   className,
 }: PopcornLogoProps) {
+  const viewBox = spilled
+    ? SPILLED_VIEW_BOX
+    : festive
+      ? FESTIVE_VIEW_BOX
+      : VIEW_BOX;
+  const height = spilled
+    ? (size * 620) / 950
+    : festive
+      ? (size * 1180) / 950
+      : size;
+  const label = spilled
+    ? "The Clusterflick popcorn, spilled"
+    : festive
+      ? "The Clusterflick popcorn in a Santa hat"
+      : "Clusterflick logo";
+
   return (
     <svg
-      viewBox={spilled ? SPILLED_VIEW_BOX : VIEW_BOX}
+      viewBox={viewBox}
       width={size}
-      height={spilled ? (size * 620) / 950 : size}
+      height={height}
       className={clsx(styles.logo, spilled && styles.spilled, className)}
       role="img"
-      aria-label={
-        spilled ? "The Clusterflick popcorn, spilled" : "Clusterflick logo"
-      }
+      aria-label={label}
     >
       <g fill="#fade05">
         {KERNELS.map((kernel, index) => {
@@ -106,6 +129,32 @@ export default function PopcornLogo({
           />
         </g>
       </g>
+      {festive && !spilled && (
+        <g className={styles.hat}>
+          <g transform="rotate(-8 475 120)">
+            <path
+              d="M 285 110 C 310 -40 390 -175 520 -185 C 640 -190 730 -110 755 5 C 700 -50 655 -65 620 -55 C 650 0 665 60 668 110 Z"
+              fill="#d81e2c"
+            />
+            <path
+              d="M 620 -55 C 595 -85 560 -95 530 -90"
+              fill="none"
+              stroke="#a3121f"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+            <circle cx="758" cy="30" r="48" fill="#ffffff" />
+            <rect
+              x="245"
+              y="85"
+              width="465"
+              height="88"
+              rx="44"
+              fill="#ffffff"
+            />
+          </g>
+        </g>
+      )}
     </svg>
   );
 }

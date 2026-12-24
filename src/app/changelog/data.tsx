@@ -71,6 +71,24 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-25",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            Published a report on{" "}
+            <Link href="/reports/christmas-films-2026">
+              what makes a Christmas film
+            </Link>
+            , going by when London&rsquo;s cinemas show them. 380 of Die
+            Hard&rsquo;s 381 screenings were at Christmas.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-24",
     changes: [
       {

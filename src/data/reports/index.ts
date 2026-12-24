@@ -16,6 +16,13 @@ export type Report = {
 
 export const REPORTS: Report[] = [
   {
+    id: "christmas-films-2026",
+    title: "What makes a Christmas film?",
+    description:
+      "Two Christmases of London cinema listings, and what they say about Die Hard.",
+    asOf: "2026-12-24",
+  },
+  {
     id: "london-cinemas-2026",
     title: "London's cinemas in 2026: who shows what",
     description:

@@ -1,0 +1,82 @@
+.lead p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.band {
+  margin: 32px 0 60px;
+}
+
+.body {
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 24px 0;
+}
+
+.method {
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.method li {
+  margin-bottom: 12px;
+}
+
+.recipe {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .recipe {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.recipe li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(var(--color-white-rgb), 0.04);
+  border: 1px solid rgba(var(--color-white-rgb), 0.1);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.recipe strong {
+  display: block;
+  font-size: 16px;
+}
+
+.icon {
+  flex: 0 0 auto;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.signOff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  margin-top: 48px;
+  text-align: center;
+}
+
+.signOff p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.signOffIcon {
+  margin-left: 4px;
+  vertical-align: -5px;
+}
