@@ -2,8 +2,8 @@ function FilmClubBlurb() {
   return (
     <section>
       <p>
-        Yellow Magic Cinema is a London film club showing Japanese and Asian
-        cinema, curated by film fans from Japan.
+        Yellow Magic Cinema is a London film club showing Japanese cinema,
+        curated by film fans from Japan.
       </p>
       <p>
         It treats its screenings as a space for gathering, networking and making
@@ -15,6 +15,6 @@ function FilmClubBlurb() {
 }
 
 export const seoDescription =
-  "a London film club showing Japanese and Asian cinema, curated by film fans from Japan";
+  "a London film club showing Japanese cinema, curated by film fans from Japan";
 
 export default FilmClubBlurb;

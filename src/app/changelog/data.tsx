@@ -81,7 +81,7 @@ export const CHANGELOG: ChangelogDay[] = [
             <Link href="/film-clubs/yellow-magic-cinema">
               Yellow Magic Cinema
             </Link>
-            , showing Japanese and Asian cinema curated by film fans from Japan.
+            , showing Japanese cinema curated by film fans from Japan.
           </>
         ),
       },
