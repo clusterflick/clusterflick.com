@@ -149,6 +149,13 @@
   border-color: var(--fc-border-color);
 }
 
+/* Day headings stick to the top of the list and stack there, each covering the
+   last, so they need an opaque base under the cushion's tint. FullCalendar
+   paints them with --fc-page-bg-color, which is transparent here. */
+.calendar :global(.fc .fc-list-sticky .fc-list-day > *) {
+  background: var(--color-midnight-navy);
+}
+
 .calendar :global(.fc-list-day-cushion) {
   background: rgba(var(--color-white-rgb), 0.06);
 }
