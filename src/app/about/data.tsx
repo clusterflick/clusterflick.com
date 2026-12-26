@@ -105,6 +105,20 @@ export const partnerSites: PartnerSite[] = [
     logo: "/images/partners/kinocat.svg",
   },
   {
+    name: "Cinematlas",
+    description:
+      "What's on at independent, arthouse, historic and neighbourhood cinemas around the world, town by town, in local time.",
+    url: "https://cinematlas.net",
+    logo: "/images/partners/cinematlas.png",
+  },
+  {
+    name: "opendata.global",
+    description:
+      "A free MCP server giving AI agents live open data, including London cinema, events, sport, food and travel.",
+    url: "https://opendata.global",
+    logo: "/images/partners/opendataglobal.png",
+  },
+  {
     name: "CineSum",
     description:
       "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
@@ -130,6 +144,12 @@ export const partnerSites: PartnerSite[] = [
     description:
       "Jazz, theatre and film listings for several cities, including London's independent and repertory cinemas.",
     url: "https://cartelita.july.dev/london/en/film",
+  },
+  {
+    name: "What's On In London",
+    description:
+      "Upcoming music, comedy, talks, film, theatre and exhibitions at London venues, matched to your taste.",
+    url: "https://wotsoninlondon.com",
   },
   {
     name: "PicHouse",
