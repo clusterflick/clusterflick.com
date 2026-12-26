@@ -81,7 +81,9 @@ export interface PartnerSite {
   logo?: string;
 }
 
-// Broadest and most established first, then the smaller and personal projects
+// Broadest and most established first, then the smaller and personal projects.
+// Keep each description to about 70-90 characters (three lines on desktop), so
+// the cards stay the same height.
 export const partnerSites: PartnerSite[] = [
   {
     name: "CultureCity.London",
@@ -100,28 +102,28 @@ export const partnerSites: PartnerSite[] = [
   {
     name: "kino.cat",
     description:
-      "Cinema listings on a map for cities around the world, including London, with filters for language versions and genres.",
+      "Cinema listings on a map for cities worldwide, with language and genre filters.",
     url: "https://kino.cat/en/london",
     logo: "/images/partners/kinocat.svg",
   },
   {
     name: "Cinematlas",
     description:
-      "What's on at independent, arthouse, historic and neighbourhood cinemas around the world, town by town, in local time.",
+      "What's on at independent and arthouse cinemas around the world, town by town.",
     url: "https://cinematlas.net",
     logo: "/images/partners/cinematlas.png",
   },
   {
     name: "opendata.global",
     description:
-      "A free MCP server giving AI agents live open data, including London cinema, events, sport, food and travel.",
+      "A free MCP server giving AI agents live open data, including London cinema.",
     url: "https://opendata.global",
     logo: "/images/partners/opendataglobal.png",
   },
   {
     name: "CineSum",
     description:
-      "A free, ad-free fan site tracking what every film makes at the box office, with a directory of cinemas and London screening times.",
+      "A free fan site tracking what every film makes at the box office, with London showtimes.",
     url: "https://cinesum.com",
     logo: "/images/partners/cinesum.jpg",
   },
@@ -135,20 +137,20 @@ export const partnerSites: PartnerSite[] = [
   {
     name: "FilmHose",
     description:
-      "Showtimes for art house films and repertory screenings across London's independent cinema scene.",
+      "Showtimes for art house and repertory films across London's independent cinemas.",
     url: "https://filmhose.uk",
     logo: "/images/partners/filmhose.svg",
   },
   {
     name: "Cartelita",
     description:
-      "Jazz, theatre and film listings for several cities, including London's independent and repertory cinemas.",
+      "Jazz, theatre and film listings for several cities, including London's independent cinemas.",
     url: "https://cartelita.july.dev/london/en/film",
   },
   {
     name: "What's On In London",
     description:
-      "Upcoming music, comedy, talks, film, theatre and exhibitions at London venues, matched to your taste.",
+      "Music, comedy, film, theatre and more at London venues, matched to your taste.",
     url: "https://wotsoninlondon.com",
   },
   {
