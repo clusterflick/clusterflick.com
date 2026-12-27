@@ -881,8 +881,10 @@ displayName, links, favourites }`, readable by
 - **The shell's `<head>` is the Worker's to set.** Next renders the `<head>`
   again in the browser from the page's inline RSC payload, so whatever the
   shell's metadata says comes back after hydration. So it has no `robots` or
-  canonical (the Worker adds them: `noindex` when not found, `index, follow`
-  and `/u/<handle>/` for a public profile), and its title and description
+  canonical (the Worker adds them: `noindex` when not found, and for a public
+  profile `/u/<handle>/` with `index, follow`, or `noindex` while it shows
+  fewer than five films, so an empty profile can't put a spam page in search
+  results), and its title and description
   are the fixed strings `PROFILE_SHELL_TITLE` and `PROFILE_SHELL_DESCRIPTION`,
   which the Worker replaces in the `<head>` and the payload alike: keep them
   plain text, and change them in both repos together. `/profile-shell/`
