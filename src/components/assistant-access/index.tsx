@@ -67,7 +67,7 @@ export default function AssistantAccess({ className }: { className?: string }) {
             size="sm"
             href={INSTALL_LINKS.cursor}
           >
-            Add to Cursor
+            Add to Grok Build (Cursor)
           </ButtonAnchor>
           <ButtonAnchor
             variant="secondary"
@@ -125,6 +125,19 @@ export default function AssistantAccess({ className }: { className?: string }) {
               <code>
                 claude mcp add --transport http clusterflick {MCP_URL}
               </code>
+            </li>
+            <li className={styles.text}>
+              <strong>Grok</strong>: at grok.com/connectors, New Connector →
+              Custom, then paste the address.
+            </li>
+            <li className={styles.text}>
+              <strong>Mistral</strong>: Connectors → Add Connector → Custom MCP
+              Connector, then paste the address.
+            </li>
+            <li className={styles.text}>
+              <strong>Perplexity</strong>: Plugins → Add custom → Connector →
+              Add MCP connector → Remote, then paste the address and choose
+              OAuth 2.0.
             </li>
             <li className={styles.text}>
               <strong>Any other assistant</strong> that supports remote MCP

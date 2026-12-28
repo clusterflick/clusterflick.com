@@ -481,8 +481,8 @@ the listings through api-mcp, a Worker at `mcp.clusterflick.com`
 (`@/lib/assistant-access`). It's invitation-only until it opens to every
 account (`/assistant`, below): only a
 reader with the capability sees its "AI assistant" panel in /personalise's
-account bar, beside the public profile's: buttons that open Claude, Cursor or
-VS Code with the address filled in (`getInstallLinks`, whose comment links each
+account bar, beside the public profile's: buttons that open Claude,
+Grok Build (Cursor) or VS Code with the address filled in (`getInstallLinks`, whose comment links each
 format's documentation), and one that shows the address and steps for ChatGPT
 and the rest, beside
 the assistants they've connected, each to disconnect

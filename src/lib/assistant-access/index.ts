@@ -16,10 +16,12 @@ export const MCP_URL = `${MCP_ORIGIN}/mcp`;
  * assistant's own:
  *
  * - Claude: https://claude.com/docs/connectors/building/directory-vs-custom
- * - Cursor: https://cursor.com/docs/mcp/install-links
+ * - Grok Build, called Cursor until November 2026, whose link still says so:
+ *   https://docs.grok.com/build/agents-window/mcp/install-links
  * - VS Code: https://code.visualstudio.com/api/extension-guides/ai/mcp
  *
- * ChatGPT has no such link, so it gets steps instead.
+ * ChatGPT, Grok, Mistral and Perplexity have no such link, so they get steps
+ * instead.
  */
 export function getInstallLinks(url: string) {
   const claude = new URLSearchParams({

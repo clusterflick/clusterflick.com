@@ -50,7 +50,7 @@ describe("the links that fill in the address", () => {
     );
   });
 
-  it("hands Cursor its settings, base64-encoded", () => {
+  it("hands Grok Build (Cursor) its settings, base64-encoded", () => {
     const { protocol, host, pathname, searchParams } = new URL(links.cursor);
     expect(`${protocol}//${host}${pathname}`).toBe(
       "cursor://anysphere.cursor-deeplink/mcp/install",
