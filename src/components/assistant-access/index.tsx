@@ -1,28 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import clsx from "clsx";
 import { formatDateLong } from "@clusterflick/catalogue/utils/format-date";
-import Button from "@/components/button";
+import Button, { ButtonAnchor } from "@/components/button";
 import ReleaseDot from "@/components/release-dot";
 import {
   describeScopes,
   disconnectAssistant,
+  getInstallLinks,
   listConnections,
   MCP_URL,
   type Connection,
 } from "@/lib/assistant-access";
 import { useUserContext } from "@/state/user-context";
-import OnOffItem from "./on-off-item";
-import styles from "./page.module.css";
+import OnOffList from "@/components/on-off-list";
+import styles from "./assistant-access.module.css";
+
+const INSTALL_LINKS = getInstallLinks(MCP_URL);
 
 /**
- * Opened from the account bar: on the left, the address to add to an AI
- * assistant and how, which signs the reader in through /connect/ the first
+ * Where a reader sets up their AI assistant, on /personalise/ and /assistant:
+ * on the left, buttons that open an AI assistant
+ * with the address filled in, and the address itself for the rest, which signs the reader in through /connect/ the first
  * time; on the right, the assistants they've connected, each saying what it
  * can see, to disconnect. What one can see is the connection's, chosen when
  * it was connected, so the panel doesn't describe it for them all.
  */
-export function AssistantAccessSummary() {
+export default function AssistantAccess({ className }: { className?: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = () => {
@@ -33,18 +38,50 @@ export function AssistantAccessSummary() {
   };
 
   return (
-    <div className={`${styles.management} ${styles.assistantManagement}`}>
-      <section className={styles.managementSection}>
-        <h3 className={styles.managementTitle}>Connect your assistant</h3>
-        <p className={styles.managementText}>
+    <div className={clsx(styles.panel, className)}>
+      <section className={styles.section}>
+        <h3 className={styles.title}>Connect your assistant</h3>
+        <p className={styles.text}>
           Your AI assistant can search Clusterflick&apos;s listings for you: ask
           it what&apos;s on near you tonight, or when a film is showing. Add
-          this address to it, and sign in here when it asks. You choose what
+          Clusterflick to it, and sign in here when it asks. You choose what
           each assistant can see when you connect it.
         </p>
-        <div className={styles.assistantAddressRow}>
+        <div className={styles.actions}>
+          <ButtonAnchor
+            size="sm"
+            href={INSTALL_LINKS.claude}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Add to Claude
+          </ButtonAnchor>
+          {/* These two open the app itself, so there's no tab to open. */}
+          <ButtonAnchor
+            variant="secondary"
+            size="sm"
+            href={INSTALL_LINKS.cursor}
+          >
+            Add to Cursor
+          </ButtonAnchor>
+          <ButtonAnchor
+            variant="secondary"
+            size="sm"
+            href={INSTALL_LINKS.vsCode}
+          >
+            Add to VS Code
+          </ButtonAnchor>
+        </div>
+        <h3 className={clsx(styles.title, styles.subtitle)}>
+          Adding it yourself
+        </h3>
+        <p className={styles.text}>
+          For any other assistant, or if a button doesn&apos;t fill it in, use
+          this address.
+        </p>
+        <div className={styles.addressRow}>
           <input
-            className={`${styles.input} ${styles.assistantAddress}`}
+            className={styles.address}
             type="text"
             readOnly
             value={MCP_URL}
@@ -56,21 +93,22 @@ export function AssistantAccessSummary() {
             {copied ? "Copied" : "Copy address"}
           </Button>
         </div>
-        <h3 className={`${styles.managementTitle} ${styles.assistantSubtitle}`}>
-          Adding it
-        </h3>
-        <ul className={styles.assistantSteps}>
-          <li className={styles.managementText}>
+        <ul className={styles.steps}>
+          <li className={styles.text}>
+            <strong>ChatGPT</strong>, on the web: Plugins → + → Add custom MCP
+            server, then paste the address. Not every plan has it.
+          </li>
+          <li className={styles.text}>
             <strong>Claude</strong>, on the web or in the desktop app: Plugins →
             Add (top right) → Add custom connector, then paste the address. On a
             Team or Enterprise plan, an owner adds it under Organization
             settings → Connectors.
           </li>
-          <li className={styles.managementText}>
+          <li className={styles.text}>
             <strong>Claude Code</strong>: run{" "}
             <code>claude mcp add --transport http clusterflick {MCP_URL}</code>
           </li>
-          <li className={styles.managementText}>
+          <li className={styles.text}>
             <strong>Any other assistant</strong> that supports remote MCP
             servers with sign-in: add the address as an MCP server.
           </li>
@@ -137,43 +175,44 @@ function ConnectedAssistants() {
   };
 
   return (
-    <section className={styles.managementSection}>
-      <h3 className={styles.managementTitle}>Connected assistants</h3>
+    <section className={styles.section}>
+      <h3 className={styles.title}>Connected assistants</h3>
       {state.step === "loading" ? (
-        <p className={styles.managementText}>Checking…</p>
+        <p className={styles.text}>Checking…</p>
       ) : state.step === "failed" ? (
-        <p className={styles.managementText}>
+        <p className={styles.text}>
           We couldn&apos;t load your connected assistants just now.
         </p>
       ) : state.connections.length === 0 ? (
-        <p className={styles.managementText}>
+        <p className={styles.text}>
           None yet. Once you&apos;ve added the address and signed in, your
           assistant shows here.
         </p>
       ) : (
-        <ul className={styles.assistantList}>
+        <ul className={styles.connections}>
           {state.connections.map((connection) => {
             const scopes = describeScopes(connection.scopes);
             return (
-              <li key={connection.id} className={styles.assistantItem}>
-                <div className={styles.assistantDetails}>
-                  <span className={styles.managementText}>
+              <li key={connection.id} className={styles.connection}>
+                <div className={styles.details}>
+                  <span className={styles.text}>
                     <ReleaseDot />{" "}
-                    <strong className={styles.assistantName}>
-                      {connection.name}
-                    </strong>
+                    <strong className={styles.name}>{connection.name}</strong>
                     {connection.domain && connection.domain !== connection.name
                       ? ` (${connection.domain})`
                       : ""}
                     , connected {formatDateLong(connection.connectedAt)}
                   </span>
-                  <ul className={styles.onOffList} aria-label="What it can see">
-                    {scopes.map(({ scope, on, label }) => (
-                      <OnOffItem key={scope} on={on} label={label} />
-                    ))}
-                  </ul>
+                  <OnOffList
+                    label="What it can see"
+                    items={scopes.map(({ scope, on, label }) => ({
+                      id: scope,
+                      on,
+                      label,
+                    }))}
+                  />
                   {scopes.some(({ on }) => !on) && (
-                    <span className={styles.managementText}>
+                    <span className={styles.text}>
                       To allow more, disconnect it and connect it again.
                     </span>
                   )}

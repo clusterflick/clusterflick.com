@@ -308,7 +308,7 @@ function LinkForm({
         there, it moves to Seen here too; nothing else is taken off, and only
         what anyone can see on your Letterboxd profile is read.
       </p>
-      <div className={styles.assistantAddressRow}>
+      <div className={styles.addressRow}>
         <input
           className={styles.input}
           type="text"

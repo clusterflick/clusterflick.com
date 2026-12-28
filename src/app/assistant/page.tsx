@@ -16,6 +16,7 @@ import {
 import { VENUE_COUNT_FLOOR } from "@/utils/venue-count";
 import EarlyAccessBanner from "./early-access-banner";
 import ExampleQuestions from "./example-questions";
+import SetUp from "./set-up";
 import styles from "./page.module.css";
 
 /** Posters in the hero's fan: an odd number, so one sits in the middle. */
@@ -112,6 +113,8 @@ export default async function AssistantPage() {
         </HeroSection>
       }
     >
+      <SetUp />
+
       <ContentSection title="See it in action">
         <ChatDemo scenarios={scenarios} builtAt={builtAt} />
         <p className={styles.caption}>

@@ -18,7 +18,7 @@ import CopyLinkButton, {
 } from "@/app/profile-shell/copy-link-button";
 import { PROFILE_SETTINGS_PATH } from "./profile/path";
 import { SECTION_NAMES } from "./profile/publish-card";
-import OnOffItem from "./on-off-item";
+import OnOffList from "@/components/on-off-list";
 import styles from "./page.module.css";
 
 export type PublicProfileState = {
@@ -166,9 +166,9 @@ export function PublicProfileSummary({
         {/* Only once public: a private profile shows its owner nothing but
             that it's private. */}
         {profile?.public && (
-          <div className={styles.assistantAddressRow}>
+          <div className={styles.addressRow}>
             <input
-              className={clsx(styles.input, styles.assistantAddress)}
+              className={clsx(styles.input, styles.address)}
               type="text"
               readOnly
               value={getProfileUrl(profile.handle)}
@@ -239,11 +239,14 @@ function ProfileContents({ profile }: { profile: UserProfile }) {
           ))}
         </ol>
       )}
-      <ul className={styles.onOffList} aria-label="Sections">
-        {PROFILE_SECTION_IDS.map((id) => (
-          <OnOffItem key={id} on={sections[id]} label={SECTION_NAMES[id]} />
-        ))}
-      </ul>
+      <OnOffList
+        label="Sections"
+        items={PROFILE_SECTION_IDS.map((id) => ({
+          id,
+          on: sections[id],
+          label: SECTION_NAMES[id],
+        }))}
+      />
     </section>
   );
 }

@@ -295,7 +295,7 @@ function LinkForm({ onLinked }: { onLinked: (link: ImdbLink) => void }) {
         IMDb&apos;s watch history can&apos;t be read, so rate a film there to
         have it marked as seen here.
       </p>
-      <div className={styles.assistantAddressRow}>
+      <div className={styles.addressRow}>
         <input
           className={styles.input}
           type="text"

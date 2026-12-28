@@ -1,0 +1,49 @@
+/* What a connection or a profile shares: a tick in green for what's on, a
+   cross in pink for what's off, with the off lines dimmed so the two sets
+   read apart at a glance. */
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.on,
+.off {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.on {
+  color: var(--color-light-gray);
+}
+
+.off {
+  color: var(--color-muted-gray);
+}
+
+.icon {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.on .icon {
+  color: var(--color-release-green);
+}
+
+.off .icon {
+  color: var(--color-neon-pink);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

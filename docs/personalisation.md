@@ -481,7 +481,9 @@ the listings through api-mcp, a Worker at `mcp.clusterflick.com`
 (`@/lib/assistant-access`). It's invitation-only until it opens to every
 account (`/assistant`, below): only a
 reader with the capability sees its "AI assistant" panel in /personalise's
-account bar, beside the public profile's: the address to add and how, beside
+account bar, beside the public profile's: buttons that open Claude, Cursor or
+VS Code with the address filled in (`getInstallLinks`, whose comment links each
+format's documentation), the address and steps for the rest, beside
 the assistants they've connected, each to disconnect
 (api-mcp's `/connections`, called with their ID token). Each says what it
 can and can't do, from the OAuth scopes it was given (`ASSISTANT_SCOPES`,
@@ -502,14 +504,15 @@ soon" banner, an early-access `mailto:`, and a replayed conversation
 for early access, but until it opens the page is linked from nowhere on the
 site; at launch, link it. A reader who already has `assistantAccess` isn't asked to
 email for it: once their capabilities are read, the banner says they have
-early access and links to `/personalise/#assistant`, which opens the AI
-assistant panel. The conversation is built from the listings at build time
-(`getAssistantDemo`, `src/utils/get-assistant-demo.ts`): the questions and
-the assistant's sentences are fixed, and the films are the site's own filters
-run over the dataset, the same searches the tool calls shown would make. So
-the films are always real, and the sentences never count them, because
-`ChatDemo` drops showings that start after the build. A conversation whose
-answer empties that way is left out. No reader is signed in at build time, so
+early access and leads to a "Set it up" section on the same page, which is the
+AI assistant panel (`@/components/assistant-access`, shared with /personalise).
+The conversation is built from the listings at build time (`getAssistantDemo`,
+`src/utils/get-assistant-demo.ts`): the questions and the assistant's sentences
+are fixed, and the films are the site's own filters run over the dataset, the
+same searches the tool calls shown would make. So the films are always real, and
+the sentences never count them, because `ChatDemo` drops showings that start
+after the build. A conversation whose answer empties that way is left out.
+No reader is signed in at build time, so
 the "my watchlist" conversation's watchlist is an example (well-rated films
 with few showings left), and the caption under the demo says so.
 

@@ -191,6 +191,10 @@ covers the need. The canonical components are:
 - **Typography:** `OutlineHeading`, `Tag`
 - **Form controls:** `Chip` (checkbox/radio), `Switch`
 - **Feedback:** `EmptyState`
+- **Settings at a glance:** `OnOffList` (what something shares or doesn't, a
+  tick or a cross a line)
+- **AI assistant:** `AssistantAccess` (connect one and see what's connected, on
+  /personalise and /assistant)
 
 Only create a new component when no existing one fits. When you do:
 
