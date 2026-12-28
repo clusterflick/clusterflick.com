@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { http, HttpResponse } from "msw";
+import { expect } from "storybook/test";
 import AssistantAccess from "@/components/assistant-access";
 import { MCP_ORIGIN, type Connection } from "@/lib/assistant-access";
 import { MockUserProvider } from "@/state/user-context";
@@ -46,6 +47,19 @@ type Story = StoryObj<typeof meta>;
 
 /** Nothing connected yet. */
 export const NoneConnected: Story = { parameters: withConnections([]) };
+
+/** The address and steps, for an assistant with no button of its own. */
+export const AddingItYourself: Story = {
+  parameters: withConnections([]),
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "ChatGPT or another" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+    await expect(
+      canvas.getByLabelText("The address to add to your assistant"),
+    ).toBeVisible();
+  },
+};
 
 /** One that can see the reader's lists, and one that can't. */
 export const Connected: Story = {

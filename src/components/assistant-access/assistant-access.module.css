@@ -22,10 +22,6 @@
   color: var(--color-light-gray);
 }
 
-.subtitle {
-  margin-top: 24px;
-}
-
 .text {
   margin: 0 0 12px;
   font-size: 14px;
@@ -43,6 +39,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.toggleOpen svg {
+  transform: rotate(180deg);
+}
+
+.manual {
+  margin-top: 20px;
 }
 
 .addressRow {

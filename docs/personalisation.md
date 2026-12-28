@@ -483,7 +483,8 @@ account (`/assistant`, below): only a
 reader with the capability sees its "AI assistant" panel in /personalise's
 account bar, beside the public profile's: buttons that open Claude, Cursor or
 VS Code with the address filled in (`getInstallLinks`, whose comment links each
-format's documentation), the address and steps for the rest, beside
+format's documentation), and one that shows the address and steps for ChatGPT
+and the rest, beside
 the assistants they've connected, each to disconnect
 (api-mcp's `/connections`, called with their ID token). Each says what it
 can and can't do, from the OAuth scopes it was given (`ASSISTANT_SCOPES`,

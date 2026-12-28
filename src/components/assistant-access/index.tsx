@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import clsx from "clsx";
 import { formatDateLong } from "@clusterflick/catalogue/utils/format-date";
 import Button, { ButtonAnchor } from "@/components/button";
@@ -14,21 +14,25 @@ import {
   type Connection,
 } from "@/lib/assistant-access";
 import { useUserContext } from "@/state/user-context";
+import { ChevronDownIcon } from "@/components/icons";
 import OnOffList from "@/components/on-off-list";
 import styles from "./assistant-access.module.css";
 
 const INSTALL_LINKS = getInstallLinks(MCP_URL);
 
 /**
- * Where a reader sets up their AI assistant, on /personalise/ and /assistant:
- * on the left, buttons that open an AI assistant
- * with the address filled in, and the address itself for the rest, which signs the reader in through /connect/ the first
- * time; on the right, the assistants they've connected, each saying what it
- * can see, to disconnect. What one can see is the connection's, chosen when
- * it was connected, so the panel doesn't describe it for them all.
+ * Where a reader sets up their AI assistant, on /personalise/ and /assistant.
+ * On the left, buttons that open an assistant with the address filled in, and
+ * one that shows the address and how to add it for the rest; adding it signs
+ * the reader in through /connect/ the first time. On the right, the
+ * assistants they've connected, each saying what it can see, to disconnect.
+ * What one can see is the connection's, chosen when it was connected, so the
+ * panel doesn't describe it for them all.
  */
 export default function AssistantAccess({ className }: { className?: string }) {
   const [copied, setCopied] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
+  const stepsId = useId();
 
   const copy = () => {
     navigator.clipboard.writeText(MCP_URL).then(
@@ -49,6 +53,7 @@ export default function AssistantAccess({ className }: { className?: string }) {
         </p>
         <div className={styles.actions}>
           <ButtonAnchor
+            variant="secondary"
             size="sm"
             href={INSTALL_LINKS.claude}
             target="_blank"
@@ -71,48 +76,62 @@ export default function AssistantAccess({ className }: { className?: string }) {
           >
             Add to VS Code
           </ButtonAnchor>
-        </div>
-        <h3 className={clsx(styles.title, styles.subtitle)}>
-          Adding it yourself
-        </h3>
-        <p className={styles.text}>
-          For any other assistant, or if a button doesn&apos;t fill it in, use
-          this address.
-        </p>
-        <div className={styles.addressRow}>
-          <input
-            className={styles.address}
-            type="text"
-            readOnly
-            value={MCP_URL}
-            aria-label="The address to add to your assistant"
-            onFocus={(event) => event.currentTarget.select()}
-            onClick={(event) => event.currentTarget.select()}
-          />
-          <Button size="sm" onClick={copy}>
-            {copied ? "Copied" : "Copy address"}
+          {/* Named for ChatGPT, which has no link to fill the address in: its
+              readers would otherwise see no button for them. */}
+          <Button
+            variant="secondary"
+            size="sm"
+            className={clsx(styles.toggle, showSteps && styles.toggleOpen)}
+            onClick={() => setShowSteps(!showSteps)}
+            aria-expanded={showSteps}
+            aria-controls={stepsId}
+          >
+            ChatGPT or another
+            <ChevronDownIcon size={14} aria-hidden="true" />
           </Button>
         </div>
-        <ul className={styles.steps}>
-          <li className={styles.text}>
-            <strong>ChatGPT</strong>, on the web: Plugins → + → Add custom MCP
-            server, then paste the address. Not every plan has it.
-          </li>
-          <li className={styles.text}>
-            <strong>Claude</strong>, on the web or in the desktop app: Plugins →
-            Add (top right) → Add custom connector, then paste the address. On a
-            Team or Enterprise plan, an owner adds it under Organization
-            settings → Connectors.
-          </li>
-          <li className={styles.text}>
-            <strong>Claude Code</strong>: run{" "}
-            <code>claude mcp add --transport http clusterflick {MCP_URL}</code>
-          </li>
-          <li className={styles.text}>
-            <strong>Any other assistant</strong> that supports remote MCP
-            servers with sign-in: add the address as an MCP server.
-          </li>
-        </ul>
+        <div id={stepsId} className={styles.manual} hidden={!showSteps}>
+          <p className={styles.text}>
+            Add this address yourself, for any other assistant or if a button
+            doesn&apos;t fill it in.
+          </p>
+          <div className={styles.addressRow}>
+            <input
+              className={styles.address}
+              type="text"
+              readOnly
+              value={MCP_URL}
+              aria-label="The address to add to your assistant"
+              onFocus={(event) => event.currentTarget.select()}
+              onClick={(event) => event.currentTarget.select()}
+            />
+            <Button variant="secondary" size="sm" onClick={copy}>
+              {copied ? "Copied" : "Copy address"}
+            </Button>
+          </div>
+          <ul className={styles.steps}>
+            <li className={styles.text}>
+              <strong>ChatGPT</strong>, on the web: Plugins → + → Add custom MCP
+              server, then paste the address. Not every plan has it.
+            </li>
+            <li className={styles.text}>
+              <strong>Claude</strong>, on the web or in the desktop app: Plugins
+              → Add (top right) → Add custom connector, then paste the address.
+              On a Team or Enterprise plan, an owner adds it under Organization
+              settings → Connectors.
+            </li>
+            <li className={styles.text}>
+              <strong>Claude Code</strong>: run{" "}
+              <code>
+                claude mcp add --transport http clusterflick {MCP_URL}
+              </code>
+            </li>
+            <li className={styles.text}>
+              <strong>Any other assistant</strong> that supports remote MCP
+              servers with sign-in: add the address as an MCP server.
+            </li>
+          </ul>
+        </div>
       </section>
       <ConnectedAssistants />
     </div>
@@ -185,7 +204,7 @@ function ConnectedAssistants() {
         </p>
       ) : state.connections.length === 0 ? (
         <p className={styles.text}>
-          None yet. Once you&apos;ve added the address and signed in, your
+          None yet. Once you&apos;ve added Clusterflick and signed in, your
           assistant shows here.
         </p>
       ) : (
