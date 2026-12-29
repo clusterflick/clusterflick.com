@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import clsx from "clsx";
 import Button from "@/components/button";
+import { useRememberedExpansion } from "@/hooks/use-remembered-expansion";
 import { PosterTileList } from "@/components/poster-tile";
 import styles from "./updates.module.css";
 
@@ -24,7 +25,10 @@ import styles from "./updates.module.css";
  * phone when the desktop cap leaves nothing hidden.
  *
  * As with the venue lists, there is no way back: once a reader has asked to see
- * everything, hiding it again only takes away what they asked for.
+ * everything, hiding it again only takes away what they asked for. Nor does
+ * a trip to a film page and Back close it: given a `rememberAs`, an open list
+ * opens again on return (`useRememberedExpansion`), so the restored scroll
+ * position lands on the film the reader left from.
  */
 /** Tiles shown on a phone before the button. Matches `.phoneCapped` in
  *  updates.module.css, which can't read it: `nth-child` takes no variables. */
@@ -36,6 +40,7 @@ export default function CappedList({
   showAllLabel,
   layout,
   className,
+  rememberAs,
 }: {
   items: ReactNode[];
   initialCount: number;
@@ -44,8 +49,10 @@ export default function CappedList({
   /** "tiles" for a grid of `PosterTile`s; otherwise a plain list. */
   layout?: "tiles";
   className?: string;
+  /** Unique on the page, to keep the list open across a Back. */
+  rememberAs?: string;
 }) {
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useRememberedExpansion(rememberAs);
 
   // Collapsing to hide a single entry costs a click and saves nothing, so the
   // toggle only appears once it hides at least two.

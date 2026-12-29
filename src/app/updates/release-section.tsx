@@ -96,6 +96,7 @@ export default function ReleaseSection({
           </SectionHeading>
           <CappedList
             layout="tiles"
+            rememberAs={`${release.tag}:films`}
             initialCount={INITIAL_FILMS}
             showAllLabel={`Show all ${pluralise(release.newFilms.length, "new film")}`}
             items={release.newFilms.map((film) => (
@@ -112,6 +113,7 @@ export default function ReleaseSection({
           </SectionHeading>
           <CappedList
             className={styles.showings}
+            rememberAs={`${release.tag}:showings`}
             initialCount={INITIAL_SHOWINGS}
             showAllLabel={`Show all ${pluralise(release.moreShowings.length, "film")}`}
             items={release.moreShowings.map((film) => (
