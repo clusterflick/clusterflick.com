@@ -91,6 +91,10 @@
   color: var(--color-muted-gray);
 }
 
+.gap {
+  white-space: nowrap;
+}
+
 /* ─── Time of day ─── */
 
 .facts {
