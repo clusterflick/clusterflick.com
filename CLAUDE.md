@@ -727,11 +727,11 @@ unaffected.
 **The names are fixed, not content-hashed**, because they are addresses other
 people link to, fetch on a schedule and subscribe to — the datasets page, the
 venue pages' calendar subscription links and the calendar page all use them.
-Freshness is a Cloudflare cache rule on `/datasets/` that makes them cacheable
-(`.ics` otherwise isn't) and respects the origin's TTL at the edge and in the
-browser, which is GitHub Pages' own `max-age=600`. It sits after the "Cache JSON
-blobs" rule, which gives every `.json` a year, because a later Cache Rule
-overrides an earlier one. Respecting the origin rather than setting a TTL is
+Freshness is a Cloudflare cache rule on the `.json` and `.ics` files under
+`/datasets/` that makes them cacheable (`.ics` otherwise isn't) and respects the
+origin's TTL at the edge and in the browser, which is GitHub Pages' own
+`max-age=600`. It sits after the "Cache JSON blobs" rule, which gives every
+`.json` a year, because a later Cache Rule overrides an earlier one. Respecting the origin rather than setting a TTL is
 deliberate: on our plan an override can't go below two hours, and ten minutes
 keeps a reader, and the site's own calendar page, within one cache period of a
 deploy. The same rule matches `/data/current.json`, the one fixed name under
@@ -739,6 +739,14 @@ deploy. The same rule matches `/data/current.json`, the one fixed name under
 for a year, leaving the Workers that read it on the release it named then. The
 smoke tests check those headers, since a rule that stops matching would quietly
 serve year-old data.
+
+**The rule matches files by extension, not the whole of `/datasets/`.** It once
+matched the prefix, which swept in the two HTML pages there, `/datasets/` and
+`/datasets/status/`: Cloudflare cached them for the same ten minutes, so after a
+deploy a reader could get the old page from the edge while every other page was
+new. Pages elsewhere aren't cached at the edge at all. A new file type published
+under `/datasets/` (a `.csv`, say) needs adding to the rule's extension list,
+and a new page there needs nothing.
 
 **The calendars are served uncompressed**, and that is accepted rather than an
 oversight. GitHub Pages gzips the `.json` files but not `text/calendar`, and
