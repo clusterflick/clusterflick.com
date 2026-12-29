@@ -63,6 +63,31 @@ export interface ReleaseStatus {
 export const STALE_AFTER_HOURS = 36;
 export const RECENT_DAYS = 90;
 
+/**
+ * The day the datasets are counted as releasing daily from. The first
+ * releases, on 9 and 10 February 2025, were followed by five days without one
+ * while the process was being settled, so how reliably the datasets release
+ * is measured from the week after. The history before it is still shown.
+ */
+export const DAILY_SINCE = "2025-02-16";
+
+/** The day a dataset's daily record starts: DAILY_SINCE, or its first release if later */
+export function getDailySince(firstRelease: string): string {
+  const first = getLondonDay(new Date(firstRelease));
+  return first > DAILY_SINCE ? first : DAILY_SINCE;
+}
+
+/**
+ * A share of days as a percentage to one decimal place, "98.1%". Never 100%
+ * while a day was missed, which rounding would otherwise claim.
+ */
+export function formatShare(part: number, whole: number): string {
+  if (!whole) return "0%";
+  const share = Math.round((part / whole) * 1000) / 10;
+  const shown = part < whole ? Math.min(share, 99.9) : share;
+  return `${shown.toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`;
+}
+
 export const DATASET_LABELS: Record<DatasetKey, string> = {
   data: "Data files",
   calendar: "Calendar feeds",
@@ -78,6 +103,16 @@ function getLondonParts(date: Date) {
 /** The London day a moment falls on, as YYYY-MM-DD */
 export function getLondonDay(date: Date): string {
   return timestampToLondonDateString(date.getTime());
+}
+
+/**
+ * A day key (YYYY-MM-DD) as a moment to format, for a date formatter that
+ * needs one. Midday UTC, so it falls on the same calendar day in any time
+ * zone within twelve hours of UTC, London's included; midnight would roll
+ * back a day anywhere behind UTC. Only the date is ever shown.
+ */
+export function dayToDate(day: string): Date {
+  return new Date(`${day}T12:00:00Z`);
 }
 
 /** A day key moved by whole days. Day keys carry no time, so UTC arithmetic is exact. */
@@ -131,19 +166,93 @@ export function getStreaks(
   return { current, longest };
 }
 
+/** Days from one day key to another, counting neither end */
+function daysBetween(from: string, to: string): number {
+  return Math.round(
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) /
+      86_400_000,
+  );
+}
+
 /**
- * The fewest and the median releases a day over the last `count` whole days.
- * Today is left out, being unfinished.
+ * The days a dataset has been releasing, from its first release to today,
+ * and how many of them had one. Today counts only once its first release has
+ * landed, as the streak does, so the morning doesn't read as a missed day.
  */
-export function getDailyRange(
+export function getReleaseDays(
+  days: Record<string, number>,
+  first: string,
+  today: string,
+): { withRelease: number; total: number } {
+  const end = days[today] ? today : addDays(today, -1);
+  const total = Math.max(0, daysBetween(first, end) + 1);
+  const withRelease = Object.keys(days).filter(
+    (day) => days[day] > 0 && day >= first && day <= end,
+  ).length;
+  return { withRelease, total };
+}
+
+/**
+ * Every run of days without a release, oldest first, from the first release
+ * up to yesterday. Today isn't over, so it is never a missed day.
+ */
+export function getMissedDays(
+  days: Record<string, number>,
+  first: string,
+  today: string,
+): Array<{ start: string; end: string; length: number }> {
+  const gaps: Array<{ start: string; end: string; length: number }> = [];
+  for (let day = first; day < today; day = addDays(day, 1)) {
+    if (days[day]) continue;
+    const last = gaps.at(-1);
+    if (last && addDays(last.end, 1) === day) {
+      last.end = day;
+      last.length += 1;
+    } else {
+      gaps.push({ start: day, end: day, length: 1 });
+    }
+  }
+  return gaps;
+}
+
+/**
+ * The day the current run of days with at least `minimum` releases began,
+ * counted back from yesterday (today isn't over), or null with no such run.
+ */
+export function getRunOfAtLeast(
   days: Record<string, number>,
   today: string,
-  count: number = RECENT_DAYS,
-): { fewest: number; median: number } {
-  const counts = getRecentDays(days, addDays(today, -1), count)
-    .map(({ releases }) => releases)
-    .sort((a, b) => a - b);
-  return { fewest: counts[0], median: median(counts) };
+  minimum: number,
+): { since: string; length: number } | null {
+  let length = 0;
+  let day = addDays(today, -1);
+  while ((days[day] ?? 0) >= minimum) {
+    length += 1;
+    day = addDays(day, -1);
+  }
+  return length ? { since: addDays(day, 1), length } : null;
+}
+
+/**
+ * How long from one day to another in years and months, or days under a
+ * month: "1 year and 10 months", "3 months", "12 days". Whole calendar
+ * months, so 9 February to 8 April is one month.
+ */
+export function formatSpan(from: string, to: string): string {
+  const [fromYear, fromMonth, fromDay] = from.split("-").map(Number);
+  const [toYear, toMonth, toDay] = to.split("-").map(Number);
+  let months = (toYear - fromYear) * 12 + (toMonth - fromMonth);
+  if (toDay < fromDay) months -= 1;
+
+  const plural = (count: number, unit: string) =>
+    `${count} ${unit}${count === 1 ? "" : "s"}`;
+  if (months < 1) return plural(Math.max(0, daysBetween(from, to)), "day");
+
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  if (!years) return plural(rest, "month");
+  if (!rest) return plural(years, "year");
+  return `${plural(years, "year")} and ${plural(rest, "month")}`;
 }
 
 /** Whole hours since a moment, never negative */

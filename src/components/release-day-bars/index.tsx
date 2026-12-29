@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { formatDateLong } from "@clusterflick/catalogue/utils/format-date";
+import { dayToDate } from "@/utils/release-status";
 import styles from "./release-day-bars.module.css";
 
 export interface ReleaseDayBarsItem {
@@ -40,7 +41,7 @@ export default function ReleaseDayBars({ days, label }: ReleaseDayBarsProps) {
           <span
             key={day}
             className={clsx(styles.day, releases > 0 && styles.released)}
-            title={`${formatDateLong(`${day}T12:00:00Z`)}: ${
+            title={`${formatDateLong(dayToDate(day))}: ${
               releases === 0
                 ? "no release"
                 : `${releases} ${releases === 1 ? "release" : "releases"}`

@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
-  getDailyRange,
+  dayToDate,
+  formatShare,
+  formatSpan,
+  getDailySince,
   getHoursSince,
   getLondonDay,
+  getMissedDays,
   getRecentDays,
+  getReleaseDays,
+  getRunOfAtLeast,
   getStreaks,
   getTimeOfDay,
   summariseReleases,
@@ -28,6 +34,14 @@ describe("getLondonDay", () => {
     expect(getLondonDay(new Date("2026-06-30T23:30:00Z"))).toBe("2026-07-01");
     // In winter London is on UTC
     expect(getLondonDay(new Date("2026-12-31T23:30:00Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("dayToDate", () => {
+  it("formats as the same day in London, summer and winter", () => {
+    const london = (date: Date) => getLondonDay(date);
+    expect(london(dayToDate("2026-07-01"))).toBe("2026-07-01");
+    expect(london(dayToDate("2026-12-31"))).toBe("2026-12-31");
   });
 });
 
@@ -76,18 +90,98 @@ describe("getStreaks", () => {
   });
 });
 
-describe("getDailyRange", () => {
-  it("leaves out today, which isn't over", () => {
-    const days = { "2026-10-24": 2, "2026-10-25": 4, "2026-10-26": 0 };
-    expect(getDailyRange(days, "2026-10-26", 2)).toEqual({
-      fewest: 2,
-      median: 3,
+describe("getReleaseDays", () => {
+  const days = { "2026-10-01": 1, "2026-10-02": 2, "2026-10-04": 1 };
+
+  it("counts the days with a release since the first", () => {
+    expect(getReleaseDays(days, "2026-10-01", "2026-10-04")).toEqual({
+      withRelease: 3,
+      total: 4,
     });
   });
 
-  it("counts a day with no release as zero", () => {
-    const days = { "2026-10-23": 2, "2026-10-25": 2 };
-    expect(getDailyRange(days, "2026-10-26", 3).fewest).toBe(0);
+  it("leaves today out until its first release lands", () => {
+    expect(getReleaseDays(days, "2026-10-01", "2026-10-05")).toEqual({
+      withRelease: 3,
+      total: 4,
+    });
+  });
+});
+
+describe("getMissedDays", () => {
+  const days = {
+    "2026-10-01": 1,
+    "2026-10-04": 2,
+    "2026-10-06": 1,
+  };
+
+  it("joins consecutive missed days into one gap", () => {
+    expect(getMissedDays(days, "2026-10-01", "2026-10-07")).toEqual([
+      { start: "2026-10-02", end: "2026-10-03", length: 2 },
+      { start: "2026-10-05", end: "2026-10-05", length: 1 },
+    ]);
+  });
+
+  it("never counts today, which isn't over", () => {
+    expect(getMissedDays(days, "2026-10-06", "2026-10-07")).toEqual([]);
+  });
+});
+
+describe("getRunOfAtLeast", () => {
+  const days = {
+    "2026-10-01": 2,
+    "2026-10-02": 1,
+    "2026-10-03": 2,
+    "2026-10-04": 3,
+    "2026-10-05": 0,
+  };
+
+  it("counts back from yesterday through days with enough releases", () => {
+    expect(getRunOfAtLeast(days, "2026-10-05", 2)).toEqual({
+      since: "2026-10-03",
+      length: 2,
+    });
+  });
+
+  it("is null when yesterday fell short", () => {
+    expect(getRunOfAtLeast(days, "2026-10-06", 2)).toBeNull();
+  });
+});
+
+describe("getDailySince", () => {
+  it("starts the daily record no earlier than DAILY_SINCE", () => {
+    expect(getDailySince("2025-02-09T21:19:15Z")).toBe("2025-02-16");
+  });
+
+  it("starts a later dataset at its own first release", () => {
+    expect(getDailySince("2026-03-01T06:00:00Z")).toBe("2026-03-01");
+  });
+});
+
+describe("formatShare", () => {
+  it("gives one decimal place", () => {
+    expect(formatShare(669, 682)).toBe("98.1%");
+  });
+
+  it("never says 100% while a day was missed", () => {
+    expect(formatShare(1999, 2000)).toBe("99.9%");
+    expect(formatShare(10, 10)).toBe("100%");
+  });
+});
+
+describe("formatSpan", () => {
+  it("gives years and months", () => {
+    expect(formatSpan("2025-02-09", "2026-12-29")).toBe("1 year and 10 months");
+  });
+
+  it("counts only whole months", () => {
+    expect(formatSpan("2025-02-09", "2025-04-08")).toBe("1 month");
+    expect(formatSpan("2025-02-09", "2027-02-09")).toBe("2 years");
+  });
+
+  it("falls back to days under a month", () => {
+    expect(formatSpan("2026-12-01", "2026-12-13")).toBe("12 days");
+    expect(formatSpan("2026-12-01", "2026-12-02")).toBe("1 day");
   });
 });
 
