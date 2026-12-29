@@ -71,6 +71,31 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-29",
+    changes: [
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                { name: "Effra Social", url: "https://effrasocial.co.uk" },
+                {
+                  name: "Barking Riverside Visitor Centre",
+                  url: "https://barkingriverside.london",
+                },
+              ]}
+            />
+            : a festival&apos;s film nights at a Brixton pub in a former dance
+            hall, and a film club and short film nights in a community space
+            under Barking Riverside station.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-25",
     changes: [
       {
