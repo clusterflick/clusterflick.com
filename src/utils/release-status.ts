@@ -63,6 +63,31 @@ export interface ReleaseStatus {
 export const STALE_AFTER_HOURS = 36;
 export const RECENT_DAYS = 90;
 
+/**
+ * The day the datasets are counted as releasing daily from. The first
+ * releases, on 9 and 10 February 2025, were followed by five days without one
+ * while the process was being settled, so how reliably the datasets release
+ * is measured from the week after. The history before it is still shown.
+ */
+export const DAILY_SINCE = "2025-02-16";
+
+/** The day a dataset's daily record starts: DAILY_SINCE, or its first release if later */
+export function getDailySince(firstRelease: string): string {
+  const first = getLondonDay(new Date(firstRelease));
+  return first > DAILY_SINCE ? first : DAILY_SINCE;
+}
+
+/**
+ * A share of days as a percentage to one decimal place, "98.1%". Never 100%
+ * while a day was missed, which rounding would otherwise claim.
+ */
+export function formatShare(part: number, whole: number): string {
+  if (!whole) return "0%";
+  const share = Math.round((part / whole) * 1000) / 10;
+  const shown = part < whole ? Math.min(share, 99.9) : share;
+  return `${shown.toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`;
+}
+
 export const DATASET_LABELS: Record<DatasetKey, string> = {
   data: "Data files",
   calendar: "Calendar feeds",

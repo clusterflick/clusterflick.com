@@ -11,7 +11,9 @@ import {
   minutesToTimeString,
 } from "@clusterflick/catalogue/utils/format-date";
 import {
+  formatShare,
   formatSpan,
+  getDailySince,
   getLondonDay,
   getMissedDays,
   getRecentDays,
@@ -68,16 +70,10 @@ export function StatusSummary({ status, latestUrl }: StatusViewProps) {
   const newest = status.datasets
     .map(({ latest }) => latest)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))[0];
-  const firstEver = status.datasets
-    .map(({ first }) => first)
-    .sort((a, b) => a.publishedAt.localeCompare(b.publishedAt))[0];
   // The data files: the calendar feeds are built from them
   const data = status.datasets.find(({ key }) => key === "data")!;
-  const releaseDays = getReleaseDays(
-    data.days,
-    getLondonDay(new Date(data.first.publishedAt)),
-    today,
-  );
+  const since = getDailySince(data.first.publishedAt);
+  const releaseDays = getReleaseDays(data.days, since, today);
 
   return (
     <div className={styles.summary}>
@@ -88,15 +84,13 @@ export function StatusSummary({ status, latestUrl }: StatusViewProps) {
       />
 
       <p className={styles.lede}>
-        Releasing for{" "}
+        Releasing daily since{" "}
+        <strong>{formatDateLong(`${since}T12:00:00Z`)}</strong>,{" "}
+        {formatSpan(since, today)} ago, with new data on{" "}
         <strong>
-          {formatSpan(getLondonDay(new Date(firstEver.publishedAt)), today)}
-        </strong>
-        , since {formatDateLong(firstEver.publishedAt)}, with new data on{" "}
-        <strong>
-          {number(releaseDays.withRelease)} of {number(releaseDays.total)} days
-        </strong>
-        .
+          {formatShare(releaseDays.withRelease, releaseDays.total)}
+        </strong>{" "}
+        of days.
       </p>
       <div className={styles.intro}>
         <p>
@@ -125,17 +119,18 @@ export default function StatusView({
 
   const datasets = useMemo(
     () =>
-      status.datasets.map((dataset) => ({
-        ...dataset,
-        streaks: getStreaks(dataset.days, today),
-        recent: getRecentDays(dataset.days, today),
-        missed: getMissedDays(
-          dataset.days,
-          getLondonDay(new Date(dataset.first.publishedAt)),
-          today,
-        ),
-        twiceDaily: getRunOfAtLeast(dataset.days, today, 2),
-      })),
+      status.datasets.map((dataset) => {
+        const since = getDailySince(dataset.first.publishedAt);
+        return {
+          ...dataset,
+          streaks: getStreaks(dataset.days, today),
+          recent: getRecentDays(dataset.days, today),
+          since,
+          releaseDays: getReleaseDays(dataset.days, since, today),
+          missed: getMissedDays(dataset.days, since, today),
+          twiceDaily: getRunOfAtLeast(dataset.days, today, 2),
+        };
+      }),
     [status.datasets, today],
   );
 
@@ -157,7 +152,11 @@ export default function StatusView({
               >
                 {dataset.repository}
               </a>
-              , first on {formatDateLong(dataset.first.publishedAt)}.
+              , first on {formatDateLong(dataset.first.publishedAt)}
+              {dataset.since > getLondonDay(new Date(dataset.first.publishedAt))
+                ? ` and daily from ${formatDateLong(`${dataset.since}T12:00:00Z`)}`
+                : ""}
+              .
             </>
           }
         >
@@ -175,21 +174,31 @@ export default function StatusView({
               <dd>{days(dataset.streaks.longest)}</dd>
             </div>
             <div className={styles.stat}>
-              <dt>Days missed</dt>
+              <dt>Days with a release</dt>
               <dd>
-                {number(
-                  dataset.missed.reduce((sum, { length }) => sum + length, 0),
+                {formatShare(
+                  dataset.releaseDays.withRelease,
+                  dataset.releaseDays.total,
                 )}
               </dd>
             </div>
           </dl>
           <p className={styles.note}>
-            A streak counts consecutive days with at least one release, and
-            carries on through today until its first release lands.
+            {number(dataset.releaseDays.withRelease)} of{" "}
+            {days(dataset.releaseDays.total)} since {dayDate(dataset.since)} had
+            a release.
             {dataset.missed.length > 0 && (
               <>
                 {" "}
-                The days without one were{" "}
+                {(() => {
+                  const missed = dataset.missed.reduce(
+                    (sum, { length }) => sum + length,
+                    0,
+                  );
+                  return missed === 1
+                    ? "The one without was "
+                    : `The ${number(missed)} without were `;
+                })()}
                 {dataset.missed.map((gap, index) => (
                   <span key={gap.start}>
                     {index > 0 &&
@@ -207,7 +216,9 @@ export default function StatusView({
                   There have been at least two releases a day since{" "}
                   {formatDateLong(`${dataset.twiceDaily.since}T12:00:00Z`)}.
                 </>
-              )}
+              )}{" "}
+            A streak counts consecutive days with at least one release, and
+            carries on through today until its first release lands.
           </p>
           <ReleaseDayBars days={dataset.recent} label={dataset.label} />
         </ContentSection>

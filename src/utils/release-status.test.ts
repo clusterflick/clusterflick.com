@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  formatShare,
   formatSpan,
+  getDailySince,
   getHoursSince,
   getLondonDay,
   getMissedDays,
@@ -134,6 +136,27 @@ describe("getRunOfAtLeast", () => {
 
   it("is null when yesterday fell short", () => {
     expect(getRunOfAtLeast(days, "2026-10-06", 2)).toBeNull();
+  });
+});
+
+describe("getDailySince", () => {
+  it("starts the daily record no earlier than DAILY_SINCE", () => {
+    expect(getDailySince("2025-02-09T21:19:15Z")).toBe("2025-02-16");
+  });
+
+  it("starts a later dataset at its own first release", () => {
+    expect(getDailySince("2026-03-01T06:00:00Z")).toBe("2026-03-01");
+  });
+});
+
+describe("formatShare", () => {
+  it("gives one decimal place", () => {
+    expect(formatShare(669, 682)).toBe("98.1%");
+  });
+
+  it("never says 100% while a day was missed", () => {
+    expect(formatShare(1999, 2000)).toBe("99.9%");
+    expect(formatShare(10, 10)).toBe("100%");
   });
 });
 
