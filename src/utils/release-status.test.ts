@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  dayToDate,
   formatShare,
   formatSpan,
   getDailySince,
@@ -33,6 +34,14 @@ describe("getLondonDay", () => {
     expect(getLondonDay(new Date("2026-06-30T23:30:00Z"))).toBe("2026-07-01");
     // In winter London is on UTC
     expect(getLondonDay(new Date("2026-12-31T23:30:00Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("dayToDate", () => {
+  it("formats as the same day in London, summer and winter", () => {
+    const london = (date: Date) => getLondonDay(date);
+    expect(london(dayToDate("2026-07-01"))).toBe("2026-07-01");
+    expect(london(dayToDate("2026-12-31"))).toBe("2026-12-31");
   });
 });
 

@@ -105,6 +105,16 @@ export function getLondonDay(date: Date): string {
   return timestampToLondonDateString(date.getTime());
 }
 
+/**
+ * A day key (YYYY-MM-DD) as a moment to format, for a date formatter that
+ * needs one. Midday UTC, so it falls on the same calendar day in any time
+ * zone within twelve hours of UTC, London's included; midnight would roll
+ * back a day anywhere behind UTC. Only the date is ever shown.
+ */
+export function dayToDate(day: string): Date {
+  return new Date(`${day}T12:00:00Z`);
+}
+
 /** A day key moved by whole days. Day keys carry no time, so UTC arithmetic is exact. */
 export function addDays(day: string, count: number): string {
   const date = new Date(`${day}T00:00:00Z`);

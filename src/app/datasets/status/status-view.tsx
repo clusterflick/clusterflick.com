@@ -12,6 +12,7 @@ import {
 } from "@clusterflick/catalogue/utils/format-date";
 import {
   formatShare,
+  dayToDate,
   formatSpan,
   getDailySince,
   getLondonDay,
@@ -41,16 +42,13 @@ const shortDate = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
-const dayDate = (day: string) => shortDate.format(new Date(`${day}T12:00:00Z`));
+const dayDate = (day: string) => shortDate.format(dayToDate(day));
 
 /** "21 May 2025", or "11–15 Feb 2025" for a run of days */
 function formatGap({ start, end }: { start: string; end: string }) {
   return start === end
     ? dayDate(start)
-    : shortDate.formatRange(
-        new Date(`${start}T12:00:00Z`),
-        new Date(`${end}T12:00:00Z`),
-      );
+    : shortDate.formatRange(dayToDate(start), dayToDate(end));
 }
 
 /**
@@ -85,7 +83,7 @@ export function StatusSummary({ status, latestUrl }: StatusViewProps) {
 
       <p className={styles.lede}>
         Releasing daily since{" "}
-        <strong>{formatDateLong(`${since}T12:00:00Z`)}</strong>,{" "}
+        <strong>{formatDateLong(dayToDate(since))}</strong>,{" "}
         {formatSpan(since, today)} ago, with new data on{" "}
         <strong>
           {formatShare(releaseDays.withRelease, releaseDays.total)}
@@ -154,7 +152,7 @@ export default function StatusView({
               </a>
               , first on {formatDateLong(dataset.first.publishedAt)}
               {dataset.since > getLondonDay(new Date(dataset.first.publishedAt))
-                ? ` and daily from ${formatDateLong(`${dataset.since}T12:00:00Z`)}`
+                ? ` and daily from ${formatDateLong(dayToDate(dataset.since))}`
                 : ""}
               .
             </>
@@ -214,7 +212,7 @@ export default function StatusView({
                 <>
                   {" "}
                   There have been at least two releases a day since{" "}
-                  {formatDateLong(`${dataset.twiceDaily.since}T12:00:00Z`)}.
+                  {formatDateLong(dayToDate(dataset.twiceDaily.since))}.
                 </>
               )}{" "}
             A streak counts consecutive days with at least one release, and
