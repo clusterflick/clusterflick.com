@@ -10,11 +10,39 @@ export const MCP_ORIGIN =
 /** The address a reader adds to their assistant. */
 export const MCP_URL = `${MCP_ORIGIN}/mcp`;
 
+/**
+ * Links that open an assistant with the address filled in, for the reader to
+ * confirm there: none of them adds anything by itself. The formats are each
+ * assistant's own:
+ *
+ * - Claude: https://claude.com/docs/connectors/building/directory-vs-custom
+ * - Grok Build, called Cursor until November 2026, whose link still says so:
+ *   https://docs.grok.com/build/agents-window/mcp/install-links
+ * - VS Code: https://code.visualstudio.com/api/extension-guides/ai/mcp
+ *
+ * ChatGPT, Grok, Mistral and Perplexity have no such link, so they get steps
+ * instead.
+ */
+export function getInstallLinks(url: string) {
+  const claude = new URLSearchParams({
+    modal: "add-custom-connector",
+    connectorName: "Clusterflick",
+    connectorUrl: url,
+  });
+  const cursor = new URLSearchParams({
+    name: "clusterflick",
+    config: btoa(JSON.stringify({ url })),
+  });
+  const vsCode = JSON.stringify({ name: "clusterflick", type: "http", url });
+  return {
+    claude: `https://claude.ai/customize/connectors?${claude}`,
+    cursor: `cursor://anysphere.cursor-deeplink/mcp/install?${cursor}`,
+    vsCode: `vscode:mcp/install?${encodeURIComponent(vsCode)}`,
+  };
+}
+
 /** The hash that opens /personalise/ on its AI assistant panel. */
 export const ASSISTANT_PANEL_HASH = "assistant";
-
-/** /personalise/, opened on the AI assistant panel. */
-export const ASSISTANT_PANEL_HREF = `/personalise/#${ASSISTANT_PANEL_HASH}`;
 
 /**
  * The sign-in the Worker sent the reader here to finish, from /connect/'s

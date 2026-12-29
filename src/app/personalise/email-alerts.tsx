@@ -23,7 +23,7 @@ import {
 } from "@/lib/user-alerts";
 import { useUserContext } from "@/state/user-context";
 import { ALERTS_SETTINGS_PATH } from "./alerts/path";
-import OnOffItem from "./on-off-item";
+import OnOffList from "@/components/on-off-list";
 import styles from "./page.module.css";
 
 /** What sets off a watchlist alert, as the panel and the settings say it. */
@@ -201,15 +201,14 @@ export function EmailAlertsSummary({
             ? "What you're told about"
             : "What you'd be told about"}
         </h3>
-        <ul className={styles.onOffList} aria-label="Watchlist alert">
-          {ALERT_TRIGGERS.map((trigger) => (
-            <OnOffItem
-              key={trigger}
-              on={Boolean(watchlist?.notify.includes(trigger))}
-              label={TRIGGER_NAMES[trigger]}
-            />
-          ))}
-        </ul>
+        <OnOffList
+          label="Watchlist alert"
+          items={ALERT_TRIGGERS.map((trigger) => ({
+            id: trigger,
+            on: Boolean(watchlist?.notify.includes(trigger)),
+            label: TRIGGER_NAMES[trigger],
+          }))}
+        />
       </section>
     </div>
   );

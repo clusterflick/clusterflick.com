@@ -61,8 +61,8 @@ import FilmSearch, { FILM_SEARCH_INPUT_ID } from "./film-search";
 import SeenStats, { type MovieListProgressItem } from "./seen-stats";
 import ComingSoon from "./coming-soon";
 import { useAssistantAccess } from "@/hooks/use-assistant-access";
+import AssistantAccess from "@/components/assistant-access";
 import { ASSISTANT_PANEL_HASH } from "@/lib/assistant-access";
-import { AssistantAccessSummary } from "./assistant-access";
 import {
   LetterboxdSyncSummary,
   useLetterboxdSync,
@@ -356,8 +356,8 @@ function SignedIn({
   // under every poster read as the page's main business.
   const [showEditing, setShowEditing] = useState(false);
   // One panel at a time: both open below the toolbar, and two stacked would
-  // push the lists a screen down. `/assistant` links here with #assistant to
-  // open the AI assistant panel; this only renders once signed in, on the
+  // push the lists a screen down. A link here with #assistant
+  // opens the AI assistant panel; this only renders once signed in, on the
   // client, so reading the address here can't mismatch the static HTML.
   const [panel, setPanel] = useState<AccountPanel | null>(() =>
     window.location.hash === `#${ASSISTANT_PANEL_HASH}` ? "assistant" : null,
@@ -568,7 +568,9 @@ function AccountBar({
       )}
       {assistantAccess && (
         <div id="personalise-assistant" hidden={panel !== "assistant"}>
-          {panel === "assistant" && <AssistantAccessSummary />}
+          {panel === "assistant" && (
+            <AssistantAccess className={styles.assistantPanel} />
+          )}
         </div>
       )}
       <div id="personalise-account" hidden={panel !== "account"}>

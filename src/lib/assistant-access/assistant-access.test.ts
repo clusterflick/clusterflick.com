@@ -4,6 +4,7 @@ import {
   disconnectAllAssistants,
   disconnectAssistant,
   getConnectCallbackUrl,
+  getInstallLinks,
   listConnections,
   MCP_URL,
   parseConnectState,
@@ -37,6 +38,37 @@ describe("the Worker's addresses", () => {
     expect(getConnectCallbackUrl(STATE)).toBe(
       `https://mcp.clusterflick.com/callback?state=${STATE}`,
     );
+  });
+});
+
+describe("the links that fill in the address", () => {
+  const links = getInstallLinks(MCP_URL);
+
+  it("opens Claude's own dialog with the name and address", () => {
+    expect(links.claude).toBe(
+      "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clusterflick&connectorUrl=https%3A%2F%2Fmcp.clusterflick.com%2Fmcp",
+    );
+  });
+
+  it("hands Grok Build (Cursor) its settings, base64-encoded", () => {
+    const { protocol, host, pathname, searchParams } = new URL(links.cursor);
+    expect(`${protocol}//${host}${pathname}`).toBe(
+      "cursor://anysphere.cursor-deeplink/mcp/install",
+    );
+    expect(searchParams.get("name")).toBe("clusterflick");
+    expect(JSON.parse(atob(searchParams.get("config")!))).toEqual({
+      url: MCP_URL,
+    });
+  });
+
+  it("hands VS Code its settings, as encoded JSON", () => {
+    const [handler, config] = links.vsCode.split("?");
+    expect(handler).toBe("vscode:mcp/install");
+    expect(JSON.parse(decodeURIComponent(config))).toEqual({
+      name: "clusterflick",
+      type: "http",
+      url: MCP_URL,
+    });
   });
 });
 

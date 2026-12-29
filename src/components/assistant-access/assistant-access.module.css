@@ -1,0 +1,150 @@
+.panel {
+  display: grid;
+  gap: 24px;
+}
+
+/* Connecting on the left, what's connected on the right, from the top. The
+   steps go beneath both, across the panel: half of it cramps them. */
+@media (min-width: 768px) {
+  .panel {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+
+  .manual {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+.section {
+  min-width: 0;
+}
+
+/* Explicit, since the global h3 is display-sized. */
+.title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--color-light-gray);
+}
+
+.text {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted-gray);
+}
+
+.text code {
+  font-size: 13px;
+  color: var(--color-light-gray);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.toggleOpen svg {
+  transform: rotate(180deg);
+}
+
+.manual {
+  min-width: 0;
+}
+
+.addressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* About as wide as the address itself, rather than the whole column. */
+.address {
+  flex: 0 1 320px;
+  min-width: 0;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--color-light-gray);
+  background: rgba(var(--color-white-rgb), 0.05);
+  border: 1px solid rgba(var(--color-white-rgb), 0.15);
+  border-radius: 100px;
+  transition: all 0.2s ease;
+}
+
+.address:hover {
+  background: rgba(var(--color-white-rgb), 0.08);
+  border-color: rgba(var(--color-white-rgb), 0.25);
+}
+
+.address:focus {
+  outline: none;
+  background: rgba(var(--color-white-rgb), 0.1);
+  border-color: var(--color-neon-pink);
+  box-shadow: 0 0 0 3px rgba(var(--color-neon-pink-rgb), 0.15);
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-left: 18px;
+}
+
+.steps .text {
+  margin: 0;
+}
+
+.steps code {
+  overflow-wrap: anywhere;
+}
+
+.connections {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.connection .text {
+  margin: 0;
+}
+
+/* The assistant's own name leads its entry, brighter than the date after. */
+.name {
+  color: var(--color-light-gray);
+}
+
+.error {
+  margin: 12px 0 0;
+  color: var(--color-neon-pink);
+}
