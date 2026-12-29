@@ -90,62 +90,62 @@ export default function AssistantAccess({ className }: { className?: string }) {
             <ChevronDownIcon size={14} aria-hidden="true" />
           </Button>
         </div>
-        <div id={stepsId} className={styles.manual} hidden={!showSteps}>
-          <p className={styles.text}>
-            Add this address yourself, for any other assistant or if a button
-            doesn&apos;t fill it in.
-          </p>
-          <div className={styles.addressRow}>
-            <input
-              className={styles.address}
-              type="text"
-              readOnly
-              value={MCP_URL}
-              aria-label="The address to add to your assistant"
-              onFocus={(event) => event.currentTarget.select()}
-              onClick={(event) => event.currentTarget.select()}
-            />
-            <Button variant="secondary" size="sm" onClick={copy}>
-              {copied ? "Copied" : "Copy address"}
-            </Button>
-          </div>
-          <ul className={styles.steps}>
-            <li className={styles.text}>
-              <strong>ChatGPT</strong>, on the web: Plugins → + → Add custom MCP
-              server, then paste the address. Not every plan has it.
-            </li>
-            <li className={styles.text}>
-              <strong>Claude</strong>, on the web or in the desktop app: Plugins
-              → Add (top right) → Add custom connector, then paste the address.
-              On a Team or Enterprise plan, an owner adds it under Organization
-              settings → Connectors.
-            </li>
-            <li className={styles.text}>
-              <strong>Claude Code</strong>: run{" "}
-              <code>
-                claude mcp add --transport http clusterflick {MCP_URL}
-              </code>
-            </li>
-            <li className={styles.text}>
-              <strong>Grok</strong>: at grok.com/connectors, New Connector →
-              Custom, then paste the address.
-            </li>
-            <li className={styles.text}>
-              <strong>Mistral</strong>: Connectors → Add Connector → Custom MCP
-              Connector, then paste the address.
-            </li>
-            <li className={styles.text}>
-              <strong>Perplexity</strong>: Plugins → Add custom → Connector →
-              Add MCP connector → Remote, then paste the address and choose
-              OAuth 2.0.
-            </li>
-            <li className={styles.text}>
-              <strong>Any other assistant</strong> that supports remote MCP
-              servers with sign-in: add the address as an MCP server.
-            </li>
-          </ul>
-        </div>
       </section>
+      {/* Between the two for reading order, and so it opens right under its
+          button on a phone; the stylesheet gives it a row of its own beside
+          them. */}
+      <div id={stepsId} className={styles.manual} hidden={!showSteps}>
+        <p className={styles.text}>
+          Add this address yourself, for any other assistant or if a button
+          doesn&apos;t fill it in.
+        </p>
+        <div className={styles.addressRow}>
+          <input
+            className={styles.address}
+            type="text"
+            readOnly
+            value={MCP_URL}
+            aria-label="The address to add to your assistant"
+            onFocus={(event) => event.currentTarget.select()}
+            onClick={(event) => event.currentTarget.select()}
+          />
+          <Button variant="secondary" size="sm" onClick={copy}>
+            {copied ? "Copied" : "Copy address"}
+          </Button>
+        </div>
+        <ul className={styles.steps}>
+          <li className={styles.text}>
+            <strong>ChatGPT</strong>, on the web: Plugins → + → Add custom MCP
+            server, then paste the address. Not every plan has it.
+          </li>
+          <li className={styles.text}>
+            <strong>Claude</strong>, on the web or in the desktop app: Plugins →
+            Add (top right) → Add custom connector, then paste the address. On a
+            Team or Enterprise plan, an owner adds it under Organization
+            settings → Connectors.
+          </li>
+          <li className={styles.text}>
+            <strong>Claude Code</strong>: run{" "}
+            <code>claude mcp add --transport http clusterflick {MCP_URL}</code>
+          </li>
+          <li className={styles.text}>
+            <strong>Grok</strong>: at grok.com/connectors, New Connector →
+            Custom, then paste the address.
+          </li>
+          <li className={styles.text}>
+            <strong>Mistral</strong>: Connectors → Add Connector → Custom MCP
+            Connector, then paste the address.
+          </li>
+          <li className={styles.text}>
+            <strong>Perplexity</strong>: Plugins → Add custom → Connector → Add
+            MCP connector → Remote, then paste the address and choose OAuth 2.0.
+          </li>
+          <li className={styles.text}>
+            <strong>Any other assistant</strong> that supports remote MCP
+            servers with sign-in: add the address as an MCP server.
+          </li>
+        </ul>
+      </div>
       <ConnectedAssistants />
     </div>
   );
