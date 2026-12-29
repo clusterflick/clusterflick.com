@@ -84,11 +84,34 @@
   font-family: var(--font-montserrat), sans-serif;
 }
 
+/* Its own line, so the figure doesn't wrap onto the end of the sentence
+   before it. */
+.ledeLine {
+  display: block;
+}
+
+/* The headline count, with what's behind it a click away: the missed days,
+   the twice-daily run and how a streak is counted. Styled as the home page's
+   "Read this week's summary". */
 .note {
   margin: 0 0 20px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--color-muted-gray);
+}
+
+.note summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.note summary:hover {
+  color: var(--color-white);
+}
+
+.note p {
+  margin: 8px 0 0;
+  text-wrap: pretty;
 }
 
 .gap {

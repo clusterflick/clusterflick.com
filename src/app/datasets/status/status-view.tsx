@@ -84,11 +84,14 @@ export function StatusSummary({ status, latestUrl }: StatusViewProps) {
       <p className={styles.lede}>
         Releasing daily since{" "}
         <strong>{formatDateLong(dayToDate(since))}</strong>,{" "}
-        {formatSpan(since, today)} ago, with new data on{" "}
-        <strong>
-          {formatShare(releaseDays.withRelease, releaseDays.total)}
-        </strong>{" "}
-        of days.
+        {formatSpan(since, today)} ago.
+        <span className={styles.ledeLine}>
+          New data published on{" "}
+          <strong>
+            {formatShare(releaseDays.withRelease, releaseDays.total)}
+          </strong>{" "}
+          of days.
+        </span>
       </p>
       <div className={styles.intro}>
         <p>
@@ -181,13 +184,14 @@ export default function StatusView({
               </dd>
             </div>
           </dl>
-          <p className={styles.note}>
-            {number(dataset.releaseDays.withRelease)} of{" "}
-            {days(dataset.releaseDays.total)} since {dayDate(dataset.since)} had
-            a release.
+          <details className={styles.note}>
+            <summary>
+              {number(dataset.releaseDays.withRelease)} of{" "}
+              {days(dataset.releaseDays.total)} since {dayDate(dataset.since)}{" "}
+              had a release
+            </summary>
             {dataset.missed.length > 0 && (
-              <>
-                {" "}
+              <p>
                 {(() => {
                   const missed = dataset.missed.reduce(
                     (sum, { length }) => sum + length,
@@ -205,19 +209,20 @@ export default function StatusView({
                   </span>
                 ))}
                 .
-              </>
+              </p>
             )}
             {dataset.twiceDaily &&
               dataset.twiceDaily.length >= MIN_TWICE_DAILY_RUN && (
-                <>
-                  {" "}
+                <p>
                   There have been at least two releases a day since{" "}
                   {formatDateLong(dayToDate(dataset.twiceDaily.since))}.
-                </>
-              )}{" "}
-            A streak counts consecutive days with at least one release, and
-            carries on through today until its first release lands.
-          </p>
+                </p>
+              )}
+            <p>
+              A streak counts consecutive days with at least one release, and
+              carries on through today until its first release lands.
+            </p>
+          </details>
           <ReleaseDayBars days={dataset.recent} label={dataset.label} />
         </ContentSection>
       ))}
