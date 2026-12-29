@@ -93,6 +93,24 @@ export const CHANGELOG: ChangelogDay[] = [
           </>
         ),
       },
+      {
+        tag: "New venue",
+        body: ({ VenueList }) => (
+          <>
+            Added{" "}
+            <VenueList
+              items={[
+                { name: "SLATE Workspace", url: "https://slateworks.co.uk" },
+                { name: "Studio Voltaire", url: "https://studiovoltaire.org" },
+                { name: "The Bell", url: "https://www.thebellpub.co.uk" },
+              ]}
+            />
+            : short film nights in a Bankside office building and in the
+            upstairs room of a Middlesex Street pub, and artists&apos; moving
+            image screenings at a Clapham gallery.
+          </>
+        ),
+      },
     ],
   },
   {
