@@ -24,6 +24,7 @@ const film = (id, days, extra = {}) => ({
   year: "2026",
   posterPath: `/${id}.jpg`,
   genres: ["18"],
+  classification: "15",
   directors: ["1"],
   actors: ["2", "3", "4", "5", "6", "7"],
   duration: 90.4 * 60000,
@@ -96,6 +97,21 @@ describe("pickFilms", () => {
       film("4", days, { posterPath: undefined }),
     ]);
     expect(picked.sort()).toEqual(filler.map((f) => f.id).sort());
+  });
+
+  it("leaves out 18s, films with no certificate, and documentaries", () => {
+    const days = [1, 8, 15];
+    const picked = ids([
+      ...filler,
+      film("1", days, { classification: "18" }),
+      film("2", days, { classification: undefined }),
+      film("3", days, { classification: "Unknown" }),
+      film("4", days, { genres: ["99", "36"] }),
+    ]);
+    expect(picked.sort()).toEqual(filler.map((f) => f.id).sort());
+    expect(ids([...filler, film("5", days, { classification: "PG" })])[0]).toBe(
+      "5",
+    );
   });
 
   it("says so when there aren't enough", () => {
