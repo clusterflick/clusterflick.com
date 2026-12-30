@@ -69,10 +69,11 @@ export default function TermsPage() {
         intro="You book with the venue, never with us."
       >
         <p className={styles.body}>
-          We don&apos;t sell tickets, take payments or charge fees. Booking
-          links go to the venue or whoever sells its tickets, and your booking,
-          any refund and any complaint about it are between you and them, on
-          their terms. We don&apos;t control the sites we link to.
+          We don&apos;t sell tickets, take payments, charge fees or earn
+          commission. Booking links go to the venue or whoever sells its
+          tickets, and your booking, any refund and any complaint about it are
+          between you and them, on their terms. We don&apos;t control the sites
+          we link to.
         </p>
       </ContentSection>
 
@@ -86,8 +87,9 @@ export default function TermsPage() {
             secure: anyone who can open your sign-in links can use your account.
           </li>
           <li>
-            If you switch on a public profile, choose a handle, name and links
-            that don&apos;t impersonate anyone, mislead people or break the law.
+            A public profile, if you switch one on, is yours to fill in. Just
+            don&apos;t use it to pretend to be someone else, or to post anything
+            misleading or illegal. We can take it down if you do.
           </li>
           <li>
             You can delete your account at any time from{" "}
@@ -103,11 +105,17 @@ export default function TermsPage() {
         intro="You can let an assistant such as Claude or ChatGPT search the listings for you."
       >
         <p className={styles.body}>
-          It can search the listings and, if you allow it, read your lists. It
-          can&apos;t change them or book anything. What it tells you is written
-          by the assistant, not by us, and it can get things wrong, so check the
-          film&apos;s page or the venue before you rely on it. Your use of the
-          assistant is covered by its provider&apos;s own terms.
+          Connected to Clusterflick, it can search the listings and, if you
+          allow it, read your lists. The connection is read-only: we give
+          assistants no way to change your lists or book a ticket. Your
+          assistant may be able to do other things without us, such as use a web
+          browser for you. What it does is between you and its provider, under
+          their terms.
+        </p>
+        <p className={styles.body}>
+          What it tells you is written by the assistant, not by us, and it can
+          get things wrong, so check the film&apos;s page or the venue before
+          you rely on it.
         </p>
       </ContentSection>
 
@@ -118,8 +126,8 @@ export default function TermsPage() {
         <ul className={styles.list}>
           <li>
             Don&apos;t overload the site or its services, try to get around
-            their limits, or try to get into an account or system that
-            isn&apos;t yours.
+            their limits, introduce anything malicious, or try to get into an
+            account or system that isn&apos;t yours.
           </li>
           <li>
             If you want the data, use the{" "}
@@ -130,8 +138,28 @@ export default function TermsPage() {
           <li>Don&apos;t use Clusterflick to break the law.</li>
         </ul>
         <p className={styles.body}>
-          We may limit or remove access for anyone who does. Film posters, names
-          and logos belong to their owners.
+          We may limit or remove access for anyone who does.
+        </p>
+      </ContentSection>
+
+      <ContentSection
+        title="Who owns what"
+        intro="Our listings are open to reuse. Film posters and other people's work aren't ours to give."
+      >
+        <p className={styles.body}>
+          The <Link href="/data-licence">data licence</Link> covers our
+          screening data, and the site&apos;s{" "}
+          <a
+            href="https://github.com/clusterflick/clusterflick.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            code
+          </a>{" "}
+          is open source under its own licence. Film posters, names and logos
+          belong to their owners: the{" "}
+          <Link href="/about#acknowledgements">About page</Link> says where they
+          come from.
         </p>
       </ContentSection>
 
@@ -148,9 +176,9 @@ export default function TermsPage() {
           limited, or your rights as a consumer.
         </p>
         <p className={styles.body}>
-          These terms are governed by the law of England and Wales. If you live
-          in Scotland or Northern Ireland, you can also bring a claim in your
-          own courts.
+          These terms are governed by the law of England and Wales, and its
+          courts can hear any dispute. You keep any other rights the law gives
+          you where you live.
         </p>
       </ContentSection>
 

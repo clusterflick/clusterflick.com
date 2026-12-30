@@ -283,6 +283,7 @@ export default function AboutPageContent({ stats }: AboutPageContentProps) {
           </ContentSection>
 
           <ContentSection
+            id="acknowledgements"
             title="Acknowledgements"
             as="h3"
             align="center"
