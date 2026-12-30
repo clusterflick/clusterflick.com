@@ -364,7 +364,7 @@ function SignedIn({
   );
   const filmSearchRef = useRef<HTMLElement>(null);
   const publicProfile = usePublicProfile();
-  const assistantAccess = useAssistantAccess();
+  const assistantAccess = useAssistantAccess() === true;
   const emailAlerts = useEmailAlerts();
   const letterboxdSync = useLetterboxdSync();
   const imdbSync = useImdbSync();

@@ -33,7 +33,9 @@ service cloud.firestore {
       // revokesADefault reads it.
       allow delete: if isOwner(userId)
         && !('publicProfile' in resource.data
-          && 'revokedAt' in resource.data.publicProfile);
+          && 'revokedAt' in resource.data.publicProfile)
+        && !('assistantAccess' in resource.data
+          && 'revokedAt' in resource.data.assistantAccess);
     }
 
     // A reader's public profile settings: their handle and whether the page
@@ -155,7 +157,7 @@ service cloud.firestore {
       let capabilities = exists(path) ? get(path).data : {};
       return capability in capabilities
         ? !('revokedAt' in capabilities[capability])
-        : capability in ['publicProfile'];
+        : capability in ['publicProfile', 'assistantAccess'];
     }
 
     function profilePath(userId) {

@@ -31,6 +31,7 @@ export const CAPABILITY_IDS = Object.freeze(Object.values(CapabilityId));
  */
 export const DEFAULT_CAPABILITY_IDS = Object.freeze([
   CapabilityId.PublicProfile,
+  CapabilityId.AssistantAccess,
 ]);
 
 /**

@@ -197,10 +197,10 @@ export default function PrivacyPage() {
             your account page.
           </li>
           <li>
-            <strong>AI assistants you connect</strong>, if we have given you
-            access: which assistant, when you connected it, and whether you let
-            it see your lists. It searches the listings as you, and if you let
-            it, it reads your watchlist, Seen list and venues to leave out what
+            <strong>AI assistants you connect</strong>, if you connect any:
+            which assistant, when you connected it, and whether you let it see
+            your lists. It searches the listings as you, and if you let it, it
+            reads your watchlist, Seen list and venues to leave out what
             you&apos;ve seen or keep to your watchlist. What it finds goes to
             the assistant, so its provider (Anthropic, for Claude) handles it
             under their own terms. We log that it searched, never what for or

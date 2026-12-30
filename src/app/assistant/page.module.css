@@ -3,10 +3,6 @@
   padding-bottom: 60px;
 }
 
-.comingSoon {
-  margin: 10px auto 18px;
-}
-
 .title {
   font-size: 56px;
   margin-bottom: 24px;
@@ -37,6 +33,11 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--color-white);
+}
+
+.setUpText {
+  margin: 0 0 16px;
+  color: var(--color-light-gray);
 }
 
 .caption {
