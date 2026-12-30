@@ -496,8 +496,8 @@ will show, so its server component passes every logo path in
 the listings through api-mcp, a Worker at `mcp.clusterflick.com`
 (`@/lib/assistant-access`). It's a default capability, so every
 account has it until it's revoked from one. A signed-in reader sees its "AI assistant" panel in /personalise's
-account bar, beside the public profile's: buttons that open Claude,
-Grok Build (Cursor) or VS Code with the address filled in (`getInstallLinks`, whose comment links each
+account bar, beside the public profile's: buttons that open our listing in
+Claude's directory, or Grok Build (Cursor) or VS Code with the address filled in (`getInstallLinks`, whose comment links each
 format's documentation), and one that shows the address and steps for ChatGPT
 and the rest, beside
 the assistants they've connected, each to disconnect
@@ -515,9 +515,7 @@ hands out. A sign-in link sent from `/connect/` returns there
 capability again on its calls, so revoking it switches the assistant off.
 
 **`/assistant` introduces it**: a "Set it up" section and a replayed
-conversation (`ChatDemo`). It opened to every account quietly: the page is
-indexable and in the sitemap, but linked from nowhere on the site until it's
-announced. "Set it up" (`set-up.tsx`) is the AI assistant panel
+conversation (`ChatDemo`). It's in the menu and the footer. "Set it up" (`set-up.tsx`) is the AI assistant panel
 (`@/components/assistant-access`, shared with /personalise) for a signed-in
 reader, and the sign-in form for anyone else, whose link comes back to this
 page. The sign-in state is only known in the browser, so the static HTML says

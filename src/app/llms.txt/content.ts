@@ -56,6 +56,7 @@ ${datasets}
 - [Film lists](${pageUrl("/lists")}): award winners and top-film lists, with which members are showing
 - [Genres](${pageUrl("/genres")}) and [formats](${pageUrl("/formats")}) (35mm, 70mm, IMAX and others)
 - [Accessible screenings](${pageUrl("/accessibility")}): audio described, hard of hearing, relaxed, baby friendly, dog friendly and subtitled screenings, each with a page of its own
+- [AI assistants](${pageUrl("/assistant")}): searching the listings from an assistant, over MCP, with a free account
 - [Updates](${pageUrl("/updates")}): films and screenings added in each release, also as an [RSS feed](${SITE}/updates/feed.xml)
 
 ## Optional

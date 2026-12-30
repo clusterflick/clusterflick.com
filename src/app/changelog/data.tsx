@@ -71,6 +71,29 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-30",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            You can now <Link href="/assistant">ask your AI assistant</Link>{" "}
+            what&apos;s on. Connect it to Clusterflick and ask in your own
+            words: what&apos;s showing on 35mm this weekend, which cinemas are
+            near King&apos;s Cross, or when a film is next showing. If you allow
+            it, it can use your watchlist, Seen list and venues too. It&apos;s
+            in{" "}
+            <Ext href="https://claude.ai/directory/clusterflick">
+              Claude&apos;s directory
+            </Ext>
+            , and works with other assistants that let you add a connector. You
+            need a free Clusterflick account.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-29",
     changes: [
       {

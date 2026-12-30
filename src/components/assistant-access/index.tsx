@@ -22,7 +22,7 @@ const INSTALL_LINKS = getInstallLinks(MCP_URL);
 
 /**
  * Where a reader sets up their AI assistant, on /personalise/ and /assistant.
- * On the left, buttons that open an assistant with the address filled in, and
+ * On the left, buttons that open an assistant ready to add Clusterflick, and
  * one that shows the address and how to add it for the rest; adding it signs
  * the reader in through /connect/ the first time. On the right, the
  * assistants they've connected, each saying what it can see, to disconnect.
@@ -119,10 +119,15 @@ export default function AssistantAccess({ className }: { className?: string }) {
             server, then paste the address. Not every plan has it.
           </li>
           <li className={styles.text}>
-            <strong>Claude</strong>, on the web or in the desktop app: Plugins →
-            Add (top right) → Add custom connector, then paste the address. On a
-            Team or Enterprise plan, an owner adds it under Organization
-            settings → Connectors.
+            <strong>Claude</strong>: use the button above, which opens{" "}
+            <a
+              href={INSTALL_LINKS.claude}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              our page in its directory
+            </a>
+            . On a Team or Enterprise plan, an owner may have to add it first.
           </li>
           <li className={styles.text}>
             <strong>Claude Code</strong>: run{" "}

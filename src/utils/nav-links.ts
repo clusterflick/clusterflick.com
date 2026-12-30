@@ -45,6 +45,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: "/catalogue", label: "Films", group: "discover" },
   { href: "/planner", label: "Planner", group: "discover" },
   { href: "/near-me", label: "Near Me", group: "discover" },
+  { href: "/assistant", label: "AI Assistants", group: "discover" },
   { href: "/formats", label: "Formats", group: "discover" },
   { href: "/genres", label: "Genres", group: "discover" },
   { href: "/lists", label: "Film Lists", group: "discover" },
