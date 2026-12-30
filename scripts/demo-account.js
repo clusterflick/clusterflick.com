@@ -36,6 +36,7 @@ const { email } = require("../src/data/demo-account.json");
 const {
   WATCHLIST_SIZE,
   parseArgs,
+  restoreIds,
   pickFilms,
   buildDocuments,
   buildCapabilities,
@@ -74,7 +75,7 @@ async function fetchListings() {
   }
   const meta = await fetchData(current.meta);
   const chunks = await Promise.all(meta.filenames.map(fetchData));
-  return { ...meta, movies: Object.assign({}, ...chunks) };
+  return { ...meta, movies: restoreIds(Object.assign({}, ...chunks)) };
 }
 
 async function main() {

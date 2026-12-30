@@ -44,6 +44,16 @@ function parseArgs(argv) {
 }
 
 /**
+ * The published films with their ids: each is keyed by its own, so
+ * process-combined-data.js drops the copy inside it (`removeIdProperty`).
+ */
+function restoreIds(movies) {
+  return Object.fromEntries(
+    Object.entries(movies).map(([id, movie]) => [id, { id, ...movie }]),
+  );
+}
+
+/**
  * The films to list, the longest-running first: those showing in the most of
  * the coming weeks, then with the most showings. A reviewer may look weeks
  * after this runs, and a watchlist with nothing on it showing would leave the
@@ -156,6 +166,7 @@ module.exports = {
   SEEN_SIZE,
   VENUE_IDS,
   parseArgs,
+  restoreIds,
   pickFilms,
   buildDocuments,
   buildCapabilities,
