@@ -1,0 +1,37 @@
+/* Hero */
+.hero {
+  padding-bottom: 60px;
+}
+
+.title {
+  font-size: 56px;
+  margin-bottom: 24px;
+}
+
+.tagline {
+  font-size: 20px;
+  line-height: 1.6;
+  max-width: var(--measure-blurb);
+}
+
+.body {
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.list {
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+  padding-left: 20px;
+}
+
+.list li {
+  margin-bottom: 8px;
+}
+
+.updated {
+  font-size: 14px;
+  color: var(--color-muted-gray);
+}
