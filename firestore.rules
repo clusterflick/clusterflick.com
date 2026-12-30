@@ -9,16 +9,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
-      allow read, delete: if isOwner(userId);
-      allow create, update: if isOwner(userId)
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
+      allow create, update: if canWrite(userId)
         && request.resource.data.keys().hasOnly(['watchlist', 'seen', 'favouriteVenues']);
     }
 
     // The listed films' genres and credits, for the lists' stats and filters.
     // Its own document so the lists, read on every page, stay small.
     match /users/{userId}/meta/films {
-      allow read, delete: if isOwner(userId);
-      allow create, update: if isOwner(userId)
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
+      allow create, update: if canWrite(userId)
         && request.resource.data.keys().hasOnly(['films', 'people']);
     }
 
@@ -31,7 +33,7 @@ service cloud.firestore {
       // Not while it revokes a default (DEFAULT_CAPABILITY_IDS), which
       // deleting it would give back: as @clusterflick/accounts'
       // revokesADefault reads it.
-      allow delete: if isOwner(userId)
+      allow delete: if canWrite(userId)
         && !('publicProfile' in resource.data
           && 'revokedAt' in resource.data.publicProfile)
         && !('assistantAccess' in resource.data
@@ -45,9 +47,9 @@ service cloud.firestore {
       allow read: if isOwner(userId);
       // Only with its handle, so no handle is left reserved with no profile
       // behind it.
-      allow delete: if isOwner(userId)
+      allow delete: if canWrite(userId)
         && !existsAfter(handlePath(resource.data.handle));
-      allow create, update: if isOwner(userId)
+      allow create, update: if canWrite(userId)
         && request.resource.data.keys()
           .hasOnly(['handle', 'public', 'sections', 'displayName', 'links',
             'favourites'])
@@ -85,8 +87,9 @@ service cloud.firestore {
     // capability; switching them off, or changing them while off, never does,
     // so a reader whose capability was revoked can still stop them.
     match /users/{userId}/meta/alerts {
-      allow read, delete: if isOwner(userId);
-      allow create, update: if isOwner(userId)
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
+      allow create, update: if canWrite(userId)
         && request.resource.data.keys().hasOnly(['enabled', 'alerts', 'email'])
         && request.resource.data.keys().hasAll(['enabled', 'alerts', 'email'])
         && request.resource.data.enabled is bool
@@ -103,7 +106,8 @@ service cloud.firestore {
     // what it has already told them about. Written only with the Admin SDK,
     // so the reader may read it and delete it with their account.
     match /users/{userId}/meta/alert-ledger {
-      allow read, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
     }
 
     // The Letterboxd member whose lists are synced into the reader's (see
@@ -112,20 +116,24 @@ service cloud.firestore {
     // once Letterboxd has confirmed them, so the reader may read them and
     // delete them: deleting the link is unlinking.
     match /users/{userId}/meta/letterboxd {
-      allow read, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
     }
     match /users/{userId}/meta/letterboxd-ledger {
-      allow read, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
     }
 
     // The same for the IMDb sync (see @clusterflick/accounts/imdb): the IMDb
     // user whose lists are synced in, linked only once IMDb has confirmed
     // them, and the sync Worker's record of each night's run.
     match /users/{userId}/meta/imdb {
-      allow read, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
     }
     match /users/{userId}/meta/imdb-ledger {
-      allow read, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow delete: if canWrite(userId);
     }
 
     // One per claimed handle, holding its owner's uid: a document id exists
@@ -135,14 +143,14 @@ service cloud.firestore {
     // creates another, in the same batch as the profile.
     match /handles/{handle} {
       allow get: if request.auth != null;
-      allow create: if request.auth != null
+      allow create: if canWrite(request.auth.uid)
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && isClaimableHandle(handle)
         && hasCapability(request.auth.uid, 'publicProfile')
         && getAfter(profilePath(request.auth.uid)).data.handle == handle;
       // A rename, or the profile going with the account.
-      allow delete: if request.auth != null
+      allow delete: if canWrite(request.auth.uid)
         && resource.data.uid == request.auth.uid
         && (!existsAfter(profilePath(request.auth.uid))
           || getAfter(profilePath(request.auth.uid)).data.handle != handle);
@@ -171,6 +179,15 @@ service cloud.firestore {
 
   function isOwner(userId) {
     return request.auth != null && request.auth.uid == userId;
+  }
+
+  // What every write asks instead of isOwner. The demo account's password is
+  // shared with the people who review the site, so whoever is signed in to it
+  // may read what it holds, and never change or delete it.
+  // scripts/demo-account.js sets the claim, and writes the account's lists
+  // with the Admin SDK.
+  function canWrite(userId) {
+    return isOwner(userId) && !('demo' in request.auth.token);
   }
 
   // As MAX_ALERTS, ALERT_TRIGGERS and ALERT_VENUE_SCOPES in

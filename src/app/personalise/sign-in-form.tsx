@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Button from "@/components/button";
 import EmptyState from "@/components/empty-state";
 import LoadingIndicator from "@/components/loading-indicator";
+import { isDemoEmail } from "@/lib/demo-account";
 import { useUserContext } from "@/state/user-context";
 import styles from "./page.module.css";
 
@@ -51,6 +52,12 @@ export function describeError(error: unknown): string {
     case "auth/quota-exceeded":
     case "auth/too-many-requests":
       return "We can't send any more links right now. Please try again later.";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "That password isn't right.";
+    case "auth/user-disabled":
+      return "This account is switched off.";
     case "auth/network-request-failed":
       return "We couldn't reach the server. Check your connection and try again.";
     default:
@@ -71,12 +78,21 @@ type LinkState =
  * back on the page. `returnTo` is the page the link opens, which must render
  * this form too: /personalise/ unless the page needs the reader back, as
  * /connect/ does with its own parameters kept, and /assistant/.
+ *
+ * The demo account's address, and no other, is asked for a password instead
+ * of being sent a link: it's for reviewers, who can't open its inbox.
  */
 export default function SignInForm({ returnTo }: { returnTo?: string } = {}) {
-  const { sendSignInLink, completeSignIn, getPendingEmail } = useUserContext();
+  const {
+    sendSignInLink,
+    completeSignIn,
+    signInWithPassword,
+    getPendingEmail,
+  } = useUserContext();
   // Prefilled while an address is still held from a link sent within the
   // hour, so a failed or expired link is one click from a fresh one.
   const [email, setEmail] = useState(() => getPendingEmail() ?? "");
+  const [password, setPassword] = useState("");
   // Only ever mounted client-side, once the status is known, so reading the
   // URL here can't mismatch the server render.
   const [state, setState] = useState<LinkState>(() =>
@@ -107,6 +123,9 @@ export default function SignInForm({ returnTo }: { returnTo?: string } = {}) {
     );
   }, [completeSignIn]);
 
+  const confirming = state.step === "needs-email";
+  const needsPassword = !confirming && isDemoEmail(email);
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const address = email.trim();
@@ -125,6 +144,15 @@ export default function SignInForm({ returnTo }: { returnTo?: string } = {}) {
       return;
     }
     setState({ step: "sending" });
+    if (needsPassword) {
+      try {
+        // Signed in, the page puts itself in this form's place.
+        await signInWithPassword(address, password);
+      } catch (error) {
+        setState({ step: "error", message: describeError(error) });
+      }
+      return;
+    }
     try {
       await sendSignInLink(address, returnTo);
       setState({ step: "sent", email: address });
@@ -164,8 +192,6 @@ export default function SignInForm({ returnTo }: { returnTo?: string } = {}) {
     );
   }
 
-  const confirming = state.step === "needs-email";
-
   return (
     <form className={styles.signIn} onSubmit={onSubmit}>
       <p id="personalise-email-intro" className={styles.signInIntro}>
@@ -185,8 +211,20 @@ export default function SignInForm({ returnTo }: { returnTo?: string } = {}) {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
         />
+        {needsPassword && (
+          <input
+            className={styles.input}
+            type="password"
+            autoComplete="current-password"
+            required
+            aria-label="Password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Password"
+          />
+        )}
         <Button type="submit" disabled={state.step === "sending"}>
-          {confirming
+          {confirming || needsPassword
             ? "Sign in"
             : state.step === "sending"
               ? "Sending…"

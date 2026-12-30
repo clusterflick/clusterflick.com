@@ -24,6 +24,22 @@ parked in `localStorage` (not `sessionStorage`: the link opens in a new tab),
 deleted on use, and ignored after an hour. Opened in another browser, the page
 asks for the address instead.
 
+**The demo account is the one account with a password** (`demo@clusterflick.com`,
+`src/data/demo-account.json`). The people who review Clusterflick for an
+assistant's directory (ChatGPT's, Google's) must be able to sign in without a
+link sent to an inbox they can't open. Entering its address in the sign-in form
+shows a password field in place of "Email me a link", and no other address
+does. Firebase needs its password provider on for email links to work at all,
+so this turned nothing on. `npm run demo-account` makes the account, with a
+password it prints once, and fills its lists with films that are showing for
+weeks to come; run it again before a submission to refresh them, with
+`--new-password` to change the password, and with `--off` to switch it off
+between reviews. It's marked with a `demo` custom claim, which `canWrite` in
+`firestore.rules` refuses every write by, so whoever has the password can't
+change or delete what it holds, or give it a public profile or alerts. What the
+rules can't stop is Firebase Auth's own API, where they could change the
+password or delete the account; running the script again puts either right.
+
 **Nobody pays for the SDK who doesn't use it.** `loadFirebase` dynamically
 imports it, and the `UserProvider` (`@/state/user-context`) only calls it for a
 visitor carrying the `clusterflick-signed-in` flag, or when sign-in starts. The

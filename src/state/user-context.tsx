@@ -108,6 +108,8 @@ export type UserContextType = {
    * browser or device — so the caller must ask for it and call again.
    */
   completeSignIn: (email?: string) => Promise<"done" | "needs-email">;
+  /** For the demo account alone (`isDemoEmail`): nobody else has a password. */
+  signInWithPassword: (email: string, password: string) => Promise<void>;
   /**
    * The address a link was last sent to, while it's still held (up to an hour
    * after sending) — lets a failed link prefill the form for a resend.
@@ -391,6 +393,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
       await signInWithEmailLink(auth, address, window.location.href);
       storageRemove(PENDING_EMAIL_KEY);
       return "done" as const;
+    },
+    [getServices],
+  );
+
+  const signInWithPassword = useCallback(
+    async (email: string, password: string) => {
+      const { auth } = await getServices();
+      const { signInWithEmailAndPassword } = await import("firebase/auth");
+      await signInWithEmailAndPassword(auth, email, password);
     },
     [getServices],
   );
@@ -763,6 +774,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       favouriteVenues,
       sendSignInLink,
       completeSignIn,
+      signInWithPassword,
       getPendingEmail: readPendingEmail,
       signOut,
       getIdToken,
@@ -793,6 +805,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       favouriteVenues,
       sendSignInLink,
       completeSignIn,
+      signInWithPassword,
       signOut,
       getIdToken,
       deleteAccount,
@@ -839,6 +852,7 @@ export function MockUserProvider({
     favouriteVenues: null,
     sendSignInLink: noop,
     completeSignIn: async () => "done",
+    signInWithPassword: noop,
     getPendingEmail: () => null,
     signOut: noop,
     getIdToken: async () => "mock-token",
