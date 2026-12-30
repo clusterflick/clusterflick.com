@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { delay, http, HttpResponse } from "msw";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import PersonalisePageContent from "@/app/personalise/page-content";
+import demoAccount from "@/data/demo-account.json";
 import { CinemaDataProvider } from "@/state/cinema-data-context";
 import { FilterConfigProvider } from "@/state/filter-config-context";
 import { GeolocationProvider } from "@/state/geolocation-context";
@@ -89,6 +90,21 @@ type Story = StoryObj<typeof meta>;
 
 export const SignedOut: Story = {
   args: { user: { status: "signed-out" } },
+};
+
+/** The demo account's address is asked for its password, not sent a link. */
+export const SignedOutDemoAccount: Story = {
+  args: { user: { status: "signed-out" } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const email = await canvas.findByRole("textbox", { name: "Email address" });
+    await expect(canvas.queryByLabelText("Password")).not.toBeInTheDocument();
+    await userEvent.type(email, demoAccount.email);
+    await expect(canvas.getByLabelText("Password")).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: "Sign in" }),
+    ).toBeInTheDocument();
+  },
 };
 
 export const SignedInEmpty: Story = {

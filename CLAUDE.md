@@ -32,6 +32,10 @@ Pages at clusterflick.com.
 - `npm run grant-capability -- <email> <capability>` — Grant a reader a
   capability (see Capabilities in `docs/personalisation.md`); `--revoke` takes
   it away, and it's a dry run unless given `--write`
+- `npm run demo-account` — Set up or refresh the demo account that directory
+  reviewers sign in to with a password (see `docs/personalisation.md`);
+  `--new-password` changes it, `--off` switches it off, and it's a dry run
+  unless given `-- --write`
 - `npm run prune-orphaned-capabilities` — Delete the capabilities documents
   deleted accounts leave behind (see Capabilities in
   `docs/personalisation.md`); a dry run unless given `-- --write`
