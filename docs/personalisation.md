@@ -32,7 +32,7 @@ shows a password field in place of "Email me a link", and no other address
 does. Firebase needs its password provider on for email links to work at all,
 so this turned nothing on. `npm run demo-account` makes the account, with a
 password it prints once, and fills its lists with films that are showing for
-weeks to come; run it again before a submission to refresh them, with
+weeks to come (rated 15 or under, and no documentaries); run it again before a submission to refresh them, with
 `--new-password` to change the password, and with `--off` to switch it off
 between reviews. It's marked with a `demo` custom claim, which `canWrite` in
 `firestore.rules` refuses every write by, so whoever has the password can't

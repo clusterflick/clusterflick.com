@@ -138,7 +138,7 @@ async function main() {
     if (index === 0) console.log("\nWatchlist:");
     if (index === WATCHLIST_SIZE) console.log("Seen:");
     console.log(
-      `  ${movie.title} (${movie.year}): ${showings} showings, in ${weeks} of the next 8 weeks`,
+      `  ${movie.title} (${movie.year}, ${movie.classification}): ${showings} showings, in ${weeks} of the next 8 weeks`,
     );
   });
   console.log("My Venues:");

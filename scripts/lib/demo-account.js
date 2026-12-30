@@ -13,6 +13,17 @@ const { CAST_LIMIT, isTmdbId } = require("./film-details-migration");
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** How far ahead a film's showings are counted: longer than a review. */
 const WEEKS_AHEAD = 8;
+/**
+ * The certificates a film may have. ChatGPT's directory wants plugins to suit
+ * people from 13, so nothing rated 18, and nothing with no certificate, which
+ * could be anything.
+ */
+const CERTIFICATES = ["U", "PG", "12", "12A", "15"];
+/**
+ * TheMovieDB's id for Documentary. The longest runs in London are the
+ * museums' IMAX documentaries, which would otherwise fill the watchlist.
+ */
+const DOCUMENTARY_ID = "99";
 const WATCHLIST_SIZE = 6;
 const SEEN_SIZE = 3;
 
@@ -59,12 +70,15 @@ function restoreIds(movies) {
  * after this runs, and a watchlist with nothing on it showing would leave the
  * searches that use it empty. Only films showing this week, since that's what
  * a search looks at by default, and only single films TMDB has, which have the
- * details the stats read.
+ * details the stats read. Leaves out documentaries, and films a
+ * teenager could not see (`CERTIFICATES`).
  */
 function pickFilms(movies, now, count = WATCHLIST_SIZE + SEEN_SIZE) {
   const ranked = Object.values(movies).flatMap((movie) => {
     if (movie.isUnmatched || !isTmdbId(movie.id)) return [];
     if (movie.includedMovies?.length || !movie.posterPath) return [];
+    if (!CERTIFICATES.includes(movie.classification)) return [];
+    if (movie.genres?.includes(DOCUMENTARY_ID)) return [];
     const weeks = movie.performances
       .filter(
         ({ time, showingId }) =>
