@@ -10,12 +10,15 @@ export const MCP_ORIGIN =
 /** The address a reader adds to their assistant. */
 export const MCP_URL = `${MCP_ORIGIN}/mcp`;
 
+/** Clusterflick's page in Claude's connector directory. */
+export const CLAUDE_LISTING_URL = "https://claude.ai/directory/clusterflick";
+
 /**
- * Links that open an assistant with the address filled in, for the reader to
- * confirm there: none of them adds anything by itself. The formats are each
- * assistant's own:
+ * Links that open an assistant ready to add Clusterflick, for the reader to
+ * confirm there: none of them adds anything by itself. Claude's is our listing
+ * in its directory, which knows the address; the others carry it, each in the
+ * assistant's own format:
  *
- * - Claude: https://claude.com/docs/connectors/building/directory-vs-custom
  * - Grok Build, called Cursor until November 2026, whose link still says so:
  *   https://docs.grok.com/build/agents-window/mcp/install-links
  * - VS Code: https://code.visualstudio.com/api/extension-guides/ai/mcp
@@ -24,18 +27,13 @@ export const MCP_URL = `${MCP_ORIGIN}/mcp`;
  * instead.
  */
 export function getInstallLinks(url: string) {
-  const claude = new URLSearchParams({
-    modal: "add-custom-connector",
-    connectorName: "Clusterflick",
-    connectorUrl: url,
-  });
   const cursor = new URLSearchParams({
     name: "clusterflick",
     config: btoa(JSON.stringify({ url })),
   });
   const vsCode = JSON.stringify({ name: "clusterflick", type: "http", url });
   return {
-    claude: `https://claude.ai/customize/connectors?${claude}`,
+    claude: CLAUDE_LISTING_URL,
     cursor: `cursor://anysphere.cursor-deeplink/mcp/install?${cursor}`,
     vsCode: `vscode:mcp/install?${encodeURIComponent(vsCode)}`,
   };

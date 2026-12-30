@@ -41,13 +41,11 @@ describe("the Worker's addresses", () => {
   });
 });
 
-describe("the links that fill in the address", () => {
+describe("the links that open an assistant", () => {
   const links = getInstallLinks(MCP_URL);
 
-  it("opens Claude's own dialog with the name and address", () => {
-    expect(links.claude).toBe(
-      "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clusterflick&connectorUrl=https%3A%2F%2Fmcp.clusterflick.com%2Fmcp",
-    );
+  it("opens our listing in Claude's directory", () => {
+    expect(links.claude).toBe("https://claude.ai/directory/clusterflick");
   });
 
   it("hands Grok Build (Cursor) its settings, base64-encoded", () => {

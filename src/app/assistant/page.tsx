@@ -28,8 +28,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/assistant",
   },
-  // Indexable and in the sitemap, and open to every account, but not linked
-  // from the site until it's announced.
 };
 
 const SET_UP_ID = "set-up";
