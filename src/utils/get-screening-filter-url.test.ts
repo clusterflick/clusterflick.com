@@ -33,6 +33,27 @@ describe("getScreeningFilterUrl", () => {
     );
   });
 
+  it("drops the feed's #show-all, which would override the filters", () => {
+    expect(
+      getScreeningFilterUrl(
+        "https://clusterflick.com/movies/123/heat/#show-all",
+        "rio-cinema",
+        Date.UTC(2026, 0, 5, 20),
+      ),
+    ).toBe(
+      "https://clusterflick.com/movies/123/heat/?base=all&venues=rio-cinema&dateStart=2026-01-05&dateEnd=2026-01-05",
+    );
+    expect(
+      getScreeningFilterUrl(
+        "/movies/123/heat/#show-all",
+        "rio-cinema",
+        Date.UTC(2026, 0, 5, 20),
+      ),
+    ).toBe(
+      "/movies/123/heat/?base=all&venues=rio-cinema&dateStart=2026-01-05&dateEnd=2026-01-05",
+    );
+  });
+
   it("reads back as that venue on that day", () => {
     const url = getScreeningFilterUrl(
       "/movies/123/heat/",

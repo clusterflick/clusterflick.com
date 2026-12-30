@@ -36,7 +36,9 @@ the feed shows up here. Events carry the film's page on this site as their `URL`
 link, so a click opens `/movies/<id>/<slug>` in a new tab. The page adds the filters for that
 screening (`getScreeningFilterUrl`: `base=all`, the venue, the screening's London day), so the
 film opens on the showing that was clicked rather than every showing across London; `base=all`
-because the default event types would hide a quiz or talk. The feed keeps the bare address —
+because the default event types would hide a quiz or talk. The feed's URLs end in `#show-all`,
+which is dropped: the film page's show-all overrides its filters, so keeping it opened every
+showing again. The feed keeps the bare address —
 filters are this site's behaviour, not the published data's — and the new tab's `noopener`
 gives it its own session storage, so the reader's filters in the calendar's tab are left alone.
 The feed builds that address itself,
