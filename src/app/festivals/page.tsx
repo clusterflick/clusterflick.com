@@ -85,43 +85,48 @@ export default async function FestivalsPage() {
     name: "London Film Festivals",
     description: "Film festivals in London tracked by Clusterflick.",
     numberOfItems: festivalItems.length,
+    // A festival with nothing listed has no dates, and an Event without a
+    // startDate is an invalid rich result, so it is listed by address only.
     itemListElement: festivalItems.map((festival, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "Festival",
-        name: festival.name,
+      ...(!festival.dateFrom && {
         url: `https://clusterflick.com${festival.href}`,
-        eventStatus: "https://schema.org/EventScheduled",
-        location: {
-          "@type": "Place",
-          name: "London",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "London",
-            addressCountry: "GB",
+      }),
+      ...(festival.dateFrom && {
+        item: {
+          "@type": "Festival",
+          name: festival.name,
+          url: `https://clusterflick.com${festival.href}`,
+          eventStatus: "https://schema.org/EventScheduled",
+          location: {
+            "@type": "Place",
+            name: "London",
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: "London",
+              addressCountry: "GB",
+            },
           },
-        },
-        ...(festival.externalUrl && {
-          organizer: {
-            "@type": "Organization",
-            name: festival.name,
-            url: festival.externalUrl,
-          },
-        }),
-        ...(festival.dateFrom && {
+          ...(festival.externalUrl && {
+            organizer: {
+              "@type": "Organization",
+              name: festival.name,
+              url: festival.externalUrl,
+            },
+          }),
           startDate: new Date(festival.dateFrom).toISOString().split("T")[0],
-        }),
-        ...(festival.dateTo && {
-          endDate: new Date(festival.dateTo).toISOString().split("T")[0],
-        }),
-        ...(festival.imagePath && {
-          image: `https://clusterflick.com${festival.imagePath}`,
-        }),
-        ...(festival.seoDescription && {
-          description: festival.seoDescription,
-        }),
-      },
+          ...(festival.dateTo && {
+            endDate: new Date(festival.dateTo).toISOString().split("T")[0],
+          }),
+          ...(festival.imagePath && {
+            image: `https://clusterflick.com${festival.imagePath}`,
+          }),
+          ...(festival.seoDescription && {
+            description: festival.seoDescription,
+          }),
+        },
+      }),
     })),
   };
 

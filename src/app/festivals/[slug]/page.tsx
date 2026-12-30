@@ -218,8 +218,10 @@ export default async function FestivalDetailPage({
 
   const { dateFrom, dateTo } = getFestivalDateRange(festivalMovies);
 
+  // An Event without a startDate is an invalid rich result, so a festival
+  // with nothing listed (and so no dates) carries only its breadcrumbs.
   const festivalJsonLd = [
-    {
+    dateFrom && {
       "@context": "https://schema.org",
       "@type": "Festival",
       name: festival.name,
@@ -242,9 +244,7 @@ export default async function FestivalDetailPage({
       }),
       url: `https://clusterflick.com${canonicalUrl}`,
       ...(imagePath && { image: `https://clusterflick.com${imagePath}` }),
-      ...(dateFrom && {
-        startDate: new Date(dateFrom).toISOString().split("T")[0],
-      }),
+      startDate: new Date(dateFrom).toISOString().split("T")[0],
       ...(dateTo && {
         endDate: new Date(dateTo).toISOString().split("T")[0],
       }),
@@ -274,7 +274,7 @@ export default async function FestivalDetailPage({
         },
       ],
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <>
