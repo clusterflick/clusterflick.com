@@ -277,6 +277,11 @@ export async function getSitemapSections(): Promise<
       priority: 0.3,
     },
     {
+      url: pageUrl("/terms"),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
+    {
       url: pageUrl("/bot"),
       changeFrequency: "yearly" as const,
       priority: 0.3,

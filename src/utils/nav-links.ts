@@ -75,6 +75,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: "/reports", label: "Reports", group: "site" },
   { href: "/data-licence", label: "Data Licence", group: "site" },
   { href: "/privacy", label: "Privacy", group: "site" },
+  { href: "/terms", label: "Terms", group: "site" },
 ];
 
 /** `NAV_LINKS` bucketed into `NAV_GROUPS` order, for the menu and the footer. */

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 // Change this whenever the page's substance changes, so a reader coming back
 // can tell whether anything has moved since they last read it.
-const LAST_UPDATED = "16 November 2026";
+const LAST_UPDATED = "30 December 2026";
 
 const ICO_COMPLAIN = "https://ico.org.uk/make-a-complaint/";
 
@@ -202,10 +202,10 @@ export default function PrivacyPage() {
             your lists. It searches the listings as you, and if you let it, it
             reads your watchlist, Seen list and venues to leave out what
             you&apos;ve seen or keep to your watchlist. What it finds goes to
-            the assistant, so its provider (Anthropic, for Claude) handles it
-            under their own terms. We log that it searched, never what for or
-            what&apos;s on your lists. You can disconnect it from your account
-            page at any time.
+            the assistant, so its provider (Anthropic for Claude, OpenAI for
+            ChatGPT) handles it under their own terms. We log that it searched,
+            never what for or what&apos;s on your lists. You can disconnect it
+            from your account page at any time.
           </li>
           <li>
             <strong>Account records Firebase keeps itself</strong>, such as when
