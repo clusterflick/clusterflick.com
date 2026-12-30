@@ -70,7 +70,7 @@ type LinkState =
  * The email sign-in form, which also finishes a sign-in when its link lands
  * back on the page. `returnTo` is the page the link opens, which must render
  * this form too: /personalise/ unless the page needs the reader back, as
- * /connect/ does with its own parameters kept.
+ * /connect/ does with its own parameters kept, and /assistant/.
  */
 export default function SignInForm({ returnTo }: { returnTo?: string } = {}) {
   const { sendSignInLink, completeSignIn, getPendingEmail } = useUserContext();

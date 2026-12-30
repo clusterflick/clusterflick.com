@@ -60,7 +60,8 @@ if (await hasCapability(db, uid, "emailAlerts")) {
   site and its grant script read them from `capability-ids.mjs`, with
   `isCapabilityGranted`, the one reading of a reader's capabilities. An entry
   grants unless it holds `revokedAt`; without one, only the defaults
-  (`DEFAULT_CAPABILITY_IDS`: the public profile) are granted. `isGranted`
+  (`DEFAULT_CAPABILITY_IDS`: the public profile and AI assistant
+  access) are granted. `isGranted`
   takes plain values, so `decodeFields` what `batchGet` sends first.
 
 - **`alerts`**: a reader's email alert settings (`users/{uid}/meta/alerts`,

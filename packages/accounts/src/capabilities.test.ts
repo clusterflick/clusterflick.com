@@ -44,8 +44,11 @@ describe("capability ids", () => {
 });
 
 describe("DEFAULT_CAPABILITY_IDS", () => {
-  it("is the public profile alone", () => {
-    expect(DEFAULT_CAPABILITY_IDS).toEqual(["publicProfile"]);
+  it("is the public profile and AI assistant access", () => {
+    expect(DEFAULT_CAPABILITY_IDS).toEqual([
+      "publicProfile",
+      "assistantAccess",
+    ]);
   });
 });
 
@@ -81,9 +84,9 @@ describe("isGranted", () => {
 
 describe("hasCapability", () => {
   it("reads the reader's capabilities", async () => {
-    const fetch = serveCapabilities({ assistantAccess: GRANT });
-    expect(await hasCapability(db, "u1", "assistantAccess")).toBe(true);
-    expect(await hasCapability(db, "u1", "emailAlerts")).toBe(false);
+    const fetch = serveCapabilities({ emailAlerts: GRANT });
+    expect(await hasCapability(db, "u1", "emailAlerts")).toBe(true);
+    expect(await hasCapability(db, "u1", "imdbSync")).toBe(false);
     expect(String(fetch.mock.calls[0][0])).toMatch(
       /\/users\/u1\/meta\/capabilities$/,
     );
@@ -91,8 +94,9 @@ describe("hasCapability", () => {
 
   it("grants only the defaults without a document", async () => {
     serveCapabilities();
-    expect(await hasCapability(db, "u1", "assistantAccess")).toBe(false);
+    expect(await hasCapability(db, "u1", "emailAlerts")).toBe(false);
     expect(await hasCapability(db, "u1", "publicProfile")).toBe(true);
+    expect(await hasCapability(db, "u1", "assistantAccess")).toBe(true);
   });
 
   it("reads a revoke, decoded", async () => {
@@ -112,8 +116,8 @@ describe("hasCapability", () => {
 
 describe("RememberedCapability", () => {
   it("remembers an answer for its time, then asks again", async () => {
-    const fetch = serveCapabilities({ assistantAccess: GRANT });
-    const check = new RememberedCapability("assistantAccess", 60_000);
+    const fetch = serveCapabilities({ emailAlerts: GRANT });
+    const check = new RememberedCapability("emailAlerts", 60_000);
     expect(await check.has(db, "u1", { now: 0 })).toBe(true);
     expect(await check.has(db, "u1", { now: 59_999 })).toBe(true);
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -123,10 +127,10 @@ describe("RememberedCapability", () => {
 
   it("asks afresh when told to, or once cleared", async () => {
     const fetch = serveCapabilities({});
-    const check = new RememberedCapability("assistantAccess", 60_000);
+    const check = new RememberedCapability("emailAlerts", 60_000);
     expect(await check.has(db, "u1", { now: 0 })).toBe(false);
     vi.restoreAllMocks();
-    serveCapabilities({ assistantAccess: GRANT });
+    serveCapabilities({ emailAlerts: GRANT });
     expect(await check.has(db, "u1", { now: 1 })).toBe(false);
     expect(await check.has(db, "u1", { now: 2, fresh: true })).toBe(true);
     check.clear();
@@ -136,10 +140,10 @@ describe("RememberedCapability", () => {
   it("keeps each reader's answer apart", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
       String(url).includes("/users/u1/")
-        ? Response.json({ name: "x", fields: { assistantAccess: GRANT } })
+        ? Response.json({ name: "x", fields: { emailAlerts: GRANT } })
         : new Response("", { status: 404 }),
     );
-    const check = new RememberedCapability("assistantAccess", 60_000);
+    const check = new RememberedCapability("emailAlerts", 60_000);
     expect(await check.has(db, "u1")).toBe(true);
     expect(await check.has(db, "u2")).toBe(false);
   });

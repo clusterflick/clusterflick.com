@@ -21,11 +21,11 @@ const withConnections = (connections: Connection[]) => ({
  * rest, and the assistants they've connected, each to disconnect.
  *
  * **When to use:**
- * - On /personalise/ and /assistant, for a reader with `assistantAccess`
- *   (`useAssistantAccess`).
+ * - On /personalise/ and /assistant, for a signed-in reader. Every account
+ *   has `assistantAccess` until it's revoked (`useAssistantAccess`).
  *
  * **When NOT to use:**
- * - For a reader who is signed out or lacks the capability: it can't list
+ * - For a reader who is signed out, or whose access was revoked: it can't list
  *   their connections, and their assistant would be refused.
  */
 const meta = {

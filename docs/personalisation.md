@@ -478,9 +478,8 @@ will show, so its server component passes every logo path in
 
 **AI assistant access** (`assistantAccess`) lets a reader's own assistant search
 the listings through api-mcp, a Worker at `mcp.clusterflick.com`
-(`@/lib/assistant-access`). It's invitation-only until it opens to every
-account (`/assistant`, below): only a
-reader with the capability sees its "AI assistant" panel in /personalise's
+(`@/lib/assistant-access`). It's a default capability, so every
+account has it until it's revoked from one. A signed-in reader sees its "AI assistant" panel in /personalise's
 account bar, beside the public profile's: buttons that open Claude,
 Grok Build (Cursor) or VS Code with the address filled in (`getInstallLinks`, whose comment links each
 format's documentation), and one that shows the address and steps for ChatGPT
@@ -499,14 +498,14 @@ hands out. A sign-in link sent from `/connect/` returns there
 (`withoutSignInLink` removes only Firebase's parameters). The Worker checks the
 capability again on its calls, so revoking it switches the assistant off.
 
-**`/assistant` introduces it** ahead of opening it to every account: a "Coming
-soon" banner, an early-access `mailto:`, and a replayed conversation
-(`ChatDemo`). It's indexable and in the sitemap, so people can find it and ask
-for early access, but until it opens the page is linked from nowhere on the
-site; at launch, link it. A reader who already has `assistantAccess` isn't asked to
-email for it: once their capabilities are read, the banner says they have
-early access and leads to a "Set it up" section on the same page, which is the
-AI assistant panel (`@/components/assistant-access`, shared with /personalise).
+**`/assistant` introduces it**: a "Set it up" section and a replayed
+conversation (`ChatDemo`). It opened to every account quietly: the page is
+indexable and in the sitemap, but linked from nowhere on the site until it's
+announced. "Set it up" (`set-up.tsx`) is the AI assistant panel
+(`@/components/assistant-access`, shared with /personalise) for a signed-in
+reader, and the sign-in form for anyone else, whose link comes back to this
+page. The sign-in state is only known in the browser, so the static HTML says
+it's checking.
 The conversation is built from the listings at build time (`getAssistantDemo`,
 `src/utils/get-assistant-demo.ts`): the questions and the assistant's sentences
 are fixed, and the films are the site's own filters run over the dataset, the
@@ -625,7 +624,8 @@ It answers on `clusterflick.com/api/imdb/*`, and `next dev` rewrites it to its
 `emailAlerts`, `publicProfile`, `assistantAccess`, `letterboxdSync` and
 `imdbSync` so far, each in `CAPABILITIES` with its copy, a `Record` so a new
 one won't compile without. Most are granted one account at a time; a
-**default** one (`DEFAULT_CAPABILITY_IDS`, so far `publicProfile`) is every
+**default** one (`DEFAULT_CAPABILITY_IDS`, so far `publicProfile` and
+`assistantAccess`) is every
 account's until it is revoked from one, which keeps a per-account switch on a
 feature everyone has. A capability says a reader _may_ use a feature, and whether they do
 is their own setting, so everything acting on one checks both: the alerts job

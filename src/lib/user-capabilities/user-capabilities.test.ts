@@ -8,7 +8,10 @@ import {
 describe("parseCapabilities", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  const BY_DEFAULT = { [CapabilityId.PublicProfile]: { byDefault: true } };
+  const BY_DEFAULT = {
+    [CapabilityId.PublicProfile]: { byDefault: true },
+    [CapabilityId.AssistantAccess]: { byDefault: true },
+  };
 
   it("keeps the capabilities this build knows, beside the defaults", () => {
     expect(parseCapabilities({ emailAlerts: { grantedAt: 1 } })).toEqual({
@@ -17,6 +20,7 @@ describe("parseCapabilities", () => {
     });
     expect(parseCapabilities(undefined)).toEqual(BY_DEFAULT);
     expect(parseCapabilities({ publicProfile: { grantedAt: 1 } })).toEqual({
+      ...BY_DEFAULT,
       [CapabilityId.PublicProfile]: { grantedAt: 1 },
     });
   });
@@ -25,6 +29,7 @@ describe("parseCapabilities", () => {
     expect(
       parseCapabilities({
         publicProfile: { revokedAt: 1 },
+        assistantAccess: { revokedAt: 1 },
         emailAlerts: { revokedAt: 1 },
       }),
     ).toEqual({});

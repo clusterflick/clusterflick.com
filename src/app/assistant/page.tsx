@@ -7,14 +7,13 @@ import OutlineHeading from "@/components/outline-heading";
 import ContentSection from "@/components/content-section";
 import ChatDemo from "@/components/chat-demo";
 import MoviePoster from "@/components/movie-poster";
-import Tag from "@/components/tag";
+import { ButtonAnchor } from "@/components/button";
 import { getStaticData } from "@/utils/get-static-data";
 import {
   getAssistantDemo,
   getAssistantDemoPosters,
 } from "@/utils/get-assistant-demo";
 import { VENUE_COUNT_FLOOR } from "@/utils/venue-count";
-import EarlyAccessBanner from "./early-access-banner";
 import ExampleQuestions from "./example-questions";
 import SetUp from "./set-up";
 import styles from "./page.module.css";
@@ -25,14 +24,15 @@ const FAN_SIZE = 7;
 export const metadata: Metadata = {
   title: "Ask your AI assistant what's on in London",
   description:
-    "Connect your AI assistant to Clusterflick and ask about films in London in your own words. Coming to Clusterflick accounts in the new year.",
+    "Connect your AI assistant to Clusterflick and ask about films in London in your own words. Free with a Clusterflick account.",
   alternates: {
     canonical: "/assistant",
   },
-  // Indexable and in the sitemap, so people can find it and ask for early
-  // access, but not linked from the site until it opens to everyone with an
-  // account.
+  // Indexable and in the sitemap, and open to every account, but not linked
+  // from the site until it's announced.
 };
+
+const SET_UP_ID = "set-up";
 
 const FEATURES = [
   {
@@ -53,7 +53,7 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  "Add Clusterflick to your assistant as a connector, using the address on your account page.",
+  "Add Clusterflick to your assistant, with one of the buttons above or its address.",
   "Sign in with your Clusterflick account, and choose whether your assistant can see your lists.",
   "Ask it what's on.",
 ];
@@ -74,9 +74,6 @@ export default async function AssistantPage() {
           align="center"
           className={styles.hero}
         >
-          <Tag color="pink" className={styles.comingSoon}>
-            Coming soon
-          </Tag>
           {/* Decorative: the films are named in the conversation below. */}
           {posters.length > 0 && (
             <div className={styles.fan} aria-hidden="true">
@@ -109,11 +106,20 @@ export default async function AssistantPage() {
             screening at over {VENUE_COUNT_FLOOR} London venues and sends you
             straight to the venue to book.
           </p>
-          <EarlyAccessBanner />
+          <div className={styles.banner}>
+            <p className={styles.bannerText}>
+              Free with a Clusterflick account.
+            </p>
+            <ButtonAnchor href={`#${SET_UP_ID}`} variant="primary">
+              Set it up
+            </ButtonAnchor>
+          </div>
         </HeroSection>
       }
     >
-      <SetUp />
+      <ContentSection title="Set it up" id={SET_UP_ID}>
+        <SetUp />
+      </ContentSection>
 
       <ContentSection title="See it in action">
         <ChatDemo scenarios={scenarios} builtAt={builtAt} />

@@ -11,8 +11,8 @@ import {
 
 /**
  * Features a reader may use. Most are granted one account at a time; a few
- * (`DEFAULT_CAPABILITY_IDS`: the public profile) every account has until one
- * is revoked from it. A capability says a reader *may* use a feature; whether they
+ * (`DEFAULT_CAPABILITY_IDS`: the public profile, AI assistant access) every
+ * account has until one is revoked from it. A capability says a reader *may* use a feature; whether they
  * do is their own setting, so everything acting on one checks both — the
  * alerts job looks for the capability and then the reader's alerts, the
  * profile Worker for the capability and then the profile being public.
