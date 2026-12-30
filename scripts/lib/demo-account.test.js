@@ -7,6 +7,7 @@ import {
   buildDocuments,
   parseArgs,
   pickFilms,
+  restoreIds,
   SEEN_SIZE,
   VENUE_IDS,
   WATCHLIST_SIZE,
@@ -34,7 +35,10 @@ const film = (id, days, extra = {}) => ({
   })),
   ...extra,
 });
-const byId = (films) => Object.fromEntries(films.map((f) => [f.id, f]));
+/** Films as the site publishes them: keyed by id, with no copy inside. */
+const published = (films) =>
+  Object.fromEntries(films.map(({ id, ...film }) => [id, film]));
+const byId = (films) => restoreIds(published(films));
 /** Enough ordinary films to fill the lists, each on this week only. */
 const filler = Array.from({ length: COUNT }, (_, i) => film(`${100 + i}`, [1]));
 
@@ -54,6 +58,14 @@ describe("parseArgs", () => {
   it("refuses an option it doesn't know, or two that disagree", () => {
     expect(() => parseArgs(["--wriet"])).toThrow("Unknown option --wriet");
     expect(() => parseArgs(["--off", "--new-password"])).toThrow("together");
+  });
+});
+
+describe("restoreIds", () => {
+  it("gives each published film the id it's keyed by", () => {
+    const films = published([film("1", [1])]);
+    expect(films["1"]).not.toHaveProperty("id");
+    expect(restoreIds(films)["1"]).toEqual(film("1", [1]));
   });
 });
 
