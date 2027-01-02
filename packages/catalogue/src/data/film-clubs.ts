@@ -7,12 +7,7 @@ import type { FilterState } from "../filters/types";
  * look first — Queer Horror Nights under queer, Sick Girl Films under horror.
  */
 export type FilmClubKind =
-  | "cult"
-  | "world"
-  | "queer"
-  | "rare"
-  | "community"
-  | "experience";
+  "cult" | "world" | "queer" | "rare" | "community" | "experience";
 
 /** Headings for each kind, in the order the index page lists them. */
 export const FILM_CLUB_KINDS: { id: FilmClubKind; label: string }[] = [

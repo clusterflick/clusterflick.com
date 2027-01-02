@@ -156,8 +156,7 @@ export const ACCESSIBILITY_NONE = "none" as const;
  * Includes all real features plus the "none" sentinel.
  */
 export type AccessibilityFilterValue =
-  | AccessibilityFeature
-  | typeof ACCESSIBILITY_NONE;
+  AccessibilityFeature | typeof ACCESSIBILITY_NONE;
 
 type MoviePerformanceAccessibility = Partial<
   Record<AccessibilityFeature, boolean>
@@ -213,11 +212,7 @@ type OccasionDetail<Details> = true | Details;
 type WithGuests = OccasionDetail<{ guests: string[] }>;
 
 export type PremiereRegion =
-  | "uk"
-  | "london"
-  | "european"
-  | "world"
-  | "international";
+  "uk" | "london" | "european" | "world" | "international";
 
 /**
  * What makes a performance more than a screening, as the pipeline read it

@@ -1,8 +1,7 @@
 import { Position } from "@clusterflick/catalogue/types";
 
 export type GeolocationResult =
-  | { success: true; position: Position }
-  | { success: false; error: string };
+  { success: true; position: Position } | { success: false; error: string };
 
 // Default options for geolocation requests
 const DEFAULT_OPTIONS: PositionOptions = {

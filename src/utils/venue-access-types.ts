@@ -15,11 +15,7 @@
  */
 
 export type AccessStatus =
-  | "yes"
-  | "no"
-  | "partial"
-  | "unknown"
-  | "not_applicable";
+  "yes" | "no" | "partial" | "unknown" | "not_applicable";
 
 export interface AccessSource {
   url: string;

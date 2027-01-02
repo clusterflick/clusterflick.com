@@ -40,8 +40,7 @@ type PreviewState =
 
 /** The answer to one request: which, so a stale one shows as loading. */
 type Answer = { request: string } & (
-  | { step: "failed" }
-  | { step: "loaded"; preview: AlertPreview }
+  { step: "failed" } | { step: "loaded"; preview: AlertPreview }
 );
 
 /**

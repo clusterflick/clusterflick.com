@@ -4,12 +4,7 @@ import { useEffect, useState } from "react";
 import { useUserContext } from "@/state/user-context";
 
 export type HandleAvailability =
-  | "unchecked"
-  | "yours"
-  | "checking"
-  | "free"
-  | "taken"
-  | "error";
+  "unchecked" | "yours" | "checking" | "free" | "taken" | "error";
 
 /** Long enough that a word being typed isn't looked up letter by letter. */
 const CHECK_DELAY_MS = 400;

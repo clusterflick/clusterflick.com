@@ -83,10 +83,7 @@ import {
  * - `signed-out` / `signed-in` — known.
  */
 export type UserStatus =
-  | "unavailable"
-  | "checking"
-  | "signed-out"
-  | "signed-in";
+  "unavailable" | "checking" | "signed-out" | "signed-in";
 
 export type UserContextType = {
   status: UserStatus;
