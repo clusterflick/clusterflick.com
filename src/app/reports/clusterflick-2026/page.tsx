@@ -121,8 +121,8 @@ export default function Clusterflick2026Report() {
           <strong>Are we missing your venue, festival or club?</strong>{" "}
           <a href="mailto:hello@clusterflick.com?subject=Missing%20from%20Clusterflick">
             Let us know
-          </a>{" "}
-          and we&apos;ll add it.
+          </a>
+          .
         </p>
 
         <ContentSection title="A new site">
