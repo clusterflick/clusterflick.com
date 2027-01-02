@@ -16,6 +16,13 @@ export type Report = {
 
 export const REPORTS: Report[] = [
   {
+    id: "clusterflick-2026",
+    title: "Clusterflick in 2026",
+    description:
+      "What changed on Clusterflick this year: more than three times as many venues, a new site, accounts, a planner, and an assistant that knows what's on.",
+    asOf: "2026-12-31",
+  },
+  {
     id: "christmas-films-2026",
     title: "What makes a Christmas film?",
     description:
