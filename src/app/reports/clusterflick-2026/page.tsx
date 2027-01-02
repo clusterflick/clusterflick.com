@@ -87,11 +87,10 @@ export default function Clusterflick2026Report() {
         <div className={styles.lead}>
           <p>
             Clusterflick set out to list every film showing in London, in one
-            place. On 1 January we followed {DATA.venues.start} venues, nearly
-            all of them cinemas. By the end of the year we followed{" "}
-            {DATA.venues.end}: cinemas, but also pubs, libraries, churches,
-            galleries, universities and community centres. This is what else
-            changed.
+            place. On 1 January we followed {DATA.venues.start} venues, most of
+            them cinemas. By the end of the year we followed {DATA.venues.end}:
+            cinemas, but also pubs, libraries, churches, galleries, universities
+            and community centres. This is what else changed.
           </p>
         </div>
 
