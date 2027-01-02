@@ -303,6 +303,26 @@ export default function Clusterflick2026Report() {
           </p>
         </ContentSection>
 
+        <p className={styles.callout}>
+          <strong>Follow along</strong> on{" "}
+          <a
+            href="https://www.instagram.com/clusterflick_/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://x.com/clusterflick"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            X
+          </a>
+          .
+        </p>
+
         <ContentSection title="How we counted">
           <ul className={styles.method}>
             <li>
