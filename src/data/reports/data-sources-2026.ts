@@ -18,20 +18,11 @@ export type FetchMethod =
 
 /** What robots.txt says about the paths we request. */
 export type RobotsVerdict =
-  | "not-applicable"
-  | "none"
-  | "allows"
-  | "disallows-intent"
-  | "disallows";
+  "not-applicable" | "none" | "allows" | "disallows-intent" | "disallows";
 
 /** What the terms say about automated access. */
 export type TermsVerdict =
-  | "licence"
-  | "none-found"
-  | "silent"
-  | "restricts"
-  | "borderline"
-  | "bans";
+  "licence" | "none-found" | "silent" | "restricts" | "borderline" | "bans";
 
 export type SourceGroup = "film-data" | "platforms" | "chains" | "venue-sites";
 

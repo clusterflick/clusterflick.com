@@ -246,11 +246,7 @@ function decodeSegment(segment: string): string {
  *   that went can't be told apart from a listing.
  */
 export type LostUrlKind =
-  | "retitled"
-  | "listing"
-  | "pruned"
-  | "lost"
-  | "unknown";
+  "retitled" | "listing" | "pruned" | "lost" | "unknown";
 
 export type LostUrl = {
   path: string;

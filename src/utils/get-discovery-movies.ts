@@ -919,9 +919,10 @@ export function getFavouriteDirectorsRow(
     if (!director) continue;
     const next = movie.performances
       .filter((p) => p.time >= now && p.time < rangeEnd && !p.status?.soldOut)
-      .reduce<
-        MoviePerformance | undefined
-      >((soonest, p) => (!soonest || p.time < soonest.time ? p : soonest), undefined);
+      .reduce<MoviePerformance | undefined>(
+        (soonest, p) => (!soonest || p.time < soonest.time ? p : soonest),
+        undefined,
+      );
     if (!next) continue;
     scored.push({
       movie,

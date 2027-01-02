@@ -25,8 +25,7 @@ export type RefineRowId = (typeof REFINE_ROWS)[number]["id"];
  * input, or the row).
  */
 export type FilterTarget =
-  | { kind: "core"; elementId: string }
-  | { kind: "row"; row: RefineRowId };
+  { kind: "core"; elementId: string } | { kind: "row"; row: RefineRowId };
 
 const SEARCH: FilterTarget = { kind: "core", elementId: "filter-search" };
 const DATES: FilterTarget = { kind: "core", elementId: "dates-heading" };

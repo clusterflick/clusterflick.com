@@ -38,6 +38,9 @@ export const metadata: Metadata = {
 
 export default async function FestivalsPage() {
   const data = await getStaticData();
+  // A server component rendered once at build time: the build's clock is the
+  // point, and there is no re-render for it to disagree with.
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
 
   const descriptions: Record<string, string | null> = Object.fromEntries(

@@ -51,14 +51,12 @@ function film(
         venueId,
       },
     },
-    performances: hoursFromNow.map(
-      (hours): MoviePerformance => ({
-        bookingUrl: "https://example.com/book",
-        showingId,
-        time: NOW + hours * HOUR,
-        ...(soldOut ? { status: { soldOut: true } } : {}),
-      }),
-    ),
+    performances: hoursFromNow.map((hours): MoviePerformance => ({
+      bookingUrl: "https://example.com/book",
+      showingId,
+      time: NOW + hours * HOUR,
+      ...(soldOut ? { status: { soldOut: true } } : {}),
+    })),
   } as Movie;
 }
 

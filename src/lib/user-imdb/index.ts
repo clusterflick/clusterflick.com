@@ -79,14 +79,10 @@ export const IMDB_LINK_PATH = "/api/imdb/link";
 
 /** Why the Worker refused to link an IMDb user, as it answers. */
 export type ImdbLinkRefusal =
-  | "invalid_user"
-  | "not_confirmed"
-  | "not_granted"
-  | "unavailable";
+  "invalid_user" | "not_confirmed" | "not_granted" | "unavailable";
 
 export type ImdbLinkResult =
-  | { ok: true; link: ImdbLink }
-  | { ok: false; error: ImdbLinkRefusal };
+  { ok: true; link: ImdbLink } | { ok: false; error: ImdbLinkRefusal };
 
 /** An IMDb user's profile page, from the id in the link. */
 export const getImdbProfileUrl = (link: ImdbLink) =>

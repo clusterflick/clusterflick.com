@@ -81,10 +81,7 @@ export const LETTERBOXD_LINK_PATH = "/api/letterboxd/link";
 
 /** Why the Worker refused to link a username, as it answers. */
 export type LinkRefusal =
-  | "invalid_username"
-  | "not_found"
-  | "not_granted"
-  | "unavailable";
+  "invalid_username" | "not_found" | "not_granted" | "unavailable";
 
 export type LinkResult =
   | { ok: true; link: LetterboxdLink; watchlistPrivate: boolean }

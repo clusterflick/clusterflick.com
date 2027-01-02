@@ -80,7 +80,6 @@ export default function HeaderNav() {
   }, []);
 
   useLayoutEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: measure the DOM on mount, then set how many links fit
     recompute();
 
     const onResize = () => recompute();

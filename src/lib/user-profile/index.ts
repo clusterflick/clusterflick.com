@@ -117,10 +117,7 @@ export function normaliseHandle(input: string): string {
 }
 
 export type HandleProblem =
-  | "too-short"
-  | "too-long"
-  | "characters"
-  | "reserved";
+  "too-short" | "too-long" | "characters" | "reserved";
 
 /** Why a (normalised) handle can't be claimed, or null if it can. */
 export function getHandleProblem(handle: string): HandleProblem | null {
