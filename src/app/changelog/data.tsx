@@ -71,6 +71,22 @@ export interface ChangelogDay {
  */
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2027-01-02",
+    changes: [
+      {
+        tag: "New feature",
+        body: () => (
+          <>
+            Published a report on{" "}
+            <Link href="/reports/clusterflick-2026">Clusterflick in 2026</Link>:
+            what changed on the site this year, from 163 venues in January to
+            557 by December.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     date: "2026-12-30",
     changes: [
       {
