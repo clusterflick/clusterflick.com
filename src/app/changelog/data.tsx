@@ -80,7 +80,7 @@ export const CHANGELOG: ChangelogDay[] = [
             Published a report on{" "}
             <Link href="/reports/clusterflick-2026">Clusterflick in 2026</Link>:
             what changed on the site this year, from 163 venues in January to
-            557 by December.
+            556 by December.
           </>
         ),
       },
