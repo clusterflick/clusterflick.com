@@ -40,8 +40,9 @@ Pages at clusterflick.com.
   deleted accounts leave behind (see Capabilities in
   `docs/personalisation.md`); a dry run unless given `-- --write`
 - `npm run test:rules` — Test `firestore.rules` against the Firestore emulator
-  (see Public Profiles in `docs/personalisation.md`); needs Java (a JDK 21, e.g.
-  `brew install openjdk@21` on its `PATH`)
+  (see Public Profiles in `docs/personalisation.md`); needs Java (a JDK 25 or
+  later, which firebase-tools 16 requires, e.g. `brew install openjdk@25` on
+  its `PATH`)
 - `npm run fetch-london-stations` — Regenerate
   `packages/catalogue/src/data/london-stations.json` from TfL's open data (see
   Nearby Venues); commit the result
