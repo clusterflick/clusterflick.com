@@ -117,6 +117,14 @@ export default function Clusterflick2026Report() {
           </div>
         </dl>
 
+        <p className={styles.callout}>
+          <strong>Are we missing your venue, festival or club?</strong>{" "}
+          <a href="mailto:hello@clusterflick.com?subject=Missing%20from%20Clusterflick">
+            Let us know
+          </a>{" "}
+          and we&apos;ll add it.
+        </p>
+
         <ContentSection title="A new site">
           <p className={styles.body}>
             The site was rebuilt in February. Every venue got a page with its
