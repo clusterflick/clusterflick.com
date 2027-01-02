@@ -14,7 +14,8 @@
  *   of the year. Neither registry existed on 1 January: festival pages arrived
  *   on 22 February and film clubs on 28 February.
  * - filmLists: entries in `src/data/movie-lists/index.ts`.
- * - sitesUsingData: the "Built with Clusterflick" sites on the About page.
+ * - sitesUsingData: the "Built with Clusterflick" sites on the About page,
+ *   shown as "12+": those are the ones picked to call out, and more use it.
  */
 export const CLUSTERFLICK_2026 = {
   from: "2026-01-01",

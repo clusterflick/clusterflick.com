@@ -113,7 +113,7 @@ export default function Clusterflick2026Report() {
           </div>
           <div className={styles.stat}>
             <dt>Sites built on our open data</dt>
-            <dd>{DATA.sitesUsingData}</dd>
+            <dd>{DATA.sitesUsingData}+</dd>
           </div>
         </dl>
 
@@ -252,7 +252,8 @@ export default function Clusterflick2026Report() {
             with credit. They&apos;re at fixed addresses on the{" "}
             <Link href="/datasets">datasets page</Link>, with a{" "}
             <Link href="/datasets/status">status page</Link> showing how
-            reliably they&apos;ve been released. {DATA.sitesUsingData} sites are{" "}
+            reliably they&apos;ve been released. {DATA.sitesUsingData}+ sites
+            are{" "}
             <Link href="/about#built-with-clusterflick">
               built on them so far
             </Link>
