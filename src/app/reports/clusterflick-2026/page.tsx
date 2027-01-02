@@ -98,8 +98,8 @@ export default function Clusterflick2026Report() {
         <dl className={styles.stats}>
           <div className={styles.stat}>
             <dt>
-              Venues, up from {DATA.venues.start} in January: more than{" "}
-              {Math.floor(venueMultiple)} times as many
+              Venues, up from {DATA.venues.start} in January:{" "}
+              {Math.floor(venueMultiple)}x growth
             </dt>
             <dd>{DATA.venues.end}</dd>
           </div>
@@ -288,10 +288,10 @@ export default function Clusterflick2026Report() {
 
         <ContentSection title="Behind the scenes">
           <p className={styles.body}>
-            The listings are collected twice a day by machines at home. This
-            year the Raspberry Pis that did it were replaced by two small
-            servers on a connection of their own, which are faster and have room
-            to spare. There&apos;s a{" "}
+            The listings are collected twice a day. This year the Raspberry Pi
+            cluster that did it was replaced by two dedicated servers on a
+            connection of their own, which are faster and have room to spare.
+            There&apos;s a{" "}
             <a href={HARDWARE_POST} target="_blank" rel="noopener noreferrer">
               write-up of the move
             </a>
