@@ -347,6 +347,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (storageGet(SIGNED_IN_FLAG_KEY)) {
       getServices().catch(() => setStatus("signed-out"));
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: the signed-in flag lives in storage, which only the client can read, so the status is settled on mount
       setStatus("signed-out");
     }
     return () => unsubscribeRef.current?.();

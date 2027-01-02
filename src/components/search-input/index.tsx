@@ -118,6 +118,9 @@ export default function SearchInput({
     >
       <SearchIcon />
       <input
+        // The merged ref writes to the passed ref object by design (see
+        // setInputRef above).
+        // eslint-disable-next-line react-hooks/immutability
         ref={setInputRef}
         type="text"
         id={id}

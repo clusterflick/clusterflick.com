@@ -276,6 +276,8 @@ function ImportSection() {
           signal: controller.signal,
           onProgress,
         });
+        // Inside the import handler, after an await, not during render.
+        // eslint-disable-next-line react-hooks/purity
         const now = Date.now();
         for (const { row, film } of lookup.found) {
           // A film TMDB found that the dataset has after all is the
