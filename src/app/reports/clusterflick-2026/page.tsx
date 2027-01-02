@@ -7,8 +7,10 @@ import { CLUSTERFLICK_2026 as DATA } from "@/data/reports/clusterflick-2026";
 import { formatReportDate } from "../format-report-date";
 import styles from "./page.module.css";
 
-const HARDWARE_POST = "https://dev.to/alistairjcbrown";
-const SCRAPING_POST = "https://dev.to/alistairjcbrown";
+const HARDWARE_POST =
+  "https://dev.to/alistairjcbrown/outgrowing-the-raspberry-pi-cluster-3nji";
+const SCRAPING_POST =
+  "https://dev.to/alistairjcbrown/is-it-ok-to-scrape-working-out-where-i-stand-2go4";
 
 const URL = "https://clusterflick.com/reports/clusterflick-2026";
 
