@@ -3,7 +3,8 @@
  *
  * - venues: directories under `cinemas/` in clusterflick/scripts, the
  *   pipeline's venue list, at the last commit before 1 January 2026 and at
- *   the last commit of 2026. Source-only venues (those whose screenings come
+ *   the last commit of 2026. `cinemas/index.js` and `sources/index.js` are
+ *   files, not venues or sources, so they're left out of the counts. Source-only venues (those whose screenings come
  *   only from a ticketing source) have a directory too, so they're counted;
  *   venues that closed during the year and were removed are not.
  * - sources: directories under `sources/` at the same two commits: the
@@ -20,8 +21,8 @@
 export const CLUSTERFLICK_2026 = {
   from: "2026-01-01",
   to: "2026-12-31",
-  venues: { start: 163, end: 557 },
-  sources: { start: 5, end: 38 },
+  venues: { start: 163, end: 556 },
+  sources: { start: 5, end: 37 },
   festivals: 64,
   filmClubs: 69,
   filmLists: 10,
