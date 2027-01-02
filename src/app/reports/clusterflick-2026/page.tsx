@@ -14,7 +14,6 @@ const SCRAPING_POST =
 
 const URL = "https://clusterflick.com/reports/clusterflick-2026";
 
-const venueMultiple = DATA.venues.end / DATA.venues.start;
 const period = `${formatReportDate(DATA.from)} to ${formatReportDate(DATA.to)}`;
 
 const title = "Clusterflick in 2026";
@@ -96,10 +95,7 @@ export default function Clusterflick2026Report() {
 
         <dl className={styles.stats}>
           <div className={styles.stat}>
-            <dt>
-              Venues, up from {DATA.venues.start} in January:{" "}
-              {Math.floor(venueMultiple)}x growth
-            </dt>
+            <dt>Venues, up from {DATA.venues.start} in January: tripled</dt>
             <dd>{DATA.venues.end}</dd>
           </div>
           <div className={styles.stat}>
